@@ -268,7 +268,7 @@ python manage.py audit_content --execute-solutions
 python manage.py translate_content --language en --language ru
 ```
 
-Oxirgi lokal natija: **61 test o‘tdi, 0 xato**; barcha **300 reference solution 900 test case** bo‘yicha muvaffaqiyatli tekshirildi.
+Oxirgi lokal natija: **75 test o‘tdi, 0 xato**; barcha **300 reference solution 900 test case** bo‘yicha muvaffaqiyatli tekshirildi.
 
 Qamrov: registration, login, 2FA, email verification, password reset, router, health/503, scheduled maintenance, quiz grading, progress, code execution, XP idempotency, leaderboard, game scoring, chat permissions, XSS, admin RBAC, course translation editor, uch til (uz/en/ru), responsive CSS contract, certificate PDF/verification va unauthenticated WebSocket.
 

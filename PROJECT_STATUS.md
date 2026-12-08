@@ -129,7 +129,7 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Final full-suite run: **61 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 907.2 s on the live Neon/TiDB test databases). The added tests cover the admin course-translation editor, its permissions, and scheduled maintenance mode. After adding the owner/contact fields and site-contact blocks, the **25 platform tests** were re-run successfully. After restricting the site to Uzbek, English and Russian, the **10 language/translation/responsive tests** were also re-run successfully. An intermediate run caught a regression in the new quiz-page localization (`attempt_questions()` returns dicts, not model objects); it was fixed and the full suite was rerun to 55/55. The earlier 4 cloud-connection health errors were fixed by isolating health checks with explicit mocks and disabling the request-level health middleware inside tests.
+Final full-suite run: **75 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 1140.2 s on the live Neon/TiDB test databases). Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, certificates, chat/Q&A/WebSocket, teacher applications, admin/control-panel RBAC and all panel/content forms, scheduled maintenance, health/503 behavior, security/CSRF/XSS, and public/member/admin page smoke tests.
 
 Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures**. Exact seed counts were re-verified as 20 courses (10 frontend + 10 backend), 100 lessons, 100 quizzes, 500 questions, 300 coding tasks, 900 test cases, 15 games/45 levels, 13 ranks, 15 achievements and 3 languages. Distribution checks confirmed every lesson has exactly 5 quiz questions and exactly 3 coding tasks, every task exactly 3 test cases, and every game exactly 3 levels.
 
@@ -192,7 +192,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] `scripts/check_connections.py` PostgreSQL wire check.
 - [x] Exact seed inventory counts.
 - [x] All 300 reference solutions vs 900 hidden test cases.
-- [x] Full automated suite: 61/61 passed.
+- [x] Full automated suite: 75/75 passed.
 - [x] Browser check: homepage, login, dashboard, chat, editor, game page.
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.
