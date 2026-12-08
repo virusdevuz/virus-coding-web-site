@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Bog‘lanish" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>Contact</span></div><span class="eyebrow">Contact</span><h1>{% trans "Bog‘laning" %}</h1><p>{% trans "Savol, taklif yoki muammo — barcha murojaatlar real control panel inboxiga tushadi." %}</p></div></section>
+<section class="section-tight">
+    <div class="container">
+        <div class="grid-2">
+            <div class="glass-panel" style="padding:clamp(1.5rem,4vw,2.2rem);">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label" for="id_name">{% trans "Ism" %}</label><input class="glass-input" type="text" name="name" id="id_name" required maxlength="120" value="{{ form.name.value|default:'' }}">{% for e in form.name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                        <div class="form-group"><label class="form-label" for="id_email">Email</label><input class="glass-input" type="email" name="email" id="id_email" required value="{{ form.email.value|default:'' }}">{% for e in form.email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    </div>
+                    <div class="form-group"><label class="form-label" for="id_subject">{% trans "Mavzu" %}</label><input class="glass-input" type="text" name="subject" id="id_subject" required maxlength="200" value="{{ form.subject.value|default:'' }}">{% for e in form.subject.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <div class="form-group"><label class="form-label" for="id_message">{% trans "Xabar" %}</label><textarea class="glass-input" name="message" id="id_message" rows="7" required maxlength="5000">{{ form.message.value|default:'' }}</textarea>{% for e in form.message.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <input type="text" name="website" style="display:none;" tabindex="-1" autocomplete="off">
+                    <button type="submit" class="btn btn-primary">{% icon "send" 16 %} {% trans "Xabarni yuborish" %}</button>
+                </form>
+            </div>
+            <div>
+                <div class="glass-card">
+                    <h3 style="font-size:1rem;">{% trans "Qo‘llab-quvvatlash" %}</h3>
+                    <p style="font-size:.8rem;color:var(--muted);">{% trans "Odatda 1–2 ish kuni ichida javob beramiz. Xavfsizlik masalasida zudlik bilan yozing." %}</p>
+                    <div class="info-card" style="padding:0;background:none;border:0;">
+                        <div class="flex gap-1" style="align-items:center;margin-bottom:.7rem;">{% icon "mail" 17 %}<a href="mailto:{{ site_settings.owner_email|default:'virusdev.uz@gmail.com' }}" style="font-size:.78rem;color:var(--cyan);">{{ site_settings.owner_email|default:"virusdev.uz@gmail.com" }}</a></div>
+                        <div class="flex gap-1" style="align-items:center;margin-bottom:.7rem;">{% icon "phone" 17 %}<a href="tel:+998507164741" style="font-size:.78rem;color:var(--cyan);">{{ site_settings.owner_phone|default:"+998 (50) 716-47-41" }}</a></div>
+                        <div class="flex gap-1" style="align-items:center;margin-bottom:.7rem;">{% icon "github" 17 %}<a href="{{ site_settings.owner_github|default:'https://github.com/virusdevuz' }}" target="_blank" rel="noopener noreferrer" style="font-size:.78rem;color:var(--cyan);">github.com/virusdevuz</a></div>
+                        <div class="flex gap-1" style="align-items:center;margin-bottom:.7rem;">{% icon "globe" 17 %}<a href="{{ site_settings.owner_website|default:'https://virusdev.uz/' }}" target="_blank" rel="noopener noreferrer" style="font-size:.78rem;color:var(--cyan);">virusdev.uz</a></div>
+                        <div class="flex gap-1" style="align-items:center;">{% icon "clock" 17 %}<span style="font-size:.78rem;">{% trans "Dush–Shan, 09:00–18:00 (Asia/Tashkent)" %}</span></div>
+                    </div>
+                </div>
+                <div class="glass-card mt-2">
+                    <h3 style="font-size:1rem;">{% trans "Tezkor yechim" %}</h3>
+                    <p style="font-size:.76rem;color:var(--muted);">{% trans "Ko‘p beriladigan savollar va platformadan foydalanish bo‘yicha qo‘llanma." %}</p>
+                    <a href="{% url 'core:help' %}" class="btn btn-ghost btn-sm">{% trans "Help Center" %} {% icon "arrow-right" 14 %}</a>
+                </div>
+                <div class="glass-card mt-2">
+                    <h3 style="font-size:1rem;">{% trans "Xavfsizlik" %}</h3>
+                    <p style="font-size:.76rem;color:var(--muted);">{% trans "Parolingizni hech qachon email yoki chat orqali yubormang. Platforma xodimlari parol so‘ramaydi." %}</p>
+                    <span class="badge green">{% icon "shield-check" 13 %} {% trans "Gmail SMTP orqali email" %}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

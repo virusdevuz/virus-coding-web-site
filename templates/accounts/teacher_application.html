@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Ustoz bo‘lish" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+    <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %}<span>{% trans "Ustoz bo‘lish" %}</span></div>
+    <span class="eyebrow">{% trans "Ustozlik" %}</span>
+    <h1>{% trans "Ustoz bo‘lish" %}</h1>
+    <p>{% trans "Bilimingizni boshqalarga ulashing. Anketani to‘ldiring — administrator ko‘rib chiqib, javob beradi." %}</p>
+</div></section>
+
+<section class="section-tight" style="padding-top:0;"><div class="container" style="max-width:1050px;">
+    {% if is_teacher %}
+    <div class="glass-panel" style="padding:2rem;">
+        <div class="flex gap-2" style="align-items:center;flex-wrap:wrap;">
+            <div class="empty-illustration" style="margin:0;">{% icon "graduation-cap" 28 %}</div>
+            <div><span class="badge green">{% trans "Ustoz" %}</span><h2 style="font-size:1.4rem;margin:.35rem 0 .2rem;">{% trans "Siz allaqachon ustozsiz" %}</h2><p class="text-muted" style="font-size:.8rem;margin:0;">{% trans "Ustozlar panelidan yangi kurs yaratishingiz va kurslaringizni boshqarishingiz mumkin." %}</p></div>
+        </div>
+        <div class="btn-group mt-2"><a href="{% url 'teacher:dashboard' %}" class="btn btn-primary">{% icon "book-open" 16 %} {% trans "Ustozlar paneli" %}</a><a href="{% url 'core:courses' %}" class="btn btn-ghost">{% trans "Kurslarni ko‘rish" %}</a></div>
+    </div>
+    {% elif is_admin %}
+    <div class="glass-panel" style="padding:2rem;">
+        <span class="badge purple">{% trans "Administrator" %}</span>
+        <h2 style="font-size:1.4rem;">{% trans "Ustozlik anketasi talab qilinmaydi" %}</h2>
+        <p class="text-muted" style="font-size:.82rem;">{% trans "Administrator hisoblari ustozlik huquqini boshqaruv panelidan boshqaradi." %}</p>
+        <a href="{% url 'control_panel:overview' %}" class="btn btn-ghost">{% trans "Boshqaruv paneli" %}</a>
+    </div>
+    {% else %}
+        {% if pending %}
+        <div class="glass-panel" style="padding:2rem;">
+            <div class="flex-between" style="flex-wrap:wrap;gap:1rem;align-items:flex-start;">
+                <div>
+                    <span class="badge amber">{% trans "Ko‘rib chiqilmoqda" %}</span>
+                    <h2 style="font-size:1.4rem;margin:.5rem 0 .25rem;">{% trans "Anketangiz qabul qilindi" %}</h2>
+                    <p class="text-muted" style="font-size:.82rem;margin:0;">{% trans "Administrator anketani ko‘rib chiqmoqda. Javob kelguncha yangi anketa yuborib bo‘lmaydi." %}</p>
+                </div>
+                <div class="small-meta">{% trans "Yuborilgan" %}: {{ pending.created_at|date:"d.m.Y H:i" }}</div>
+            </div>
+            <div class="profile-info-grid mt-2">
+                <div>
+                    <div class="profile-info-row"><span class="profile-info-label">{% trans "Ism va familiya" %}</span><span>{{ pending.first_name }} {{ pending.last_name }}</span></div>
+                    <div class="profile-info-row"><span class="profile-info-label">{% trans "Tug‘ilgan sana" %}</span><span>{{ pending.birth_date|date:"d.m.Y" }}</span></div>
+                    <div class="profile-info-row"><span class="profile-info-label">{% trans "Fan" %}</span><span>{{ pending.display_subject }}</span></div>
+                </div>
+                <div>
+                    <div class="profile-info-row"><span class="profile-info-label">{% trans "Tajriba" %}</span><span>{{ pending.experience_years }} {% trans "yil" %}</span></div>
+                    <div class="profile-info-row"><span class="profile-info-label">{% trans "Pasport hujjatlari" %}</span><span><a href="{% url 'accounts:teacher_application_document' pending.pk 'front' %}" target="_blank" rel="noopener">{% trans "Old tomoni" %}</a> · <a href="{% url 'accounts:teacher_application_document' pending.pk 'back' %}" target="_blank" rel="noopener">{% trans "Orqa tomoni" %}</a></span></div>
+                    <div class="profile-info-row"><span class="profile-info-label">{% trans "Saqlanadi" %}</span><span>{{ pending.delete_after|date:"d.m.Y" }}</span></div>
+                </div>
+            </div>
+            <p class="small-meta mt-2" style="margin-bottom:0;">{% trans "Anketa ma’lumotlari 3 oy saqlanadi, so‘ngra bazadan avtomatik o‘chiriladi." %}</p>
+        </div>
+        {% else %}
+            {% if latest and latest.status == 'rejected' %}
+            <div class="alert warning" style="font-size:.78rem;margin-bottom:1rem;">{% icon "info" 16 %}<div><strong>{% trans "Oldingi anketangiz rad etilgan." %}</strong> {{ latest.rejection_reason }}<br><span class="small-meta">{% trans "Yangi anketa yuborishingiz mumkin." %}</span></div></div>
+            {% endif %}
+            <form method="post" enctype="multipart/form-data" class="glass-panel" style="padding:clamp(1.3rem,3vw,2rem);">
+                {% csrf_token %}
+                <div class="flex-between" style="flex-wrap:wrap;gap:.8rem;">
+                    <div><span class="eyebrow">{% trans "Anketa" %}</span><h2 style="font-size:1.2rem;margin:.2rem 0 .2rem;">{% trans "Ustozlikka ariza" %}</h2><p class="small-meta" style="margin:0;">{% trans "Barcha maydonlarni to‘ldiring. Pasport rasmlari faqat administratorga ko‘rinadi." %}</p></div>
+                    <span class="badge">{% trans "3 oy saqlanadi" %}</span>
+                </div>
+                {% if form.non_field_errors %}<div class="alert warning mt-2" style="font-size:.76rem;">{% icon "alert-triangle" 16 %}<div>{% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div></div>{% endif %}
+                <div class="grid-2 mt-2" style="gap:1rem;">
+                    <div class="form-group"><label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>{{ form.first_name }}{% for e in form.first_name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <div class="form-group"><label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>{{ form.last_name }}{% for e in form.last_name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <div class="form-group"><label class="form-label" for="{{ form.birth_date.id_for_label }}">{{ form.birth_date.label }}</label>{{ form.birth_date }}<div class="form-help">{% trans "Kun.oy.yil ko‘rinishida tanlang." %}</div>{% for e in form.birth_date.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <div class="form-group"><label class="form-label" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>{{ form.subject }}{% for e in form.subject.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <div class="form-group"><label class="form-label" for="{{ form.subject_other.id_for_label }}">{{ form.subject_other.label }}</label>{{ form.subject_other }}<div class="form-help">{% trans "Faqat “Boshqa” tanlanganda to‘ldiring." %}</div>{% for e in form.subject_other.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <div class="form-group"><label class="form-label" for="{{ form.experience_years.id_for_label }}">{{ form.experience_years.label }}</label>{{ form.experience_years }}{% for e in form.experience_years.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                </div>
+                <div class="form-group"><label class="form-label" for="{{ form.qualification.id_for_label }}">{{ form.qualification.label }}</label>{{ form.qualification }}<div class="form-help">{% trans "Texnologiyalar, sertifikatlar va o‘qitish tajribangizni yozing." %}</div>{% for e in form.qualification.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ form.motivation.id_for_label }}">{{ form.motivation.label }}</label>{{ form.motivation }}{% for e in form.motivation.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="grid-2" style="gap:1rem;">
+                    <div class="form-group"><label class="form-label" for="{{ form.passport_front.id_for_label }}">{{ form.passport_front.label }}</label>{{ form.passport_front }}<div class="form-help">{% trans "JPG, PNG yoki WEBP · 5 MB gacha." %}</div>{% for e in form.passport_front.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <div class="form-group"><label class="form-label" for="{{ form.passport_back.id_for_label }}">{{ form.passport_back.label }}</label>{{ form.passport_back }}<div class="form-help">{% trans "JPG, PNG yoki WEBP · 5 MB gacha." %}</div>{% for e in form.passport_back.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                </div>
+                <div class="alert" style="font-size:.72rem;">{% icon "lock" 15 %}<div>{% trans "Pasport rasmlari xususiy saqlashda saqlanadi va faqat administrator ko‘ra oladi. Ular ommaviy profilda ko‘rsatilmaydi." %}</div></div>
+                <button type="submit" class="btn btn-primary mt-2">{% icon "send" 16 %} {% trans "Anketani yuborish" %}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    {% if history %}
+    <div class="glass-card mt-2">
+        <h2 style="font-size:.95rem;">{% trans "Anketa tarixi" %}</h2>
+        {% for application in history %}
+        <div class="profile-info-row" style="align-items:flex-start;">
+            <div>
+                <strong style="font-size:.76rem;">{{ application.created_at|date:"d.m.Y H:i" }} · {{ application.display_subject }}</strong>
+                {% if application.rejection_reason %}<div class="small-meta" style="margin-top:.2rem;">{{ application.rejection_reason|truncatechars:180 }}</div>{% endif %}
+            </div>
+            <span class="badge {% if application.status == 'accepted' %}green{% elif application.status == 'pending' %}amber{% else %}red{% endif %}">{{ application.get_status_display }}</span>
+        </div>
+        {% endfor %}
+        <p class="small-meta" style="margin-bottom:0;">{% trans "Har bir anketa yuborilganidan 3 oy o‘tgach bazadan o‘chiriladi." %}</p>
+    </div>
+    {% endif %}
+</div></section>
+{% endblock %}

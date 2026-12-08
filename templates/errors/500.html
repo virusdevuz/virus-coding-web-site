@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}500 — Virus-Coding{% endblock %}
+{% block content %}
+<div class="error-shell"><div class="container">
+    <div class="error-code">500</div>
+    <h1>{% trans "Ichki xatolik" %}</h1>
+    <p>{% trans "Serverda kutilmagan xatolik yuz berdi. Xatolik loglarga yozildi; tokenlar, parollar yoki baza manzillari foydalanuvchiga ko‘rsatilmaydi." %}</p>
+    <div class="btn-group" style="justify-content:center;"><a href="{% url 'core:home' %}" class="btn btn-primary">{% trans "Bosh sahifa" %}</a><a href="{% url 'core:health' %}" class="btn btn-ghost">{% trans "Tizim holati" %}</a><a href="{% url 'core:contact' %}" class="btn btn-ghost">{% trans "Xabar berish" %}</a></div>
+</div></div>
+{% endblock %}

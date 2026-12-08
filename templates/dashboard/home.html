@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Dashboard" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:1.5rem 0 5rem;">
+    <div class="dashboard-layout">
+        <aside class="glass-panel dashboard-nav">
+            <div class="flex gap-1" style="align-items:center;padding:.4rem .35rem .8rem;border-bottom:1px solid var(--line);margin-bottom:.6rem;">
+                {% include "partials/avatar.html" with avatar_url=request.user.avatar_url name=request.user.display_name size="sm" %}
+                <div style="min-width:0;"><strong style="font-size:.75rem;display:block;overflow:hidden;text-overflow:ellipsis;">{{ request.user.display_name }}</strong><small class="text-muted" style="font-size:.6rem;">@{{ request.user.username }}</small></div>
+            </div>
+            <nav aria-label="Dashboard">
+                <a class="dash-nav-link active" href="{% url 'dashboard:home' %}">{% icon "grid" 16 %} {% trans "Dashboard" %}</a>
+                <a class="dash-nav-link" href="{% url 'core:courses' %}">{% icon "book-open" 16 %} {% trans "Kurslar" %}</a>
+                <a class="dash-nav-link" href="{% url 'gamification:achievements' %}">{% icon "award" 16 %} {% trans "Achievements" %}</a>
+                <a class="dash-nav-link" href="{% url 'certificates:list' %}">{% icon "award" 16 %} {% trans "Sertifikatlar" %}</a>
+                <a class="dash-nav-link" href="{% url 'notifications:list' %}">{% icon "bell" 16 %} {% trans "Bildirishnomalar" %}{% if unread_notifications %}<span class="badge red" style="margin-left:auto;">{{ unread_notifications }}</span>{% endif %}</a>
+                <a class="dash-nav-link" href="{% url 'dashboard:profile' request.user.username %}">{% icon "user" 16 %} {% trans "Profil" %}</a>
+                <a class="dash-nav-link" href="{% url 'dashboard:settings' %}">{% icon "settings" 16 %} {% trans "Sozlamalar" %}</a>
+            </nav>
+            <div class="small-meta" style="padding:.9rem .5rem;border-top:1px solid var(--line);margin-top:.5rem;">
+                <div class="flex-between"><span>{% trans "Kunlik maqsad" %}</span><span>{{ today_activity }}/{{ daily_goal }} XP</span></div>
+                <div class="progress-bar" style="margin-top:.35rem;"><span style="width:{% widthratio today_activity daily_goal 100 %}%;"></span></div>
+            </div>
+        </aside>
+
+        <div>
+            <div class="glass-panel welcome-panel">
+                <div>
+                    <span class="eyebrow" style="margin-bottom:.4rem;">{{ today_label }} · Code • Build • Innovate</span>
+                    <h1>{% trans "Xush kelibsiz" %}, {{ request.user.display_name }}.</h1>
+                    <p>{% trans "Bugun nimani o‘rganamiz? Progressingiz real vaqtda bazada saqlanadi." %}</p>
+                    <div class="rank-progress" style="max-width:430px;">
+                        <div class="progress-meta"><span>{% if user_xp.rank %}{{ user_xp.rank.name }}{% else %}Newbie{% endif %}</span><span>{% if next_rank %}{{ next_rank.name }} · {{ next_rank.min_xp }} XP{% else %}{% trans "Maksimal daraja" %}{% endif %}</span></div>
+                        <div class="progress-bar"><span style="width:{{ user_xp.progress_percent }}%;"></span></div>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <div class="avatar xl" style="margin-left:auto;">{% if request.user.avatar_url %}<img src="{{ request.user.avatar_url }}" alt="">{% else %}{{ request.user.initials }}{% endif %}</div>
+                    <div class="mt-1"><strong class="mono" style="font-size:1.4rem;">{{ user_xp.total_xp }}</strong> <span class="text-muted" style="font-size:.68rem;">XP</span></div>
+                    {% if position %}<div class="small-meta">{% trans "Global rank" %} #{{ position }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="dash-cards">
+                <div class="glass-card stat-card"><div class="stat-icon">{% icon "check-circle" 18 %}</div><div class="value">{{ completed_lesson_count }}</div><div class="label">{% trans "Yakunlangan darslar" %}</div></div>
+                <div class="glass-card stat-card"><div class="stat-icon">{% icon "book-open" 18 %}</div><div class="value">{{ completed_courses }}</div><div class="label">{% trans "Yakunlangan kurslar" %}</div></div>
+                <div class="glass-card stat-card"><div class="stat-icon">{% icon "code" 18 %}</div><div class="value">{{ passed_tasks }}</div><div class="label">{% trans "Yechilgan coding vazifalar" %}</div></div>
+            </div>
+
+            <div class="grid-2 mt-2" style="align-items:stretch;">
+                <div class="glass-card">
+                    <div class="flex-between mb-2"><h2 style="font-size:.95rem;margin:0;">{% trans "Davom ettirish" %}</h2><a href="{% url 'core:courses' %}" class="link-arrow" style="font-size:.68rem;">{% trans "Kurslar" %} {% icon "arrow-right" 12 %}</a></div>
+                    {% for item in continue_learning %}
+                    <div class="continue-card">
+                        <span class="course-icon">{% icon item.course.icon 17 %}</span>
+                        <div style="flex:1;min-width:0;"><strong>{{ item.course.title|truncatechars:38 }}</strong><small>{{ item.completed }}/{{ item.total }} {% trans "dars" %} · {{ item.percent }}%</small><div class="progress-bar" style="margin-top:.3rem;"><span style="width:{{ item.percent }}%;"></span></div></div>
+                        {% if item.next_lesson %}<a href="{% url 'lessons:detail' item.course.slug item.next_lesson.slug %}" class="btn btn-ghost btn-sm">{% icon "play" 12 %}</a>{% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="empty-state" style="padding:1.2rem;"><p style="font-size:.75rem;">{% trans "Faol kurs yo‘q. Yangi kursni boshlang." %}</p><a href="{% url 'core:courses' %}" class="btn btn-primary btn-sm">{% trans "Kurslar" %}</a></div>
+                    {% endfor %}
+                </div>
+                <div class="glass-card">
+                    <h2 style="font-size:.95rem;margin-bottom:1rem;">{% trans "Haftalik aktivlik" %}</h2>
+                    <div class="activity-bars">
+                        {% for day in weekly_activity %}
+                        <div class="activity-bar" title="{{ day.date }}: {{ day.xp }} XP"><div class="bar" style="height:{{ day.height }}%;"></div><span class="bar-label">{{ day.label|slice:":2" }}</span></div>
+                        {% endfor %}
+                    </div>
+                    <div class="flex-between mt-2"><span class="small-meta">{% trans "So‘nggi 7 kun" %}</span><span class="badge cyan">{{ today_activity }} XP {% trans "bugun" %}</span></div>
+                </div>
+            </div>
+
+            <div class="grid-2 mt-2" style="align-items:start;">
+                <div class="glass-card">
+                    <div class="flex-between mb-2"><h2 style="font-size:.95rem;margin:0;">{% trans "So‘nggi aktivlik" %}</h2><span class="badge">{{ recent_activity|length }}</span></div>
+                    {% if recent_activity %}
+                    <div class="timeline">
+                        {% for item in recent_activity %}
+                        <div class="timeline-item"><strong style="font-size:.75rem;">{% if item.amount > 0 %}+{% endif %}{{ item.amount }} XP</strong> · {{ item.description|default:item.get_reason_display }}<small>{{ item.created_at|timesince }} {% trans "oldin" %}</small></div>
+                        {% endfor %}
+                    </div>
+                    {% else %}<p class="small-meta">{% trans "Faoliyat hali boshlanmagan." %}</p>{% endif %}
+                </div>
+                <div>
+                    <div class="glass-card">
+                        <div class="flex-between mb-2"><h2 style="font-size:.95rem;margin:0;">{% trans "Achievements" %}</h2><a href="{% url 'gamification:achievements' %}" class="link-arrow" style="font-size:.68rem;">{{ achievement_count }} {% icon "arrow-right" 12 %}</a></div>
+                        <div class="achievement-grid" style="grid-template-columns:repeat(3,1fr);">
+                            {% for item in achievements %}
+                            <div class="glass-card achievement-card" style="padding:.7rem;--badge-color:{{ item.achievement.color }};">
+                                <div class="achievement-icon" style="width:38px;height:38px;border-radius:10px;margin-bottom:.4rem;">{% icon item.achievement.icon 18 %}</div>
+                                <h3 style="font-size:.65rem;">{{ item.achievement.title|truncatechars:20 }}</h3>
+                            </div>
+                            {% empty %}<p class="small-meta" style="grid-column:1/-1;">{% trans "Birinchi darsni yakunlab achievement oching." %}</p>{% endfor %}
+                        </div>
+                    </div>
+                    {% if notifications %}
+                    <div class="glass-card mt-2">
+                        <div class="flex-between mb-1"><h2 style="font-size:.95rem;margin:0;">{% trans "Bildirishnomalar" %}</h2><a href="{% url 'notifications:list' %}" class="link-arrow" style="font-size:.68rem;">{% icon "arrow-right" 12 %}</a></div>
+                        {% for notification in notifications %}<a href="{% url 'notifications:open' notification.pk %}" class="continue-card" style="padding:.55rem .4rem;border:0;background:none;"><span class="course-icon" style="width:30px;height:30px;">{% icon "bell" 14 %}</span><div><strong style="font-size:.7rem;">{{ notification.title|truncatechars:34 }}</strong><small>{{ notification.created_at|timesince }} {% trans "oldin" %}</small></div></a>{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="glass-panel mt-2" style="padding:1.2rem;">
+                <div class="flex-between mb-2"><h2 style="font-size:.95rem;margin:0;">{% trans "Tavsiya etilgan darslar" %}</h2><a href="{% url 'core:courses' %}" class="link-arrow" style="font-size:.68rem;">{% trans "Barchasi" %}</a></div>
+                <div class="grid-2">
+                    {% for lesson in recommended %}
+                    <a href="{% url 'lessons:detail' lesson.course.slug lesson.slug %}" class="continue-card">
+                        <span class="course-icon">{% icon lesson.course.icon 16 %}</span>
+                        <div><strong style="font-size:.72rem;">{{ lesson.title|truncatechars:42 }}</strong><small>{{ lesson.course.title }} · {{ lesson.estimated_minutes }} {% trans "daq." %}</small></div>
+                    </a>
+                    {% empty %}<p class="small-meta">{% trans "Barcha mavjud darslar boshlangan." %}</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

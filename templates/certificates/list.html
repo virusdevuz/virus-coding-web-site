@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Sertifikatlar" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+    <div class="breadcrumbs"><a href="{% url 'dashboard:home' %}">{% trans "Dashboard" %}</a> {% icon "chevron-right" 12 %} <span>{% trans "Sertifikatlar" %}</span></div>
+    <span class="eyebrow">{% trans "Verified achievement" %}</span>
+    <h1>{% trans "Sertifikatlar" %}</h1>
+    <p>{% trans "Kurslarni yakunlaganingizda yaratiladigan PDF sertifikatlar va QR verification." %}</p>
+</div></section>
+<section class="section-tight"><div class="container" style="max-width:900px;">
+    <div style="display:grid;gap:.8rem;">
+        {% for certificate in certificates %}
+        <div class="glass-card certificate-card">
+            <div class="certificate-seal">{% icon "award" 26 %}</div>
+            <div style="flex:1;min-width:180px;">
+                <h3>{{ certificate.course_title }}</h3>
+                <small>{{ certificate.certificate_code }} · {{ certificate.issued_at|date:"d.m.Y" }}</small>
+                {% if certificate.revoked_at %}<div class="badge red mt-1">{% trans "Bekor qilingan" %}</div>{% endif %}
+            </div>
+            <div class="btn-group">
+                <a href="{% url 'certificates:verify' certificate.certificate_id %}" class="btn btn-ghost btn-sm">{% icon "external-link" 14 %} {% trans "Tekshirish" %}</a>
+                {% if certificate.pdf_file and certificate.is_valid %}<a href="{% url 'certificates:download' certificate.certificate_id %}" class="btn btn-primary btn-sm">{% icon "download" 14 %} PDF</a>{% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state glass-card"><div class="empty-icon">{% icon "award" 30 %}</div><h3>{% trans "Hali sertifikat yo‘q" %}</h3><p>{% trans "Kursning barcha darslarini yakunlang — sertifikat avtomatik yaratiladi." %}</p><a href="{% url 'core:courses' %}" class="btn btn-primary">{% trans "Kurslar" %}</a></div>
+        {% endfor %}
+    </div>
+</div></section>
+{% endblock %}

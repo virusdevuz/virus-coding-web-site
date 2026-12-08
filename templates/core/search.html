@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Qidiruv" %}{% if query %} — {{ query }}{% endif %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Search</span><h1>{% trans "Qidiruv" %}</h1><form method="get" class="search-inline" style="max-width:620px;margin:0;">{% icon "search" 18 %}<input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Kurs, dars, o‘yin yoki savol…' %}" autofocus></form></div></section>
+<section class="section-tight"><div class="container">
+    {% if query %}<p class="text-muted" style="font-size:.82rem;">“{{ query }}” {% trans "bo‘yicha" %} {{ total }} {% trans "natija topildi" %}.</p>{% endif %}
+    {% if results.courses %}
+    <h2 style="font-size:1.2rem;margin:2rem 0 .8rem;">{% icon "book-open" 18 %} {% trans "Kurslar" %}</h2>
+    <div class="grid-3">{% for course in results.courses %}{% include "partials/course_card.html" with course=course %}{% endfor %}</div>
+    {% endif %}
+    {% if results.lessons %}
+    <h2 style="font-size:1.2rem;margin:2rem 0 .8rem;">{% icon "file-text" 18 %} {% trans "Darslar" %}</h2>
+    <div class="glass-panel" style="padding:.5rem 1rem;">
+        {% for lesson in results.lessons %}
+        <a href="{% url 'lessons:detail' lesson.course.slug lesson.slug %}" class="continue-card" style="border:0;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:.8rem .2rem;">
+            <span class="course-icon">{% icon "terminal" 16 %}</span><div><strong>{{ lesson.title }}</strong><small>{{ lesson.course.title }} · {{ lesson.estimated_minutes }} {% trans "daq." %}</small></div>{% icon "arrow-right" 14 %}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if results.games %}
+    <h2 style="font-size:1.2rem;margin:2rem 0 .8rem;">{% icon "gamepad" 18 %} {% trans "O‘yinlar" %}</h2>
+    <div class="grid-3">{% for game in results.games %}<a href="{% url 'games:detail' game.slug %}" class="glass-card hover course-card"><div class="course-glyph" style="--accent:{{ game.accent }};">{% icon game.icon 22 %}</div><h3>{{ game.title }}</h3><p class="course-desc">{{ game.description }}</p><span class="badge cyan">+{{ game.xp_reward }} XP</span></a>{% endfor %}</div>
+    {% endif %}
+    {% if results.questions %}
+    <h2 style="font-size:1.2rem;margin:2rem 0 .8rem;">{% icon "help-circle" 18 %} Q&A</h2>
+    <div class="glass-panel" style="padding:.5rem 1rem;">
+        {% for question in results.questions %}<a href="{% url 'community:detail' question.slug %}" class="continue-card" style="border:0;background:none;border-bottom:1px solid var(--line);border-radius:0;"><span class="course-icon">{% icon "message-circle" 16 %}</span><div><strong>{{ question.title }}</strong><small>{{ question.author_username }} · {{ question.answer_count }} {% trans "javob" %}</small></div>{% if question.is_solved %}<span class="badge green">Solved</span>{% endif %}</a>{% endfor %}
+    </div>
+    {% endif %}
+    {% if query and total == 0 %}
+    <div class="empty-state glass-card"><div class="empty-icon">{% icon "search" 28 %}</div><h3>{% trans "Hech narsa topilmadi" %}</h3><p>{% trans "Boshqa kalit so‘z bilan urinib ko‘ring yoki hamjamiyatdan so‘rang." %}</p><a href="{% url 'community:ask' %}" class="btn btn-primary">{% trans "Savol berish" %}</a></div>
+    {% elif not query %}
+    <div class="empty-state glass-card"><div class="empty-icon">{% icon "search" 28 %}</div><h3>{% trans "Qidiruvni boshlang" %}</h3><p>{% trans "Kamida ikki belgi kiriting. Kurslar, darslar, o‘yinlar va Q&A birgalikda qidiriladi." %}</p></div>
+    {% endif %}
+</div></section>
+{% endblock %}

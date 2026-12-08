@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Yordam markazi" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>Help Center</span></div><span class="eyebrow">Help Center</span><h1>{% trans "Qanday yordam bera olamiz?" %}</h1><p>{% trans "Platforma, o‘quv jarayoni, xavfsizlik va sertifikatlar bo‘yicha javoblar." %}</p></div></section>
+<section class="section-tight">
+    <div class="container">
+        <div class="search-inline" style="max-width:640px;margin:0 auto 2rem;">
+            <form method="get" style="width:100%;position:relative;">{% icon "search" 17 %}<input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Savol yoki kalit so‘z…' %}" style="padding-left:2.6rem;width:100%;"></form>
+        </div>
+        <div class="help-grid">
+            <aside class="glass-panel help-nav">
+                <h4 style="font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.6rem;">{% trans "Tezkor havolalar" %}</h4>
+                <a href="#faq">{% icon "help-circle" 15 %} FAQ</a>
+                <a href="{% url 'core:contact' %}">{% icon "mail" 15 %} {% trans "Kontakt" %}</a>
+                <a href="{% url 'community:list' %}">{% icon "message-circle" 15 %} Q&A</a>
+                <a href="{% url 'chat:index' %}">{% icon "message-square" 15 %} {% trans "Global chat" %}</a>
+                <a href="{% url 'core:health' %}">{% icon "shield-check" 15 %} {% trans "Tizim holati" %}</a>
+            </aside>
+            <div>
+                <div class="faq-list" id="faq">
+                    {% for faq in faqs %}
+                    <details class="faq"><summary>{{ faq.question }}</summary><div class="faq-answer">{{ faq.answer }}</div></details>
+                    {% empty %}
+                    <div class="empty-state glass-card"><div class="empty-icon">{% icon "search" 28 %}</div><h3>{% trans "Natija topilmadi" %}</h3><p>{% trans "Savolingizni contact formasi orqali yuboring." %}</p><a href="{% url 'core:contact' %}" class="btn btn-primary">{% trans "Bog‘lanish" %}</a></div>
+                    {% endfor %}
+                </div>
+                <div class="glass-card mt-3" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+                    <div class="feature-icon" style="margin:0;">{% icon "message-circle" 21 %}</div>
+                    <div style="flex:1;"><strong style="font-size:.85rem;">{% trans "Javob topilmadimi?" %}</strong><p style="font-size:.75rem;margin:.2rem 0 0;">{% trans "Hamjamiyatga savol bering yoki qo‘llab-quvvatlashga yozing." %}</p></div>
+                    <div class="btn-group"><a href="{% url 'community:ask' %}" class="btn btn-sm btn-primary">{% trans "Savol berish" %}</a><a href="{% url 'core:contact' %}" class="btn btn-sm btn-ghost">Contact</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

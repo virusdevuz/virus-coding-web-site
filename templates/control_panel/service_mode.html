@@ -1,0 +1,105 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{% trans "Texnik xizmat" %}{% endblock %}
+{% block panel_content %}
+<div class="panel-head">
+    <div>
+        <h1>{% trans "Texnik xizmat rejimi" %}</h1>
+        <p>{% trans "Saytni rejalashtirilgan texnik xizmat uchun vaqtincha yoping." %}</p>
+    </div>
+    <span class="badge {% if maintenance_status == 'active' %}red{% elif maintenance_status == 'scheduled' %}amber{% elif maintenance_status == 'expired' %}purple{% else %}green{% endif %}">
+        {% if maintenance_status == 'active' %}{% trans "Faol — sayt 503" %}
+        {% elif maintenance_status == 'scheduled' %}{% trans "Rejalashtirilgan" %}
+        {% elif maintenance_status == 'expired' %}{% trans "Tugagan" %}
+        {% else %}{% trans "O‘chirilgan" %}{% endif %}
+    </span>
+</div>
+
+<div class="alert {% if maintenance_status == 'active' %}error{% else %}info{% endif %}" style="margin-bottom:1rem;">
+    {% icon "info" 17 %}
+    <div>
+        {% if maintenance_status == 'active' %}
+            {% trans "Sayt hozir oddiy foydalanuvchilar uchun 503 texnik xizmat sahifasini ko‘rsatmoqda. Admin panel va login sahifalari ochiq." %}
+        {% elif maintenance_status == 'scheduled' %}
+            {% trans "Sayt belgilangan boshlanish vaqtida avtomatik yopiladi." %}
+        {% elif maintenance_status == 'expired' %}
+            {% trans "Belgilangan vaqt tugagan. Sayt normal ishlayapti; kerak bo‘lsa vaqtni yangilang yoki rejimni o‘chiring." %}
+        {% else %}
+            {% trans "Texnik xizmat rejimi o‘chirilgan. Sayt normal ishlayapti." %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid-2" style="align-items:start;gap:1rem;">
+    <div class="glass-panel" style="padding:1.2rem;">
+        <h2 style="font-size:1rem;margin:0 0 .2rem;">{% trans "Joriy holat" %}</h2>
+        <p class="small-meta" style="margin:0 0 .9rem;">{% trans "Hozirgi vaqt" %}: {{ now|date:"d.m.Y H:i" }}</p>
+        <div class="data-row"><span>{% trans "Boshlanish" %}</span><strong>{% if site_settings.maintenance_starts_at %}{{ site_settings.maintenance_starts_at|date:"d.m.Y H:i" }}{% else %}—{% endif %}</strong></div>
+        <div class="data-row"><span>{% trans "Tugash" %}</span><strong>{% if site_settings.maintenance_ends_at %}{{ site_settings.maintenance_ends_at|date:"d.m.Y H:i" }}{% else %}{% trans "Belgilanmagan" %}{% endif %}</strong></div>
+        <div class="data-row"><span>{% trans "Xabar" %}</span><strong style="text-align:right;max-width:60%;">{{ site_settings.maintenance_message }}</strong></div>
+        {% if site_settings.maintenance_enabled and not site_settings.maintenance_ends_at %}
+        <div class="alert warning" style="margin:.8rem 0 0;">{% icon "alert-triangle" 15 %} {% trans "Tugash vaqti yo‘q — sayt qo‘lda o‘chirilguncha yopiq qoladi." %}</div>
+        {% endif %}
+    </div>
+
+    <div class="glass-panel" style="padding:1.2rem;">
+        <h2 style="font-size:1rem;margin:0 0 .8rem;">{% trans "Rejimni sozlash" %}</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert error">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+            <div class="form-group">
+                <label class="form-label" for="{{ form.maintenance_enabled.id_for_label }}">{{ form.maintenance_enabled.label }}</label>
+                {{ form.maintenance_enabled }}
+                {% for error in form.maintenance_enabled.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.maintenance_message.id_for_label }}">{{ form.maintenance_message.label }}</label>
+                {{ form.maintenance_message }}
+                {% for error in form.maintenance_message.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="grid-2" style="gap:.7rem;">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.maintenance_starts_at.id_for_label }}">{{ form.maintenance_starts_at.label }}</label>
+                    {{ form.maintenance_starts_at }}
+                    <div class="form-help">{% trans "Bo‘sh bo‘lsa, yoqilgan paytdan boshlanadi." %}</div>
+                    {% for error in form.maintenance_starts_at.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.maintenance_ends_at.id_for_label }}">{{ form.maintenance_ends_at.label }}</label>
+                    {{ form.maintenance_ends_at }}
+                    <div class="form-help">{% trans "Ixtiyoriy. Tugash vaqti o‘tsa, sayt avtomatik qaytadi." %}</div>
+                    {% for error in form.maintenance_ends_at.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.duration_minutes.id_for_label }}">{{ form.duration_minutes.label }}</label>
+                {{ form.duration_minutes }}
+                <div class="form-help">{{ form.duration_minutes.help_text }}</div>
+                <div class="btn-group" style="margin-top:.45rem;">
+                    <button type="button" class="btn btn-ghost btn-sm" data-duration="15">15 daqiqa</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-duration="30">30 daqiqa</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-duration="60">1 soat</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-duration="120">2 soat</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-duration="1440">1 kun</button>
+                </div>
+                {% for error in form.duration_minutes.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">{% icon "check" 15 %} {% trans "Saqlash" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+(() => {
+    const enabled = document.getElementById("{{ form.maintenance_enabled.id_for_label }}");
+    const duration = document.getElementById("{{ form.duration_minutes.id_for_label }}");
+    document.querySelectorAll("[data-duration]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (duration) duration.value = button.dataset.duration;
+            if (enabled) enabled.checked = true;
+        });
+    });
+})();
+</script>
+{% endblock %}

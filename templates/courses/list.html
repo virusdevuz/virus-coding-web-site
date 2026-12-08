@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Kurslar" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>{% trans "Kurslar" %}</span></div>
+        <span class="eyebrow">{% trans "O‘quv katalogi" %}</span>
+        <h1>{{ courses|length }} {% trans "ta professional kurs" %}</h1>
+        <p>{% trans "Frontend va backend yo‘nalishlari bo‘yicha bosqichma-bosqich, real amaliyotga asoslangan darslar." %}</p>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <form method="get" action="{% url 'core:courses' %}" class="glass-panel" style="padding:1rem;margin-bottom:1.5rem;"
+              hx-get="{% url 'core:courses' %}" hx-target="#course-grid" hx-select="#course-grid" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change from:select, keyup changed delay:450ms from:input[name=q]">
+            <div class="flex gap-1" style="flex-wrap:wrap;align-items:center;">
+                <div class="search-inline" style="max-width:360px;margin:0;flex:1;">
+                    {% icon "search" 16 %}
+                    <input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Kurs nomi yoki mavzu…' %}" aria-label="{% trans 'Kurs qidirish' %}">
+                </div>
+                <select name="category" class="glass-input glass-select" style="max-width:190px;" aria-label="{% trans 'Yo‘nalish' %}">
+                    <option value="">{% trans "Barcha yo‘nalishlar" %}</option>
+                    {% for value, label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <select name="level" class="glass-input glass-select" style="max-width:180px;" aria-label="{% trans 'Daraja' %}">
+                    <option value="">{% trans "Barcha darajalar" %}</option>
+                    {% for value, label in levels %}<option value="{{ value }}" {% if selected_level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-primary" type="submit">{% icon "filter" 15 %} {% trans "Filtrlash" %}</button>
+                {% if query or selected_category or selected_level %}<a href="{% url 'core:courses' %}" class="btn btn-ghost btn-sm">{% trans "Tozalash" %}</a>{% endif %}
+            </div>
+        </form>
+        <div id="course-grid">
+            {% include "courses/partials/course_grid.html" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

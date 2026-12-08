@@ -1,0 +1,35 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Emailni tasdiqlang" %} — Virus-Coding{% endblock %}
+{% block auth_content %}
+<div class="empty-illustration">{% icon "mail" 30 %}</div>
+<h1 class="auth-title text-center">{% trans "Emailingizni tasdiqlang" %}</h1>
+<p class="auth-sub text-center">{% trans "Biz yuborgan 6 xonali kodni kiriting." %}</p>
+{% if pending_user %}<div class="inline-note text-center mb-3">{{ pending_user.email }}</div>{% endif %}
+
+{% if form.errors %}
+<div class="alert error">{% icon "alert-triangle" 18 %}<div>{% for error in form.code.errors %}<div>{{ error }}</div>{% endfor %}{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div></div>
+{% endif %}
+
+<form method="post" action="{% url 'accounts:verify_email' %}" novalidate>
+    {% csrf_token %}
+    <div class="form-group">
+        {{ form.code }}
+        <div class="form-help text-center mt-1">{% trans "Kod 5 daqiqa amal qiladi va faqat bir marta ishlatiladi." %}</div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block btn-lg">{% trans "Tasdiqlash" %} {% icon "check" 17 %}</button>
+</form>
+
+{% if pending_user %}
+<form method="post" action="{% url 'accounts:resend_pending' %}" class="mt-2">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-ghost btn-block">{% icon "refresh" 16 %} {% trans "Kodni qayta yuborish" %}</button>
+</form>
+{% else %}
+<form method="post" action="{% url 'accounts:resend' %}" class="mt-2">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-ghost btn-block">{% icon "refresh" 16 %} {% trans "Kodni qayta yuborish" %}</button>
+</form>
+{% endif %}
+<p class="auth-footer">{% trans "Emailni noto‘g‘ri kiritdingizmi?" %} <a href="{% url 'accounts:register' %}">{% trans "Qayta ro‘yxatdan o‘ting" %}</a></p>
+{% endblock %}

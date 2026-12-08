@@ -1,0 +1,22 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}XP management{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "XP boshqaruvi" %}</h1><p>{% trans "Faqat administrator. Har bir o‘zgarish audit logga yoziladi." %}</p></div></div>
+<div class="panel-grid-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "zap" 16 %} {% trans "XP adjust" %}</h2>
+        <form method="post" action="{% url 'control_panel:adjust_xp' %}">
+            {% csrf_token %}
+            <div class="form-group"><label class="form-label">Username</label>{{ form.username }}</div>
+            <div class="form-group"><label class="form-label">{% trans "Miqdor (+/-)" %}</label>{{ form.amount }}</div>
+            <div class="form-group"><label class="form-label">{% trans "Sabab" %}</label>{{ form.description }}</div>
+            <button class="btn btn-primary" type="submit">{% trans "XP ni qo‘llash" %}</button>
+        </form>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "trophy" 16 %} Top users</h2>
+        {% for row in users %}<div class="health-row"><span><strong style="font-size:.7rem;">{{ row.user_uuid|slice:":8" }}</strong> <span class="small-meta">{{ row.rank.name|default:"No rank" }}</span></span><span class="mono text-cyan" style="font-size:.72rem;">{{ row.total_xp }} XP</span></div>{% empty %}<p class="small-meta">{% trans "Foydalanuvchi XP ma’lumotlari yo‘q." %}</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static i18n virus_ui %}
+{% block title %}{% if task %}{{ task.title }}{% else %}{% trans "Code Editor" %}{% endif %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:1.5rem 0 4rem;">
+    <div class="flex-between mb-2" style="flex-wrap:wrap;gap:.7rem;">
+        <div class="breadcrumbs" style="margin:0;">
+            {% if task %}
+                <a href="{% url 'core:course_detail' course.slug %}">{{ course.title }}</a> {% icon "chevron-right" 12 %}
+                <a href="{% url 'lessons:tasks' course.slug lesson.slug %}">{{ lesson.title }}</a> {% icon "chevron-right" 12 %}
+                <span>{{ task.title }}</span>
+            {% else %}
+                <a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %}<span>{% trans "Playground" %}</span>
+            {% endif %}
+        </div>
+        {% if task %}<a href="{% url 'lessons:tasks' course.slug lesson.slug %}" class="btn btn-ghost btn-sm">{% icon "arrow-left" 14 %} {% trans "Vazifalarga qaytish" %}</a>{% endif %}
+    </div>
+
+    <div class="flex-between mb-2" style="align-items:flex-end;flex-wrap:wrap;gap:.7rem;">
+        <div>
+            <span class="eyebrow">{% if task %}{% trans "Challenge" %}{% else %}Monaco Playground{% endif %}</span>
+            <h1 style="font-size:clamp(1.4rem,3vw,2rem);margin:0;">{% if task %}{{ task.title }}{% else %}{% trans "Interactive Code Editor" %}{% endif %}</h1>
+            {% if task %}<div class="flex gap-1 mt-1" style="flex-wrap:wrap;"><span class="badge {% if task.difficulty == 'easy' %}green{% elif task.difficulty == 'medium' %}amber{% else %}red{% endif %}">{{ task.get_difficulty_display }}</span><span class="badge">{{ task.get_language_display }}</span><span class="badge cyan">+{{ task.xp_reward }} XP</span>{% if solved %}<span class="badge green">{% icon "check" 12 %} {% trans "Yechilgan" %}</span>{% endif %}</div>{% endif %}
+        </div>
+        <div class="flex gap-1">
+            {% if task %}<span class="badge">{{ test_count }} {% trans "test" %}</span>{% endif %}
+            <span class="badge" id="editor-language-badge">{{ task.get_language_display|default:"JavaScript" }}</span>
+        </div>
+    </div>
+
+    {% if task %}
+    <div class="grid-2 mb-2" style="align-items:start;">
+        <div class="glass-card" style="padding:1.1rem;">
+            <div class="markdown-body" style="font-size:.8rem;">{{ task.description|markdownify }}</div>
+            {% if visible_tests %}
+            <details class="hint-reveal mt-2"><summary>{% trans "Namuna testni ko‘rish" %}</summary>
+                {% for test in visible_tests %}<div class="hint-item mono" style="margin-top:.5rem;"><div><strong>{% trans "Input:" %}</strong> {{ test.input_data|truncatechars:200|default:"—" }}</div><div><strong>{% trans "Expected:" %}</strong> {{ test.expected_output|truncatechars:300 }}</div></div>{% endfor %}
+            </details>
+            {% endif %}
+        </div>
+        <div class="glass-card" style="padding:1.1rem;">
+            <h3 style="font-size:.85rem;">{% trans "Hints" %}</h3>
+            <div class="hints-list">
+                {% for hint in task.hints %}
+                <details class="hint-reveal" {% if forloop.first %}open{% endif %}><summary>{% trans "Hint" %} {{ forloop.counter }}</summary><p style="font-size:.72rem;margin:.4rem 0 0;color:var(--muted);">{{ hint }}</p></details>
+                {% empty %}<p class="text-muted" style="font-size:.7rem;">{% trans "Hintlar mavjud emas." %}</p>{% endfor %}
+            </div>
+            <div class="inline-note mt-2" style="font-size:.66rem;">{% trans "Yashirin testlar serverda ishlaydi. Ularning expected natijalari frontendga yuborilmaydi." %}</div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert info"><div>{% icon "info" 17 %} {% trans "Playground HTML/CSS preview va Python, JavaScript, SQL server execution’ni qo‘llab-quvvatlaydi. Saqlash uchun talabalar vazifalarga o‘tishlari kerak." %}</div></div>
+    {% endif %}
+
+    <div class="glass-panel editor-shell" id="editor-shell">
+        <div class="editor-topbar">
+            <div class="editor-tabs" id="editor-tabs">
+                <span class="editor-tab active" data-editor-tab>main.js</span>
+                <button type="button" class="editor-tab" id="add-tab" aria-label="{% trans 'Yangi tab' %}">{% icon "plus" 12 %}</button>
+            </div>
+            {% if not task %}
+            <label class="sr-only" for="language-select">{% trans "Til" %}</label>
+            <select id="language-select" class="glass-input glass-select" style="max-width:160px;min-height:34px;padding:.2rem .6rem;font-size:.68rem;">
+                {% for value,label in languages %}<option value="{{ value }}" {% if value == 'javascript' %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            {% endif %}
+            <button type="button" class="icon-button" id="fullscreen-btn" aria-label="Fullscreen" title="Fullscreen">{% icon "maximize" 17 %}</button>
+        </div>
+        <div class="editor-mode-note"><span id="autosave-status">{% trans "Autosave yoqilgan" %}</span> · {% trans "Ctrl/Cmd + Enter — ishga tushirish" %}</div>
+        <div class="editor-body">
+            <div class="monaco-wrap">
+                <div id="monaco-editor"></div>
+                <textarea id="code-fallback" class="editor-fallback" spellcheck="false" aria-label="{% trans 'Kod muharriri' %}">{% if task %}{{ task.starter_code }}{% endif %}</textarea>
+            </div>
+            <div class="editor-console">
+                <div class="console-head">
+                    <span>{% trans "Natija" %}</span>
+                    <button type="button" class="message-action" id="clear-console">{% trans "Tozalash" %}</button>
+                </div>
+                <div id="stdin-wrap" style="padding:.6rem .8rem;border-bottom:1px solid var(--line);{% if task %}display:none;{% endif %}">
+                    <label for="stdin-input" style="font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);">stdin</label>
+                    <textarea id="stdin-input" class="glass-input" style="min-height:56px;font-family:var(--font-mono);font-size:.68rem;padding:.45rem .6rem;" placeholder="{% trans 'Ixtiyoriy kirish ma’lumotlari' %}"></textarea>
+                </div>
+                <div class="console-output" id="console-output"><span class="muted">{% trans "Kodni ishga tushiring yoki topshiring." %}</span></div>
+                <div class="editor-test-panel" id="test-results" hidden></div>
+                <div class="editor-toolbar">
+                    <button type="button" class="btn btn-ghost btn-sm" id="reset-btn" title="{% trans 'Reset' %}">{% icon "rotate" 14 %} {% trans "Reset" %}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="format-btn" title="{% trans 'Format' %}">{% icon "wand" 14 %} {% trans "Format" %}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="preview-btn">{% icon "eye" 14 %} {% trans "Preview" %}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="run-btn">{% icon "play" 14 %} {% trans "Ishga tushirish" %}</button>
+                    {% if task %}<button type="button" class="btn btn-primary btn-sm" id="submit-btn">{% trans "Topshirish" %} {% icon "send" 14 %}</button>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="glass-card mt-2" style="padding:.8rem 1rem;">
+        <div class="flex-between" style="flex-wrap:wrap;gap:.6rem;"><span class="small-meta">{% icon "shield-check" 13 %} {% trans "Sandbox xavfsizligi: vaqt, xotira va output limitlari" %}</span><span class="small-meta" id="execution-meta">—</span></div>
+    </div>
+    <iframe id="preview-frame" class="preview-frame" sandbox="allow-scripts" title="HTML preview" hidden></iframe>
+</div>
+{{ editor_config|json_script:"editor-config" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script src="{% static 'js/editor.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}

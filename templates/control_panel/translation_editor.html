@@ -1,0 +1,133 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{% trans "Tarjima" %}{% endblock %}
+{% block panel_content %}
+<div class="panel-head">
+    <div>
+        <div class="breadcrumbs" style="margin-bottom:.3rem;">
+            <a href="{% url 'control_panel:translation_courses' %}">{% trans "Tarjima" %}</a>
+            {% icon "chevron-right" 12 %}
+            <span>{{ course.title }}</span>
+        </div>
+        <h1>{{ course.title }}</h1>
+        <p>{{ course.slug }} · {{ course.get_category_display }} · {{ course.get_level_display }}</p>
+    </div>
+    <div class="btn-group">
+        {% for code, label in languages %}
+        <a class="btn {% if language == code %}btn-primary{% else %}btn-ghost{% endif %} btn-sm" href="?lang={{ code }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="alert info" style="margin-bottom:1rem;">
+    {% icon "info" 17 %}
+    <div>
+        {% trans "Tarjima holati" %}: <strong>{{ translated_count }}/{{ total_count }}</strong> · {{ percent }}%.
+        {% trans "Bo‘sh maydonlar o‘zbekcha asl matnga qaytadi." %}
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="language" value="{{ language }}">
+
+    <div class="glass-panel" style="padding:1.1rem;margin-bottom:1rem;">
+        <h2 style="font-size:1rem;margin:0 0 .8rem;">{% icon "book-open" 17 %} {% trans "Kurs ma’lumotlari" %}</h2>
+        {% for field in course_fields %}
+            {% include "control_panel/partials/translation_field.html" with field=field %}
+        {% endfor %}
+    </div>
+
+    {% if modules %}
+    <details class="glass-panel" style="padding:1rem;margin-bottom:1rem;" open>
+        <summary style="cursor:pointer;font-weight:700;font-size:.9rem;">{% icon "layers" 16 %} {% trans "Modullar" %} ({{ modules|length }})</summary>
+        <div style="margin-top:.9rem;">
+            {% for block in modules %}
+            <div class="surface-soft" style="padding:.85rem;margin-bottom:.8rem;">
+                <h3 style="font-size:.82rem;margin:0 0 .6rem;">{{ block.obj.title }}</h3>
+                {% for field in block.fields %}
+                    {% include "control_panel/partials/translation_field.html" with field=field %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </details>
+    {% endif %}
+
+    {% if lessons %}
+    <details class="glass-panel" style="padding:1rem;margin-bottom:1rem;" open>
+        <summary style="cursor:pointer;font-weight:700;font-size:.9rem;">{% icon "book-open" 16 %} {% trans "Darslar" %} ({{ lessons|length }})</summary>
+        <div style="margin-top:.9rem;">
+            {% for block in lessons %}
+            <details class="surface-soft" style="padding:.85rem;margin-bottom:.8rem;">
+                <summary style="cursor:pointer;font-weight:650;font-size:.8rem;">{{ block.obj.title }}</summary>
+                <div style="margin-top:.7rem;">
+                    {% for field in block.fields %}
+                        {% include "control_panel/partials/translation_field.html" with field=field %}
+                    {% endfor %}
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+    </details>
+    {% endif %}
+
+    {% if quizzes %}
+    <details class="glass-panel" style="padding:1rem;margin-bottom:1rem;">
+        <summary style="cursor:pointer;font-weight:700;font-size:.9rem;">{% icon "help-circle" 16 %} {% trans "Testlar" %} ({{ quizzes|length }})</summary>
+        <div style="margin-top:.9rem;">
+            {% for block in quizzes %}
+            <details class="surface-soft" style="padding:.85rem;margin-bottom:.8rem;">
+                <summary style="cursor:pointer;font-weight:650;font-size:.8rem;">{{ block.obj.title }} <span class="small-meta">· {{ block.lesson.title }}</span></summary>
+                <div style="margin-top:.7rem;">
+                    {% for field in block.fields %}
+                        {% include "control_panel/partials/translation_field.html" with field=field %}
+                    {% endfor %}
+                    {% for question in block.questions %}
+                    <details style="margin-top:.7rem;border-top:1px solid var(--line);padding-top:.6rem;">
+                        <summary style="cursor:pointer;font-size:.74rem;font-weight:600;">{% trans "Savol" %}: {{ question.obj.text|truncatechars:90 }}</summary>
+                        <div style="margin-top:.6rem;">
+                            {% for field in question.fields %}
+                                {% include "control_panel/partials/translation_field.html" with field=field %}
+                            {% endfor %}
+                            {% for answer in question.answers %}
+                            <div class="surface-soft" style="padding:.65rem;margin-bottom:.55rem;">
+                                {% for field in answer.fields %}
+                                    {% include "control_panel/partials/translation_field.html" with field=field %}
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </details>
+                    {% endfor %}
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+    </details>
+    {% endif %}
+
+    {% if tasks %}
+    <details class="glass-panel" style="padding:1rem;margin-bottom:1rem;">
+        <summary style="cursor:pointer;font-weight:700;font-size:.9rem;">{% icon "code" 16 %} {% trans "Coding vazifalar" %} ({{ tasks|length }})</summary>
+        <div style="margin-top:.9rem;">
+            {% for block in tasks %}
+            <details class="surface-soft" style="padding:.85rem;margin-bottom:.8rem;">
+                <summary style="cursor:pointer;font-weight:650;font-size:.8rem;">{{ block.obj.title }} <span class="small-meta">· {{ block.lesson.title }}</span></summary>
+                <div style="margin-top:.7rem;">
+                    {% for field in block.fields %}
+                        {% include "control_panel/partials/translation_field.html" with field=field %}
+                    {% endfor %}
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+    </details>
+    {% endif %}
+
+    <div class="flex-between" style="gap:1rem;flex-wrap:wrap;margin:1.2rem 0 2rem;">
+        <span class="small-meta">{{ translated_count }}/{{ total_count }} {% trans "maydon tarjima qilingan" %} · {{ percent }}%</span>
+        <button type="submit" class="btn btn-primary">{% icon "check" 16 %} {% trans "Tarjimalarni saqlash" %}</button>
+    </div>
+</form>
+{% endblock %}

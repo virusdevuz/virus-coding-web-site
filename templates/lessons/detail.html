@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ lesson.title }} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head" style="padding-bottom:.5rem;">
+    <div class="container">
+        <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <a href="{% url 'core:course_detail' course.slug %}">{{ course.title }}</a> {% icon "chevron-right" 12 %} <span>{{ lesson.title }}</span></div>
+    </div>
+</section>
+<section class="section-tight" style="padding-top:0;">
+    <div class="container">
+        {% if not localized.is_translated %}
+        <div class="alert warning">{% icon "info" 17 %}<div><strong>{% trans "Tarjima mavjud emas" %}</strong> — {% trans "This lesson is not yet translated into your selected language. Original Uzbek content is shown." %}</div></div>
+        {% endif %}
+        <div class="lesson-layout">
+            <article class="glass-panel lesson-content">
+                <div class="flex-between mb-2" style="flex-wrap:wrap;">
+                    <span class="badge purple">{{ course.get_category_display }} · {{ course.get_level_display }}</span>
+                    <span class="text-muted" style="font-size:.66rem;">{% trans "Dars" %} {{ lesson.order }}/{{ course.total_lessons }}</span>
+                </div>
+                <h1>{{ localized.title }}</h1>
+                <p style="font-size:.95rem;">{{ localized.summary }}</p>
+                <div class="lesson-meta">
+                    <span>{% icon "clock" 14 %} {{ lesson.estimated_minutes }} {% trans "daqiqa" %}</span>
+                    <span>{% icon "zap" 14 %} +{{ lesson.xp_reward }} XP</span>
+                    <span>{% icon "check-circle" 14 %} 5 {% trans "savol" %}</span>
+                    <span>{% icon "code" 14 %} {{ tasks|length }} {% trans "coding vazifa" %}</span>
+                </div>
+                {% if localized.objectives %}
+                <div class="objectives">
+                    <strong style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);">{% trans "Bu darsda o‘rganasiz" %}</strong>
+                    <ul>{% for point in localized.objectives %}<li>{% icon "check" 15 %} <span>{{ point }}</span></li>{% endfor %}</ul>
+                </div>
+                {% endif %}
+                <div class="markdown-body">{{ localized.content|markdownify }}</div>
+                {% if localized.key_points %}
+                <div class="key-points objectives" style="background:var(--cyan-soft);border-color:rgba(34,211,238,.18);">
+                    <strong style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);">{% trans "Muhim tushunchalar" %}</strong>
+                    <ul>{% for point in localized.key_points %}<li>{% icon "check-circle" 15 %} <span>{{ point }}</span></li>{% endfor %}</ul>
+                </div>
+                {% endif %}
+                {% if localized.common_mistakes %}
+                <div class="alert warning mt-3">{% icon "alert-triangle" 18 %}<div><strong>{% trans "Keng tarqalgan xatolar" %}</strong>{% for mistake in localized.common_mistakes %}<div>{{ mistake }}</div>{% endfor %}</div></div>
+                {% endif %}
+
+                <div class="lesson-actions">
+                    <a href="{% url 'core:course_detail' course.slug %}" class="btn btn-ghost btn-sm">{% icon "arrow-left" 15 %} {% trans "Kursga qaytish" %}</a>
+                    {% if request.user.is_authenticated %}
+                        {% if not progress.theory_completed %}
+                        <form method="post" action="{% url 'lessons:complete_theory' course.slug lesson.slug %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">{% trans "Darsni tugatdim" %} {% icon "arrow-right" 16 %}</button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'quizzes:take' course.slug lesson.slug %}" class="btn btn-primary">{% if progress.quiz_passed %}{% trans "Test natijasi" %}{% else %}{% trans "5 savolli testni boshlash" %}{% endif %} {% icon "arrow-right" 16 %}</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">{% trans "Progress saqlash uchun kiring" %} {% icon "arrow-right" 16 %}</a>
+                    {% endif %}
+                </div>
+                <div class="flex-between mt-3 border-top" style="flex-wrap:wrap;gap:.7rem;">
+                    {% if previous_lesson %}<a href="{% url 'lessons:detail' course.slug previous_lesson.slug %}" class="btn btn-ghost btn-sm">{% icon "arrow-left" 14 %} {{ previous_lesson.title|truncatechars:36 }}</a>{% else %}<span></span>{% endif %}
+                    {% if next_lesson %}
+                        {% if request.user.is_authenticated and not progress.is_complete %}
+                            <button class="btn btn-ghost btn-sm" disabled title="{% trans 'Joriy dars vazifalarini yakunlang' %}">{% icon "lock" 13 %} {% trans "Keyingi dars" %}</button>
+                        {% else %}
+                            <a href="{% url 'lessons:detail' course.slug next_lesson.slug %}" class="btn btn-ghost btn-sm">{% trans "Keyingi dars" %} {% icon "arrow-right" 14 %}</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </article>
+
+            <aside class="sticky-sidebar">
+                <div class="glass-card lesson-side">
+                    <h3 style="font-size:.9rem;">{% trans "Dars holati" %}</h3>
+                    <div class="lesson-status-strip" style="display:grid;">
+                        <span class="lesson-status {% if progress.theory_completed %}done{% endif %}">{% if progress.theory_completed %}{% icon "check-circle" 14 %}{% else %}{% icon "circle" 14 %}{% endif %} {% trans "Nazariya" %}</span>
+                        <span class="lesson-status {% if progress.quiz_passed %}done{% endif %}">{% if progress.quiz_passed %}{% icon "check-circle" 14 %}{% else %}{% icon "circle" 14 %}{% endif %} {% trans "5 savolli test" %}</span>
+                        <span class="lesson-status {% if progress.coding_completed %}done{% endif %}">{% if progress.coding_completed %}{% icon "check-circle" 14 %}{% else %}{% icon "circle" 14 %}{% endif %} 3 {% trans "coding vazifa" %}</span>
+                    </div>
+                    {% if progress and progress.is_complete %}
+                    <div class="alert success" style="font-size:.72rem;">{% icon "trophy" 17 %} <div><strong>{% trans "Dars yakunlandi" %}</strong><br>+{{ lesson.xp_reward }} XP</div></div>
+                    {% endif %}
+                    <hr class="glass-divider">
+                    <h4 style="font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);">{% trans "Keyingi qadam" %}</h4>
+                    {% if not progress or not progress.theory_completed %}
+                        <p style="font-size:.7rem;color:var(--muted);">{% trans "Nazariyani yakunlang, so‘ng test ochiladi." %}</p>
+                    {% elif not progress.quiz_passed %}
+                        <a href="{% url 'quizzes:take' course.slug lesson.slug %}" class="btn btn-primary btn-block btn-sm">{% trans "Testni yechish" %}</a>
+                    {% else %}
+                        <a href="{% url 'lessons:tasks' course.slug lesson.slug %}" class="btn btn-primary btn-block btn-sm">{% trans "Coding vazifalar" %}</a>
+                    {% endif %}
+                    {% if quiz_attempt %}
+                    <div class="small-meta mt-2">{% trans "Oxirgi test" %}: <strong>{{ quiz_attempt.score }}/{{ quiz_attempt.total_questions }}</strong> {% if quiz_attempt.passed %}<span class="text-success">✓</span>{% endif %}</div>
+                    {% endif %}
+                </div>
+                <div class="glass-card mt-2" style="padding:1rem;">
+                    <div class="flex gap-1" style="align-items:center;">{% icon "info" 15 %}<span style="font-size:.68rem;color:var(--muted);">{% trans "Dars tarjimasi yo‘q bo‘lsa, asl matn ko‘rsatiladi. Tarjima qilingan deb belgilanmaydi." %}</span></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

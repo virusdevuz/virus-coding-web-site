@@ -1,0 +1,38 @@
+{% load static i18n %}<!doctype html>
+<html lang="{{ current_language|default:'uz' }}" dir="ltr" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta http-equiv="refresh" content="15">
+    <title>Virus-Coding — {% trans "Texnik xizmat" %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <style>
+        body { background: #050816; }
+        .maintenance-card { padding: 2.5rem; }
+        .data-row { display:flex; justify-content:space-between; gap:1rem; padding:.55rem 0; border-bottom:1px solid var(--line); font-size:.78rem; }
+        .data-row:last-child { border-bottom:0; }
+        .fingerprint { font-family: var(--font-mono); font-size:.65rem; color:var(--muted); margin-top:1rem; }
+    </style>
+</head>
+<body>
+    <div class="site-bg" aria-hidden="true"><span class="aurora one"></span><span class="aurora two"></span><span class="aurora three"></span></div>
+    <div class="maintenance-shell">
+        <div class="glass-panel maintenance-card">
+            <div class="logo-mark"><img src="{% static 'images/logo-mark.png' %}" alt="Virus-Coding"></div>
+            <div class="pulse-indicator"><span class="dot" style="background:var(--warning);"></span> {% trans "Texnik xizmat rejimi" %}</div>
+            <h1>{% trans "Virus-Coding tanaffusda." %}</h1>
+            <p>{% trans "Ma’lumotlar bazasidan biri bilan aloqa uzildi. Strict database mode yoqilgan — eskirgan yoki soxta ma’lumot ko‘rsatilmaydi va hech qanday SQLite fallback ishlatilmaydi." %}</p>
+            <div class="glass-card" style="text-align:left;margin:1.4rem 0;">
+                <div class="data-row"><span>{% trans "HTTP status" %}</span><strong>{% trans "503 Service Unavailable" %}</strong></div>
+                <div class="data-row"><span>{% trans "Ma’lumot yozish" %}</span><strong style="color:var(--warning);">{% trans "To‘xtatilgan" %}</strong></div>
+                <div class="data-row"><span>{% trans "Avtomatik tiklanish" %}</span><strong style="color:var(--success);">{% trans "Yoqilgan" %}</strong></div>
+                <div class="data-row"><span>{% trans "Keyingi health check" %}</span><strong>~10 {% trans "soniya" %}</strong></div>
+            </div>
+            <p style="font-size:.78rem;">{% trans "Sahifa avtomatik yangilanadi. Aloqa tiklangach sayt normal holatga qaytadi." %}</p>
+            <div class="btn-group" style="justify-content:center;"><a class="btn btn-primary" href="/">{% trans "Qayta tekshirish" %}</a><a class="btn btn-ghost" href="/health/">{% trans "Health API" %}</a></div>
+            <div class="fingerprint">{% trans "Service: Virus-Coding · Maintenance page · No credentials exposed" %}</div>
+        </div>
+    </div>
+</body>
+</html>

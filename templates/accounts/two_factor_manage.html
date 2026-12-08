@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "2FA boshqaruvi" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:760px;padding:3rem 0 5rem;">
+    <div class="glass-panel" style="padding:2rem;">
+        <div class="flex-between">
+            <div><span class="eyebrow">{% trans "Security" %}</span><h1 style="font-size:1.7rem;margin:0;">2FA {% trans "yoqilgan" %}</h1></div>
+            <span class="badge green">{% icon "shield-check" 14 %} {% trans "Himoyalangan" %}</span>
+        </div>
+        <p class="mt-2" style="font-size:.84rem;">{% trans "Authenticator kodisiz hisobingizga kirish mumkin bo‘lmaydi. Backup kodlarni xavfsiz joyda saqlang." %}</p>
+        <a href="{% url 'accounts:two_factor_disable' %}" class="btn btn-danger mt-2">{% trans "2FA’ni o‘chirish" %}</a>
+        <a href="{% url 'dashboard:settings' %}" class="btn btn-ghost mt-2">{% trans "Sozlamalarga qaytish" %}</a>
+    </div>
+</div>
+{% endblock %}

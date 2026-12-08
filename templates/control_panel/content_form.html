@@ -1,0 +1,27 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{% if instance %}{% trans "Tahrirlash" %}{% else %}{% trans "Yangi yozuv" %}{% endif %}{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% if instance %}{% trans "Tahrirlash" %}{% else %}{% trans "Yangi yozuv" %}{% endif %}</h1><p>{{ config.title }}</p></div><a href="{% if translation_scope %}{% url 'control_panel:language_content_list' model_slug %}{% else %}{% url 'control_panel:content_list' model_slug %}{% endif %}" class="btn btn-ghost btn-sm">{% icon "arrow-left" 14 %} {% trans "Orqaga" %}</a></div>
+<div class="glass-panel" style="padding:1.5rem;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="settings-grid">
+        {% for field in form %}
+            {% if field.field.widget.input_type == 'checkbox' %}
+            <div class="check-row">{{ field }}<div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div></div>
+            {% else %}
+            <div class="form-group">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+                {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+            </div>
+            {% endif %}
+        {% endfor %}
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">{% icon "check" 15 %} {% trans "Saqlash" %}</button><a href="{% if translation_scope %}{% url 'control_panel:language_content_list' model_slug %}{% else %}{% url 'control_panel:content_list' model_slug %}{% endif %}" class="btn btn-ghost">{% trans "Bekor qilish" %}</a></div>
+    </form>
+</div>
+{% endblock %}

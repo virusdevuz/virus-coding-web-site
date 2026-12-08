@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Maxfiylik siyosati" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container narrow"><span class="eyebrow">Legal</span><h1>{% trans "Maxfiylik siyosati" %}</h1><p>{% trans "Oxirgi yangilanish" %}: {{ updated }}</p></div></section>
+<section class="section-tight"><div class="container narrow"><div class="glass-panel prose" style="padding:clamp(1.5rem,4vw,2.5rem);">
+<h2>1. {% trans "Qanday ma’lumot yig‘amiz" %}</h2>
+<p>{% trans "Hisob yaratishda username, email va parol xeshi saqlanadi. Profil ixtiyoriy ma’lumotlari, ta’lim progressi, kod topshirishlari, chat xabarlari, o‘yin natijalari va sertifikatlar platforma ishlashi uchun qayta ishlanadi." %}</p>
+<h2>2. {% trans "Ma’lumotlar qayerda saqlanadi" %}</h2>
+<p>{% trans "Identitet va autentifikatsiya ma’lumotlari Neon PostgreSQL bazasida, ta’lim va hamjamiyat ma’lumotlari TiDB cloud PostgreSQL-compatible bazasida saqlanadi. Ikkala ulanish TLS bilan himoyalangan." %}</p>
+<h2>3. {% trans "Ommaviy ma’lumotlar" %}</h2>
+<p>{% trans "Email, telefon va shaxsiy ma’lumotlar ommaviy profilga chiqarilmaydi. Leaderboardda ko‘rinishni sozlamalarda boshqarish mumkin. Voyaga yetmagan foydalanuvchilar uchun shaxsiy xabarlar xavfsiz standart sozlamalar bilan cheklanadi." %}</p>
+<h2>4. {% trans "Xavfsizlik" %}</h2>
+<p>{% trans "Parollar Argon2 bilan xeshlanadi. Sessiyalar HttpOnly cookie, CSRF himoyasi, CSP, rate limiting, audit log va server-side ruxsat tekshiruvlari qo‘llanadi. Maxfiy kalitlar source code ichida saqlanmaydi." %}</p>
+<h2>5. {% trans "Sizning huquqlaringiz" %}</h2>
+<p>{% trans "Sozlamalar bo‘limidan ma’lumotlaringizni JSON formatida eksport qilish va hisobni o‘chirish mumkin. Hisob o‘chirilganda shaxsiy progress va profil ma’lumotlari o‘chiriladi, ommaviy javoblar anonimlashtiriladi." %}</p>
+<h2>6. {% trans "Bog‘lanish" %}</h2>
+<p>{% trans "Maxfiylik bo‘yicha savollarni" %} <a href="{% url 'core:contact' %}">{% trans "contact sahifasi" %}</a> {% trans "orqali yuboring." %}</p>
+</div></div></section>
+{% endblock %}

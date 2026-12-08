@@ -1,0 +1,19 @@
+{% load i18n virus_ui %}
+<article class="glass-card hover course-card reveal" style="--accent: {{ course.accent|default:'#8B5CF6' }};">
+    <span class="course-accent"></span>
+    <div class="course-top">
+        <span class="course-glyph">{% icon course.icon|default:'code' 23 %}</span>
+        <span class="badge {% if course.category == 'frontend' %}cyan{% elif course.category == 'backend' %}purple{% else %}green{% endif %}">{{ course.get_category_display }}</span>
+    </div>
+    <h3><a href="{% url 'core:course_detail' course.slug %}">{{ course.title }}</a></h3>
+    <p class="course-desc">{{ course.subtitle|default:course.description|truncatechars:120 }}</p>
+    <div class="course-meta">
+        <span>{% icon "book-open" 13 %} {{ course.total_lessons }} {% trans "dars" %}</span>
+        <span>{% icon "clock" 13 %} {{ course.duration_minutes|minutes }}</span>
+        <span>{% icon "bar-chart" 13 %} {{ course.get_level_display }}</span>
+    </div>
+    <div class="flex-between" style="margin-top:.8rem;">
+        <span class="text-muted" style="font-size:.66rem;">{% icon "users" 13 %} {{ course.enrollment_count|default:0 }} {% trans "o‘quvchi" %}</span>
+        <a href="{% url 'core:course_detail' course.slug %}" class="link-arrow">{% trans "Batafsil" %} {% icon "arrow-right" 14 %}</a>
+    </div>
+</article>

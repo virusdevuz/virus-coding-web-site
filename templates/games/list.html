@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Programming Games" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+    <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>{% trans "Games" %}</span></div>
+    <span class="eyebrow">{% trans "Learn by playing" %}</span>
+    <h1>{% trans "Programming Games" %}</h1>
+    <p>{% trans "15 ta backend-validated o‘yin. Har bir level server tomonida tekshiriladi, natija bazaga saqlanadi va XP beriladi." %}</p>
+    <div class="filter-bar mt-2">
+        <a href="{% url 'games:list' %}" class="filter-chip {% if not selected_category %}active{% endif %}">{% trans "Barchasi" %}</a>
+        {% for value,label in categories %}<a href="{% url 'games:list' %}?category={{ value }}" class="filter-chip {% if selected_category == value %}active{% endif %}">{{ label }}</a>{% endfor %}
+    </div>
+</div></section>
+<section class="section-tight"><div class="container">
+    <div class="grid-3">
+        {% for game in games %}
+        {% with p=progress_map|get_item:game.pk %}
+        <article class="glass-card hover game-card" style="--accent:{{ game.accent }};">
+            <div class="game-art">{% icon game.icon 38 %}</div>
+            <div class="game-meta-row"><span class="badge {% if game.difficulty == 'easy' %}green{% elif game.difficulty == 'medium' %}amber{% else %}red{% endif %}">{{ game.get_difficulty_display }}</span><span class="text-muted" style="font-size:.62rem;">{{ game.level_count }} levels</span></div>
+            <h3>{{ game.title }}</h3>
+            <p>{{ game.description }}</p>
+            {% if request.user.is_authenticated %}
+            <div class="progress-meta"><span>{% if p.completed %}{% trans "Completed" %}{% else %}{{ p.passed_levels|length }}/{{ game.level_count }} level{% endif %}</span><span>{{ p.progress_percent|default:0 }}%</span></div>
+            <div class="progress-bar"><span style="width:{{ p.progress_percent|default:0 }}%;"></span></div>
+            {% endif %}
+            <div class="flex-between" style="margin-top:1rem;"><span class="badge purple">+{{ game.xp_reward }} XP</span><a href="{% url 'games:detail' game.slug %}" class="btn btn-primary btn-sm">{% if p.completed %}{% trans "Replay" %}{% else %}{% trans "O‘ynash" %}{% endif %} {% icon "play" 13 %}</a></div>
+        </article>
+        {% endwith %}
+        {% empty %}
+        <div class="empty-state glass-card" style="grid-column:1/-1;"><div class="empty-icon">{% icon "gamepad" 28 %}</div><h3>{% trans "O‘yinlar hali qo‘shilmagan" %}</h3></div>
+        {% endfor %}
+    </div>
+</div></section>
+{% endblock %}

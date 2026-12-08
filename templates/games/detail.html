@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static i18n virus_ui %}
+{% block title %}{{ game.title }} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:1.5rem 0 4rem;">
+    <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <a href="{% url 'games:list' %}">{% trans "Games" %}</a> {% icon "chevron-right" 12 %} <span>{{ game.title }}</span></div>
+    <div class="flex-between mb-3" style="align-items:flex-end;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <span class="eyebrow">{{ game.get_category_display }} {% trans "Game" %}</span>
+            <h1 style="font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:.4rem;">{{ game.title }}</h1>
+            <p style="font-size:.85rem;max-width:620px;margin:0;">{{ game.description }}</p>
+            <div class="flex gap-1 mt-2" style="flex-wrap:wrap;"><span class="badge {% if game.difficulty == 'easy' %}green{% elif game.difficulty == 'medium' %}amber{% else %}red{% endif %}">{{ game.get_difficulty_display }}</span><span class="badge cyan">+{{ game.xp_reward }} XP {% trans "completion" %}</span><span class="badge">{{ game.get_engine_display }}</span></div>
+        </div>
+        <div class="glass-card" style="padding:1rem;min-width:190px;">
+            <div class="progress-meta"><span>{% trans "Game progress" %}</span><span>{{ progress.progress_percent }}%</span></div>
+            <div class="progress-bar"><span style="width:{{ progress.progress_percent }}%;"></span></div>
+            <div class="small-meta mt-1">{{ progress.passed_levels|length }}/{{ levels|length }} level · Best {{ progress.total_best }}/{{ progress.max_total }}</div>
+            {% if progress.completed %}<span class="badge green mt-1">{% icon "trophy" 12 %} {% trans "Completed" %}</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="glass-panel" style="padding:1rem;margin-bottom:1rem;">
+        <div class="admin-level-tabs">
+            {% for item in levels %}
+            <a href="{% url 'games:detail' game.slug %}?level={{ item.level_number }}" class="admin-level-tab {% if item.pk == level.pk %}active{% endif %}">
+                {% if item.pk in progress.passed_levels %}✓{% else %}{{ item.level_number }}{% endif %} · {{ item.title }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);align-items:start;">
+        <div class="glass-panel game-canvas">
+            <div class="challenge-title-row mb-2">
+                <div><span class="eyebrow" style="margin-bottom:.3rem;">{% trans "Level" %} {{ level.level_number }}</span><h2 style="font-size:1.3rem;margin:0;">{{ level.title }}</h2></div>
+                {% if game_config.timeLimit %}<span class="timer-pill" id="game-timer">{% icon "clock" 14 %} <span>--:--</span></span>{% endif %}
+            </div>
+            <p style="font-size:.88rem;">{{ level.prompt }}</p>
+            <div id="game-stage" data-level-id="{{ level.pk }}" style="margin-top:1.2rem;"></div>
+            <div id="game-result" class="game-result-box" hidden></div>
+            <div class="flex-between mt-3" style="flex-wrap:wrap;gap:.6rem;">
+                <div class="flex gap-1">
+                    <button type="button" class="btn btn-ghost btn-sm" id="game-reset">{% icon "rotate" 14 %} {% trans "Reset" %}</button>
+                    <details class="hint-reveal"><summary class="btn btn-ghost btn-sm">{% icon "info" 14 %} {% trans "Hints" %}</summary><div class="hints-list">{% for hint in level.hints %}<div class="hint-item">{{ hint }}</div>{% empty %}<div class="hint-item">{% trans "Hintlar mavjud emas." %}</div>{% endfor %}</div></details>
+                </div>
+                <button type="button" class="btn btn-primary" id="game-submit">{% trans "Javobni yuborish" %} {% icon "send" 15 %}</button>
+            </div>
+            <div id="game-next-wrap" style="display:none;margin-top:1rem;">
+                <a href="{{ game_config.nextUrl }}" class="btn btn-success btn-block" id="game-next">{% if progress.completed %}{% trans "Replay / keyingi level" %}{% else %}{% trans "Keyingi level" %}{% endif %} {% icon "arrow-right" 15 %}</a>
+            </div>
+        </div>
+
+        <aside>
+            <div class="glass-card">
+                <h3 style="font-size:.9rem;">{% trans "Score" %}</h3>
+                <div class="score-breakdown">
+                    <span class="score-pill">{% trans "Level" %}: {{ level.points }} {% trans "ball" %}</span>
+                    <span class="score-pill">{% trans "Best:" %} {{ best_score }}</span>
+                    <span class="score-pill">{% trans "Total:" %} {{ progress.total_best }}/{{ progress.max_total }}</span>
+                </div>
+                <p style="font-size:.7rem;color:var(--muted);margin:.8rem 0 0;">{% trans "Javob serverda tekshiriladi. XP faqat barcha levellarni yakunlaganingizda beriladi." %}</p>
+            </div>
+            <div class="glass-card mt-2">
+                <h3 style="font-size:.9rem;">{% icon "trophy" 16 %} {% trans "Game leaderboard" %}</h3>
+                {% for row in leaderboard %}
+                <div class="continue-card" style="padding:.55rem .6rem;">
+                    <span class="position-badge {% if row.position <= 3 %}top{% endif %}">{{ row.position }}</span>
+                    {% include "partials/avatar.html" with avatar_url=row.avatar_url name=row.display_name size="sm" %}
+                    <div><strong style="font-size:.72rem;">{{ row.display_name }}</strong><small>{{ row.best }} {% trans "ball" %}</small></div>
+                </div>
+                {% empty %}<p class="small-meta">{% trans "Hozircha natijalar yo‘q." %}</p>{% endfor %}
+                <a href="{% url 'leaderboard:index' %}?board=games" class="btn btn-ghost btn-block btn-sm mt-2">{% trans "To‘liq leaderboard" %}</a>
+            </div>
+        </aside>
+    </div>
+</div>
+{{ game_config|json_script:"game-config" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/game.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}

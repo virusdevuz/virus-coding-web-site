@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Savol berish" %} — Q&A — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:860px;padding:2.5rem 0 5rem;">
+    <div class="breadcrumbs"><a href="{% url 'community:list' %}">Q&A</a> {% icon "chevron-right" 12 %}<span>{% trans "Savol berish" %}</span></div>
+    <div class="glass-panel" style="padding:clamp(1.5rem,4vw,2.3rem);">
+        <span class="eyebrow">{% trans "Ask the community" %}</span>
+        <h1 style="font-size:1.9rem;">{% trans "Savolingizni bering" %}</h1>
+        <p class="text-muted" style="font-size:.82rem;">{% trans "Yaxshi savolda aniq kontekst, urinilgan yechim va kutilgan natija bo‘ladi. Markdown va kod bloklarini qo‘llash mumkin." %}</p>
+        {% if form.non_field_errors %}<div class="alert error">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+        <form method="post" action="{% url 'community:ask_submit' %}" class="mt-2">
+            {% csrf_token %}
+            <div class="form-group"><label class="form-label" for="id_title">{% trans "Sarlavha" %}</label><input class="glass-input" type="text" name="title" id="id_title" maxlength="250" required value="{{ form.title.value|default:'' }}" placeholder="{% trans 'Muammoni qisqa va aniq yozing' %}">{% for e in form.title.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            <div class="form-group"><label class="form-label" for="id_category">{% trans "Kategoriya" %}</label><select class="glass-input glass-select" name="category" id="id_category">{% for value,label in form.fields.category.choices %}<option value="{{ value }}" {% if form.category.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label class="form-label" for="id_body">{% trans "Batafsil izoh" %}</label><textarea class="glass-input" name="body" id="id_body" rows="12" required placeholder="Nima qilmoqchisiz? Qanday xato oldingiz? Qaysi yechimlarni sinadingiz? Kod bloklarini ``` bilan o‘rang.">{{ form.body.value|default:'' }}</textarea><div class="form-help">{% trans "Kamida 30 belgi. Markdown qo‘llab-quvvatlanadi." %}</div>{% for e in form.body.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            <div class="form-group"><label class="form-label" for="id_tags">{% trans "Teglar" %}</label><input class="glass-input" type="text" name="tags" id="id_tags" maxlength="200" value="{{ form.tags.value|default:'' }}" placeholder="javascript, react, debugging"><div class="form-help">{% trans "Vergul bilan ajratilgan, maksimal 5 ta teg." %}</div>{% for e in form.tags.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            <div class="btn-group"><a href="{% url 'community:list' %}" class="btn btn-ghost">{% trans "Bekor qilish" %}</a><button class="btn btn-primary" type="submit">{% icon "send" 15 %} {% trans "Savolni joylash" %}</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

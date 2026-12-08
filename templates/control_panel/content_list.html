@@ -1,0 +1,29 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{{ config.title }}{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{{ config.title }}</h1><p>{{ page_obj.paginator.count }} {% trans "yozuv" %}</p></div><a class="btn btn-primary btn-sm" href="{% if translation_scope %}{% url 'control_panel:language_content_create' model_slug %}{% else %}{% url 'control_panel:content_create' model_slug %}{% endif %}">{% icon "plus" 14 %} {% trans "Yangi qo‘shish" %}</a></div>
+<div class="panel-toolbar">
+    <form method="get" class="search-inline"><input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Qidirish…' %}"><button class="btn btn-ghost btn-sm" type="submit">{% icon "search" 14 %}</button></form>
+    <div class="admin-level-tabs">
+        {% if not translation_scope %}<a class="admin-level-tab" href="{% url 'control_panel:content_list' 'courses' %}">Kurslar</a><a class="admin-level-tab" href="{% url 'control_panel:content_list' 'lessons' %}">Darslar</a><a class="admin-level-tab" href="{% url 'control_panel:content_list' 'quizzes' %}">Testlar</a><a class="admin-level-tab" href="{% url 'control_panel:content_list' 'coding-tasks' %}">Tasks</a><a class="admin-level-tab" href="{% url 'control_panel:content_list' 'games' %}">O‘yinlar</a>{% else %}<a class="admin-level-tab" href="{% url 'control_panel:language_content_list' 'languages' %}">Tillar</a><a class="admin-level-tab" href="{% url 'control_panel:language_content_list' 'course-translations' %}">Kurs tarjimalari</a><a class="admin-level-tab" href="{% url 'control_panel:language_content_list' 'lesson-translations' %}">Dars tarjimalari</a><a class="admin-level-tab" href="{% url 'control_panel:language_content_list' 'translation-entries' %}">UI entries</a>{% endif %}
+    </div>
+</div>
+<div class="glass-panel table-wrap">
+    <table class="data-table">
+        <thead><tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}<th>{% trans "Amallar" %}</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+        <tr>
+            {% for value in row.values %}<td>{{ value|truncatechars:70 }}</td>{% endfor %}
+            <td><div class="table-actions">
+                <a class="btn btn-ghost btn-sm" href="{% if translation_scope %}{% url 'control_panel:language_content_edit' model_slug row.object.pk %}{% else %}{% url 'control_panel:content_edit' model_slug row.object.pk %}{% endif %}">{% icon "edit" 13 %}</a>
+                <form method="post" action="{% if translation_scope %}{% url 'control_panel:language_content_delete' model_slug row.object.pk %}{% else %}{% url 'control_panel:content_delete' model_slug row.object.pk %}{% endif %}" data-confirm="Bu yozuv o‘chiriladi. Bog‘liq yozuvlarga ta’sir qilishi mumkin." data-danger="true">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">{% icon "trash" 13 %}</button></form>
+            </div></td>
+        </tr>
+        {% empty %}<tr><td colspan="{{ headers|length|add:1 }}"><div class="empty-state"><p>{% trans "Yozuvlar topilmadi." %}</p></div></td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

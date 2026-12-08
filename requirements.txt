@@ -1,0 +1,40 @@
+# Virus-Coding production/runtime dependencies
+# Python 3.13+; the project is also tested on Python 3.15.
+Django==6.0.11
+djangorestframework==3.18.3
+
+# Authentication, email verification, 2FA and Google OAuth
+django-allauth==65.23.1
+argon2-cffi==25.1.0
+cryptography==51.0.1
+PyJWT==2.15.1
+PyOTP==2.12.4
+requests==2.34.2
+
+# Server-rendered UI and HTMX fragments
+django-htmx==1.29.0
+whitenoise==6.12.0
+
+# ASGI, WebSockets, Redis and background jobs
+asgiref==3.13.0
+channels==4.3.2
+channels_redis==4.3.0
+celery[redis]==5.7.0
+redis==6.4.0
+uvicorn==0.55.0
+wsproto==1.3.2
+
+# PostgreSQL wire: Neon authentication DB + TiDB-compatible main DB
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3
+
+# Content, avatars, QR certificates and PDF generation
+Pillow==13.0.0
+qrcode[pil]==8.2
+reportlab==5.1.3
+Markdown==3.11.4
+bleach==6.4.0
+
+# Local code executor process limits and environment loading
+psutil==7.2.2
+python-dotenv==1.2.4

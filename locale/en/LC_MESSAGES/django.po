@@ -1,0 +1,4871 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Virus-Coding\n"
+"Report-Msgid-Bugs-To: support@virus-coding.uz\n"
+"POT-Creation-Date: 2026-12-06 00:00+0000\n"
+"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"Last-Translator: Virus-Coding\n"
+"Language-Team: Virus-Coding\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Bosh sahifa"
+msgstr "Home"
+
+msgid "Kurslar"
+msgstr "Courses"
+
+msgid "Amaliyot"
+msgstr "Practice"
+
+msgid "Hamjamiyat"
+msgstr "Community"
+
+msgid "Yordam"
+msgstr "Help"
+
+msgid "Kirish"
+msgstr "Sign in"
+
+msgid "Ro‘yxatdan o‘tish"
+msgstr "Sign up"
+
+msgid "Boshlash"
+msgstr "Get started"
+
+msgid "Chiqish"
+msgstr "Log out"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Sozlamalar"
+msgstr "Settings"
+
+msgid "Bildirishnomalar"
+msgstr "Notifications"
+
+msgid "Sertifikatlar"
+msgstr "Certificates"
+
+msgid "Qidirish"
+msgstr "Search"
+
+msgid "Til"
+msgstr "Language"
+
+msgid "Mavzuni almashtirish"
+msgstr "Toggle theme"
+
+msgid "Asosiy navigatsiya"
+msgstr "Main navigation"
+
+msgid "O‘qishni boshlash"
+msgstr "Start learning"
+
+msgid "Yo‘nalishni ko‘rish"
+msgstr "Explore roadmap"
+
+msgid "Barcha kurslar"
+msgstr "All courses"
+
+msgid "Saqlash"
+msgstr "Save"
+
+msgid "Bekor qilish"
+msgstr "Cancel"
+
+msgid "Yopish"
+msgstr "Close"
+
+msgid "Darslar"
+msgstr "Lessons"
+
+msgid "O‘yinlar"
+msgstr "Games"
+
+msgid "Progress"
+msgstr "Progress"
+
+msgid "Parol"
+msgstr "Password"
+
+msgid "Keyingi dars"
+msgstr "Next lesson"
+
+msgid "Test"
+msgstr "Quiz"
+
+msgid "Online"
+msgstr "Online"
+
+msgid "Leaderboard"
+msgstr "Leaderboard"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Achievements"
+msgstr "Achievements"
+
+msgid "Virus-Coding — zamonaviy dasturlash ta’lim platformasi."
+msgstr "Virus-Coding — a modern programming education platform."
+
+msgid "Asosiy kontentga o‘tish"
+msgstr "Skip to main content"
+
+msgid "Virus-Coding bosh sahifa"
+msgstr "Virus-Coding home page"
+
+msgid "Roadmap"
+msgstr "Roadmap"
+
+msgid "Frontend Roadmap"
+msgstr "Frontend Roadmap"
+
+msgid "Backend Roadmap"
+msgstr "Backend Roadmap"
+
+msgid "Full Stack Roadmap"
+msgstr "Full Stack Roadmap"
+
+msgid "Ikki yo‘nalishni birlashtiring"
+msgstr "Combine both tracks"
+
+msgid "Coding Challenges"
+msgstr "Coding Challenges"
+
+msgid "Real test case’lar bilan mashq"
+msgstr "Practice with real test cases"
+
+msgid "Code Editor"
+msgstr "Code Editor"
+
+msgid "Monaco asosidagi sandbox"
+msgstr "Monaco-powered sandbox"
+
+msgid "Programming Games"
+msgstr "Programming Games"
+
+msgid "15 ta interaktiv o‘yin"
+msgstr "15 interactive games"
+
+msgid "Global Chat"
+msgstr "Global Chat"
+
+msgid "Real-time hamjamiyat"
+msgstr "Real-time community"
+
+msgid "Savollar va professional javoblar"
+msgstr "Questions and professional answers"
+
+msgid "XP bo‘yicha reyting"
+msgstr "XP ranking"
+
+msgid "Profil menyusi"
+msgstr "Profile menu"
+
+msgid "Progress va tavsiyalar"
+msgstr "Progress and recommendations"
+
+msgid "PDF va QR verifikatsiya"
+msgstr "PDF and QR verification"
+
+msgid "Profil, xavfsizlik, til"
+msgstr "Profile, security, language"
+
+msgid "Control Panel"
+msgstr "Control Panel"
+
+msgid "Administrator paneli"
+msgstr "Administrator panel"
+
+msgid "Xavfsiz sessiyani yopish"
+msgstr "End your session securely"
+
+msgid "Menyu"
+msgstr "Menu"
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "Q&A"
+msgstr "Q&A"
+
+msgid "Til taklifi"
+msgstr "Language suggestion"
+
+msgid "Brauzeringiz tili aniqlandi"
+msgstr "Your browser language was detected"
+
+msgid "Sayt siz uchun qaysi tilda ochilsin?"
+msgstr "Which language should the site open in for you?"
+
+msgid ""
+"Frontend, backend va full stack dasturlashni real loyihalar, testlar va "
+"amaliy coding vazifalar bilan o‘rganing."
+msgstr ""
+"Learn frontend, backend, and full stack programming with real projects, "
+"quizzes, and hands-on coding tasks."
+
+msgid "O‘rganish"
+msgstr "Learn"
+
+msgid "Frontend"
+msgstr "Frontend"
+
+msgid "Backend"
+msgstr "Backend"
+
+msgid "Full Stack"
+msgstr "Full Stack"
+
+msgid "Platforma"
+msgstr "Platform"
+
+msgid "Biz haqimizda"
+msgstr "About us"
+
+msgid "Help Center"
+msgstr "Help Center"
+
+msgid "Huquqiy"
+msgstr "Legal"
+
+msgid "Maxfiylik siyosati"
+msgstr "Privacy Policy"
+
+msgid "Foydalanish shartlari"
+msgstr "Terms of Use"
+
+msgid "Bog‘lanish"
+msgstr "Contact"
+
+msgid "Tizim holati"
+msgstr "System status"
+
+msgid "Barcha huquqlar himoyalangan."
+msgstr "All rights reserved."
+
+msgid "Privacy"
+msgstr "Privacy"
+
+msgid "Terms"
+msgstr "Terms"
+
+msgid "Platformadan qidirish"
+msgstr "Search the platform"
+
+msgid "Kurs, dars, o‘yin yoki savol…"
+msgstr "Course, lesson, game, or question…"
+
+msgid "Qidiruv barcha kurs, dars va Q&A bo‘yicha ishlaydi"
+msgstr "Search works across all courses, lessons, and Q&A"
+
+msgid "{{ username }} uchun natijalar"
+msgstr "Results for {{ username }}"
+
+msgid "O‘rganish. Qurish. Innovatsiya qilish."
+msgstr "Learn. Build. Innovate."
+
+msgid ""
+"Nazariya, 5 savollik testlar va server tomonda tekshiriladigan 3 ta coding "
+"vazifa — har bir darsda bir xil tizim."
+msgstr ""
+"Theory, 5-question quizzes, and 3 server-verified coding tasks — the same "
+"system in every lesson."
+
+msgid "Xavfsiz sandbox"
+msgstr "Secure sandbox"
+
+msgid "Jonli hamjamiyat"
+msgstr "Live community"
+
+msgid "Hisobni o‘chirish"
+msgstr "Delete account"
+
+msgid "Hisobni butunlay o‘chirish"
+msgstr "Permanently delete account"
+
+msgid ""
+"Bu amalni ortga qaytarish mumkin emas. Profil, sessiyalar, progress, "
+"sertifikatlar va shaxsiy ma’lumotlar o‘chiriladi; ommaviy javoblaringiz "
+"anonimlashtiriladi."
+msgstr ""
+"This action cannot be undone. Your profile, sessions, progress, "
+"certificates, and personal data will be deleted; your public answers will be"
+" anonymized."
+
+msgid "Tasdiqlash uchun DELETE yozing"
+msgstr "Type DELETE to confirm"
+
+msgid "Xush kelibsiz"
+msgstr "Welcome"
+
+msgid "Hisobingizga kiring va o‘qishni davom ettiring."
+msgstr "Sign in to your account and continue learning."
+
+msgid "Parolni tiklash"
+msgstr "Reset password"
+
+msgid "Parolni ko‘rsatish"
+msgstr "Show password"
+
+msgid "30 kun davomida ushbu qurilmada sessiya saqlanadi."
+msgstr "Your session will be kept on this device for 30 days."
+
+msgid "yoki"
+msgstr "or"
+
+msgid "Google bilan kirish"
+msgstr "Sign in with Google"
+
+msgid ""
+"Google OAuth hozircha sozlanmagan. Administrator GOOGLE_CLIENT_ID va "
+"GOOGLE_CLIENT_SECRET kiritishi kerak."
+msgstr ""
+"Google OAuth is not configured yet. An administrator must set "
+"GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET."
+
+msgid "Hisobingiz yo‘qmi?"
+msgstr "Don't have an account?"
+
+msgid "Kirish tarixi"
+msgstr "Login history"
+
+msgid "Vaqt"
+msgstr "Time"
+
+msgid "Qurilma"
+msgstr "Device"
+
+msgid "Holat"
+msgstr "Status"
+
+msgid "Sabab"
+msgstr "Reason"
+
+msgid "Muvaffaqiyatli"
+msgstr "Successful"
+
+msgid "Rad etildi"
+msgstr "Rejected"
+
+msgid "Kirish tarixi bo‘sh."
+msgstr "Login history is empty."
+
+msgid "Email manzilingizni kiriting. Xavfsiz reset havolasini yuboramiz."
+msgstr "Enter your email address. We'll send you a secure reset link."
+
+msgid "Reset havolasini yuborish"
+msgstr "Send reset link"
+
+msgid "Kirish sahifasiga qaytish"
+msgstr "Back to login"
+
+msgid "Parol yangilandi"
+msgstr "Password updated"
+
+msgid "Endi yangi parolingiz bilan tizimga kirishingiz mumkin."
+msgstr "You can now sign in with your new password."
+
+msgid "Yangi parol"
+msgstr "New password"
+
+msgid "Yangi parol o‘rnating"
+msgstr "Set a new password"
+
+msgid "Kamida 10 belgili mustahkam parol tanlang."
+msgstr "Choose a strong password with at least 10 characters."
+
+msgid "Parolni tasdiqlang"
+msgstr "Confirm password"
+
+msgid "Parolni yangilash"
+msgstr "Update password"
+
+msgid "Havola yaroqsiz"
+msgstr "Invalid link"
+
+msgid "Ushbu reset havolasi eskirgan yoki avval ishlatilgan."
+msgstr "This reset link has expired or was already used."
+
+msgid "Yangi havola so‘rash"
+msgstr "Request a new link"
+
+msgid "Email yuborildi"
+msgstr "Email sent"
+
+msgid "Emailingizni tekshiring"
+msgstr "Check your email"
+
+msgid ""
+"Agar bu email bilan hisob mavjud bo‘lsa, parolni tiklash havolasi yuborildi."
+" Havola bir marta ishlaydi."
+msgstr ""
+"If an account exists with this email, a password reset link has been sent. "
+"The link works only once."
+
+msgid "Hisob yarating"
+msgstr "Create an account"
+
+msgid "Amaliy dasturlash sayohatini bugun boshlang."
+msgstr "Start your hands-on programming journey today."
+
+msgid "Parol mustahkamligi"
+msgstr "Password strength"
+
+msgid "Hisob yaratish"
+msgstr "Create account"
+
+msgid "Google bilan davom etish"
+msgstr "Continue with Google"
+
+msgid "Google OAuth konfiguratsiyasi kutilmoqda."
+msgstr "Google OAuth configuration is pending."
+
+msgid "Hisobingiz bormi?"
+msgstr "Already have an account?"
+
+msgid "Ro‘yxatdan o‘tish yopilgan"
+msgstr "Registration closed"
+
+msgid "Ro‘yxatdan o‘tish vaqtincha yopiq"
+msgstr "Registration is temporarily closed"
+
+msgid ""
+"Administrator yangi ro‘yxatdan o‘tishni vaqtincha to‘xtatgan. Keyinroq qayta"
+" urinib ko‘ring."
+msgstr ""
+"The administrator has temporarily paused new registrations. Please try again"
+" later."
+
+msgid "o‘chirish"
+msgstr "disable"
+
+msgid "himoyasini o‘chirish"
+msgstr "disable protection"
+
+msgid ""
+"Tasdiqlash uchun parolingizni kiriting. Barcha backup kodlar o‘chiriladi."
+msgstr "Enter your password to confirm. All backup codes will be deleted."
+
+msgid "2FA’ni o‘chirish"
+msgstr "Disable 2FA"
+
+msgid "Ikki faktorli kirish"
+msgstr "Two-factor login"
+
+msgid "Ikki faktorli tasdiqlash"
+msgstr "Two-factor verification"
+
+msgid "Authenticator ilovangizdagi 6 xonali kod yoki backup kodni kiriting."
+msgstr "Enter the 6-digit code from your authenticator app or a backup code."
+
+msgid "Tasdiqlash"
+msgstr "Verify"
+
+msgid "Boshqa hisob bilan kirish"
+msgstr "Sign in with another account"
+
+msgid "2FA boshqaruvi"
+msgstr "2FA management"
+
+msgid "yoqilgan"
+msgstr "enabled"
+
+msgid "Himoyalangan"
+msgstr "Protected"
+
+msgid ""
+"Authenticator kodisiz hisobingizga kirish mumkin bo‘lmaydi. Backup kodlarni "
+"xavfsiz joyda saqlang."
+msgstr ""
+"Your account cannot be accessed without an authenticator code. Keep your "
+"backup codes in a safe place."
+
+msgid "Sozlamalarga qaytish"
+msgstr "Back to settings"
+
+msgid "Backup kodlar"
+msgstr "Backup codes"
+
+msgid "Bu kodlar faqat bir marta ko‘rsatiladi. Har biri bir marta ishlaydi."
+msgstr "These codes are shown only once. Each one works a single time."
+
+msgid "Saqladim, davom etish"
+msgstr "I've saved them, continue"
+
+msgid "2FA sozlash"
+msgstr "Set up 2FA"
+
+msgid "Ikki faktorli himoya"
+msgstr "Two-factor protection"
+
+msgid ""
+"Authenticator ilovasi (Google Authenticator, Authy, 1Password) bilan QR "
+"kodni skanerlang yoki kalitni qo‘lda kiriting."
+msgstr ""
+"Scan the QR code with an authenticator app (Google Authenticator, Authy, "
+"1Password) or enter the key manually."
+
+msgid "Ilovadagi 6 xonali kod"
+msgstr "6-digit code from the app"
+
+msgid "2FA’ni yoqish"
+msgstr "Enable 2FA"
+
+msgid ""
+"Yoqilgandan so‘ng 8 ta backup kod beriladi. Ularni xavfsiz joyda saqlang."
+msgstr ""
+"Once enabled, you'll receive 8 backup codes. Keep them in a safe place."
+
+msgid "Emailni tasdiqlang"
+msgstr "Verify email"
+
+msgid "Emailingizni tasdiqlang"
+msgstr "Verify your email"
+
+msgid "Biz yuborgan 6 xonali kodni kiriting."
+msgstr "Enter the 6-digit code we sent you."
+
+msgid "Kod 5 daqiqa amal qiladi va faqat bir marta ishlatiladi."
+msgstr "The code is valid for 5 minutes and can be used only once."
+
+msgid "Kodni qayta yuborish"
+msgstr "Resend code"
+
+msgid "Emailni noto‘g‘ri kiritdingizmi?"
+msgstr "Entered the wrong email?"
+
+msgid "Qayta ro‘yxatdan o‘ting"
+msgstr "Sign up again"
+
+msgid ""
+"Kurslarni yakunlaganingizda yaratiladigan PDF sertifikatlar va QR "
+"verification."
+msgstr ""
+"PDF certificates and QR verification generated when you complete courses."
+
+msgid "Bekor qilingan"
+msgstr "Revoked"
+
+msgid "Tekshirish"
+msgstr "Check"
+
+msgid "Hali sertifikat yo‘q"
+msgstr "No certificates yet"
+
+msgid ""
+"Kursning barcha darslarini yakunlang — sertifikat avtomatik yaratiladi."
+msgstr ""
+"Complete all lessons in the course — your certificate is generated "
+"automatically."
+
+msgid "Sertifikat verifikatsiyasi"
+msgstr "Certificate verification"
+
+msgid "Haqiqiy sertifikat"
+msgstr "Valid certificate"
+
+msgid "Bekor qilingan sertifikat"
+msgstr "Revoked certificate"
+
+msgid "Virus-Coding Certificate"
+msgstr "Virus-Coding Certificate"
+
+msgid "Ushbu sertifikat platforma tomonidan berilgan va bazada mavjud."
+msgstr ""
+"This certificate was issued by the platform and exists in the database."
+
+msgid "Foydalanuvchi"
+msgstr "User"
+
+msgid "Kurs"
+msgstr "Course"
+
+msgid "Berilgan sana"
+msgstr "Issue date"
+
+msgid "Verifikatsiya count"
+msgstr "Verification count"
+
+msgid "Sertifikat topilmadi"
+msgstr "Certificate not found"
+
+msgid ""
+"Bu ID bo‘yicha sertifikat bazada mavjud emas. QR yoki havolani tekshiring."
+msgstr ""
+"No certificate with this ID exists in the database. Check the QR code or "
+"link."
+
+msgid ""
+"Xavfsiz WebSocket aloqasi. Xabarlar serverda validatsiya va rate-limitdan "
+"o‘tadi."
+msgstr ""
+"Secure WebSocket connection. Messages are validated and rate-limited on the "
+"server."
+
+msgid "Xabar so‘rovlari"
+msgstr "Message requests"
+
+msgid "Kanallar"
+msgstr "Channels"
+
+msgid "Umumiy va mavzuli suhbatlar"
+msgstr "General and topic-based conversations"
+
+msgid "Community"
+msgstr "Community"
+
+msgid "Private"
+msgstr "Private"
+
+msgid "Yangi suhbat"
+msgstr "New conversation"
+
+msgid "Virus-Coding Community"
+msgstr "Virus-Coding Community"
+
+msgid "Kanaldan suhbatni tanlang"
+msgstr "Select a conversation from the channel"
+
+msgid "Suhbatni tanlang"
+msgstr "Select a conversation"
+
+msgid ""
+"General kanalidan boshlang yoki Frontend, Backend, Python, Django kabi "
+"mavzuli kanallarga o‘ting."
+msgstr ""
+"Start with the General channel or switch to topic channels like Frontend, "
+"Backend, Python, and Django."
+
+msgid "General kanalga kirish"
+msgstr "Go to General channel"
+
+msgid ""
+"Xabar yuborish uchun kanalga kiring. Shaxsiy xabarlar faqat qabul qilingan "
+"so‘rovdan keyin ochiladi."
+msgstr ""
+"Join a channel to send messages. Private messages open only after a request "
+"is accepted."
+
+msgid "So‘rovlar"
+msgstr "Requests"
+
+msgid "Shaxsiy xabar so‘rovlari"
+msgstr "Private message requests"
+
+msgid ""
+"Noma’lum foydalanuvchilar avval so‘rov yuboradi. Siz qabul qilguningizcha "
+"suhbat ochilmaydi."
+msgstr ""
+"Unknown users send a request first. The conversation stays closed until you "
+"accept."
+
+msgid "Kelgan so‘rovlar"
+msgstr "Incoming requests"
+
+msgid "oldin"
+msgstr "ago"
+
+msgid "Qabul qilish"
+msgstr "Accept"
+
+msgid "Rad etish"
+msgstr "Reject"
+
+msgid "Chatga o‘tish"
+msgstr "Go to chat"
+
+msgid "Kelgan so‘rovlar yo‘q."
+msgstr "No incoming requests."
+
+msgid "Yangi so‘rov"
+msgstr "New request"
+
+msgid "Qisqa xabar"
+msgstr "Short message"
+
+msgid "Tanishuv yoki savol…"
+msgstr "Introduction or question…"
+
+msgid "So‘rov yuborish"
+msgstr "Send request"
+
+msgid "Yuborilgan so‘rovlar"
+msgstr "Sent requests"
+
+msgid "Hali so‘rov yuborilmagan."
+msgstr "No requests sent yet."
+
+msgid "Bloklanganlar"
+msgstr "Blocked users"
+
+msgid "Bloklangan foydalanuvchi yo‘q."
+msgstr "No blocked users."
+
+msgid "Navigatsiya"
+msgstr "Navigation"
+
+msgid "Barcha kanallar"
+msgstr "All channels"
+
+msgid "Offline"
+msgstr "Offline"
+
+msgid "Ommaviy kanal"
+msgstr "Public channel"
+
+msgid "Qidirish…"
+msgstr "Search…"
+
+msgid "bo‘yicha natijalar"
+msgstr "results for"
+
+msgid "Suhbat hali boshlanmagan"
+msgstr "No messages yet"
+
+msgid "Birinchi xabarni yuboring."
+msgstr "Send the first message."
+
+msgid "Xabarni report qilish"
+msgstr "Report message"
+
+msgid "Tafsilot"
+msgstr "Details"
+
+msgid "Report yuborish"
+msgstr "Submit report"
+
+msgid ""
+"Har bir vazifa serverda haqiqiy test case’lar bilan tekshiriladi. Barcha "
+"tillarda xavfsiz sandbox tugmalari mavjud."
+msgstr ""
+"Every task is checked on the server against real test cases. Secure sandbox "
+"controls are available for all languages."
+
+msgid "Vazifa qidirish…"
+msgstr "Search tasks…"
+
+msgid "Barcha darajalar"
+msgstr "All levels"
+
+msgid "Barcha tillar"
+msgstr "All languages"
+
+msgid "Filtrlash"
+msgstr "Filter"
+
+msgid "vazifa topildi"
+msgstr "tasks found"
+
+msgid "Playground"
+msgstr "Playground"
+
+msgid "Kod yozish"
+msgstr "Write code"
+
+msgid "Vazifa topilmadi"
+msgstr "No tasks found"
+
+msgid "Vazifalarga qaytish"
+msgstr "Back to tasks"
+
+msgid "Yechilgan"
+msgstr "Solved"
+
+msgid "test"
+msgstr "test"
+
+msgid "Namuna testni ko‘rish"
+msgstr "View sample test"
+
+msgid "Hints"
+msgstr "Hints"
+
+msgid "Hint"
+msgstr "Hint"
+
+msgid "Hintlar mavjud emas."
+msgstr "No hints available."
+
+msgid ""
+"Yashirin testlar serverda ishlaydi. Ularning expected natijalari frontendga "
+"yuborilmaydi."
+msgstr ""
+"Hidden tests run on the server. Their expected results are never sent to the"
+" frontend."
+
+msgid ""
+"Playground HTML/CSS preview va Python, JavaScript, SQL server execution’ni "
+"qo‘llab-quvvatlaydi. Saqlash uchun talabalar vazifalarga o‘tishlari kerak."
+msgstr ""
+"Playground supports HTML/CSS preview and server execution for Python, "
+"JavaScript, and SQL. To save, students must go to Tasks."
+
+msgid "Yangi tab"
+msgstr "New tab"
+
+msgid "Autosave yoqilgan"
+msgstr "Autosave on"
+
+msgid "Ctrl/Cmd + Enter — ishga tushirish"
+msgstr "Ctrl/Cmd + Enter — run"
+
+msgid "Kod muharriri"
+msgstr "Code editor"
+
+msgid "Natija"
+msgstr "Result"
+
+msgid "Tozalash"
+msgstr "Clear"
+
+msgid "Ixtiyoriy kirish ma’lumotlari"
+msgstr "Optional input data"
+
+msgid "Kodni ishga tushiring yoki topshiring."
+msgstr "Run or submit your code."
+
+msgid "Ishga tushirish"
+msgstr "Run"
+
+msgid "Topshirish"
+msgstr "Submit"
+
+msgid "Sandbox xavfsizligi: vaqt, xotira va output limitlari"
+msgstr "Sandbox safety: time, memory, and output limits"
+
+msgid "Savol berish"
+msgstr "Ask a question"
+
+msgid "Savolingizni bering"
+msgstr "Ask your question"
+
+msgid ""
+"Yaxshi savolda aniq kontekst, urinilgan yechim va kutilgan natija bo‘ladi. "
+"Markdown va kod bloklarini qo‘llash mumkin."
+msgstr ""
+"A good question includes clear context, the solution you tried, and the "
+"expected result. Markdown and code blocks are supported."
+
+msgid "Sarlavha"
+msgstr "Title"
+
+msgid "Muammoni qisqa va aniq yozing"
+msgstr "Describe the problem briefly and clearly"
+
+msgid "Kategoriya"
+msgstr "Category"
+
+msgid "Batafsil izoh"
+msgstr "Detailed description"
+
+msgid "Kamida 30 belgi. Markdown qo‘llab-quvvatlanadi."
+msgstr "At least 30 characters. Markdown is supported."
+
+msgid "Teglar"
+msgstr "Tags"
+
+msgid "Vergul bilan ajratilgan, maksimal 5 ta teg."
+msgstr "Comma-separated, up to 5 tags."
+
+msgid "Savolni joylash"
+msgstr "Post question"
+
+msgid "ko‘rish"
+msgstr "views"
+
+msgid "Report"
+msgstr "Report"
+
+msgid "Yuborish"
+msgstr "Submit"
+
+msgid "javob"
+msgstr "answers"
+
+msgid "Accepted answer"
+msgstr "Accepted answer"
+
+msgid "Hali javob yo‘q"
+msgstr "No answers yet"
+
+msgid "Birinchi bo‘lib yordam bering."
+msgstr "Be the first to help."
+
+msgid "Javobingiz"
+msgstr "Your answer"
+
+msgid "Javob yuborish"
+msgstr "Submit answer"
+
+msgid "Javob yozish uchun tizimga kiring."
+msgstr "Log in to write an answer."
+
+msgid "O‘xshash savollar"
+msgstr "Similar questions"
+
+msgid "Savollar va javoblar"
+msgstr "Questions and answers"
+
+msgid ""
+"Aniq savol bering, professional javob oling va bilim bilan reputatsiya "
+"qozoning."
+msgstr ""
+"Ask clear questions, get professional answers, and build reputation through "
+"knowledge."
+
+msgid "Savollarni qidirish…"
+msgstr "Search questions…"
+
+msgid "Barcha kategoriyalar"
+msgstr "All categories"
+
+msgid "Barcha holatlar"
+msgstr "All statuses"
+
+msgid "Javobsiz"
+msgstr "Unanswered"
+
+msgid "Yangi"
+msgstr "New"
+
+msgid "Top ovoz"
+msgstr "Top voted"
+
+msgid "Ko‘p javob"
+msgstr "Most answers"
+
+msgid "ovoz"
+msgstr "votes"
+
+msgid "Savollar yo‘q"
+msgstr "No questions"
+
+msgid "Birinchi savolni bering va hamjamiyatni boshlang."
+msgstr "Ask the first question and start the community."
+
+msgid "Saytga qaytish"
+msgstr "Back to site"
+
+msgid "Control panel bo‘limi"
+msgstr "Control panel section"
+
+msgid "Berilgan sertifikatlar, verifikatsiya va revoke boshqaruvi."
+msgstr "Issued certificates, verification, and revocation management."
+
+msgid "Berilgan"
+msgstr "Issued"
+
+msgid "Amallar"
+msgstr "Actions"
+
+msgid "Sertifikatlar yo‘q."
+msgstr "No certificates."
+
+msgid "Chat moderatsiyasi"
+msgstr "Chat moderation"
+
+msgid "Flag qilingan xabarlar, so‘nggi xabarlar va mute boshqaruvi."
+msgstr "Flagged messages, recent messages, and mute management."
+
+msgid "Flag qilingan xabarlar"
+msgstr "Flagged messages"
+
+msgid "O‘chirish"
+msgstr "Delete"
+
+msgid "Flag qilingan xabar yo‘q."
+msgstr "No flagged messages."
+
+msgid "Foydalanuvchini mute qilish"
+msgstr "Mute user"
+
+msgid "Kanal"
+msgstr "Channel"
+
+msgid "Daqiqa"
+msgstr "Minutes"
+
+msgid "Mute qilish"
+msgstr "Mute"
+
+msgid "So‘nggi xabarlar"
+msgstr "Recent messages"
+
+msgid "Xabarlar yo‘q."
+msgstr "No messages."
+
+msgid "Tahrirlash"
+msgstr "Edit"
+
+msgid "Yangi yozuv"
+msgstr "New entry"
+
+msgid "Orqaga"
+msgstr "Back"
+
+msgid "yozuv"
+msgstr "entries"
+
+msgid "Yangi qo‘shish"
+msgstr "Add new"
+
+msgid "Yozuvlar topilmadi."
+msgstr "No entries found."
+
+msgid ""
+"Faqat monitoring va xavfsiz tekshiruvlar. Production bazaga halokatli amal "
+"bajarilmaydi."
+msgstr ""
+"Monitoring and safe checks only. No destructive operations are performed on "
+"the production database."
+
+msgid "Ikkala database operativ"
+msgstr "Both databases operational"
+
+msgid "Strict mode: xizmat 503 holatiga o‘tadi"
+msgstr "Strict mode: service switches to 503"
+
+msgid "Health interval"
+msgstr "Health interval"
+
+msgid "Har bir HTTP so‘rovda snapshot tekshiriladi"
+msgstr "Snapshot checked on every HTTP request"
+
+msgid "Jadval hajmlari"
+msgstr "Table sizes"
+
+msgid "Health snapshotlar"
+msgstr "Health snapshots"
+
+msgid "Celery beat hali snapshot yozmagan."
+msgstr "Celery beat has not recorded a snapshot yet."
+
+msgid "Production maintenance checklist"
+msgstr "Production maintenance checklist"
+
+msgid "Xavfsiz tekshiruvlar"
+msgstr "Safe checks"
+
+msgid "Health endpoint va 503 avtomatik tiklanishini kuzatish."
+msgstr "Monitor the health endpoint and automatic recovery from 503."
+
+msgid "Migration oldidan backup va test bazada sinash."
+msgstr "Back up before migrations and rehearse on a test database."
+
+msgid "DB SSL, secret manager va minimal privilege tekshiruvi."
+msgstr "Verify DB SSL, secret manager, and least-privilege access."
+
+msgid "Index, slow query va connection pool monitoring."
+msgstr "Monitor indexes, slow queries, and the connection pool."
+
+msgid "Taqiqlangan amallar"
+msgstr "Prohibited actions"
+
+msgid "Production jadvalini bu sahifadan TRUNCATE/DROP qilish."
+msgstr "Running TRUNCATE/DROP on production tables from this page."
+
+msgid "SQLite yoki boshqa fallback bazaga o‘tish."
+msgstr "Switching to SQLite or another fallback database."
+
+msgid "DB URL/parolni brauzerda ko‘rsatish."
+msgstr "Displaying the DB URL/password in the browser."
+
+msgid "Migratsiyani backup va testlarsiz productionda ishga tushirish."
+msgstr "Running migrations in production without backups and tests."
+
+msgid ""
+"Backup va restore amallari serverdagi scripts/backup_databases.ps1 orqali "
+"bajariladi. Ushbu sahifa ma’lumotlarni o‘zgartirmaydi."
+msgstr ""
+"Backup and restore operations are performed via scripts/backup_databases.ps1"
+" on the server. This page does not modify data."
+
+msgid "Email sozlamalari"
+msgstr "Email settings"
+
+msgid "Gmail SMTP holati va test yuborish. Maxfiy parol ko‘rsatilmaydi."
+msgstr ""
+"Gmail SMTP status and test sending. The secret password is never shown."
+
+msgid "Konfiguratsiya"
+msgstr "Configuration"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Test email"
+msgstr "Test email"
+
+msgid "SMTP ulanishini tekshirish uchun test xabar yuboring."
+msgstr "Send a test message to verify the SMTP connection."
+
+msgid "Test yuborish"
+msgstr "Send test"
+
+msgid "Database monitoring"
+msgstr "Database monitoring"
+
+msgid "Strict health, Redis va so‘nggi snapshotlar."
+msgstr "Strict health, Redis, and the latest snapshots."
+
+msgid "Strict mode"
+msgstr "Strict mode"
+
+msgid "Snapshotlar yo‘q. Celery beat taskni yoqing."
+msgstr "No snapshots. Enable the Celery beat task."
+
+msgid "Error events"
+msgstr "Error events"
+
+msgid "Health endpointlar"
+msgstr "Health endpoints"
+
+msgid "Barcha faol foydalanuvchilarga real-time e’lon yuborish."
+msgstr "Send a real-time announcement to all active users."
+
+msgid "Yangi e’lon"
+msgstr "New announcement"
+
+msgid "Matn"
+msgstr "Text"
+
+msgid "Havola"
+msgstr "Link"
+
+msgid "So‘nggi yuborilganlar"
+msgstr "Recently sent"
+
+msgid "Bildirishnomalar yo‘q."
+msgstr "No notifications."
+
+msgid "Platforma, xavfsizlik va infratuzilma holati"
+msgstr "Platform, security, and infrastructure status"
+
+msgid "Jami foydalanuvchilar"
+msgstr "Total users"
+
+msgid "7 kunda faol"
+msgstr "Active in the last 7 days"
+
+msgid "Quiz success rate"
+msgstr "Quiz success rate"
+
+msgid "Yangi registratsiyalar — 7 kun"
+msgstr "New registrations — 7 days"
+
+msgid "XP aktivligi — 7 kun"
+msgstr "XP activity — 7 days"
+
+msgid "System health"
+msgstr "System health"
+
+msgid "System errors — 24h"
+msgstr "System errors — 24h"
+
+msgid "Checked at"
+msgstr "Checked at"
+
+msgid "Batafsil monitoring"
+msgstr "Detailed monitoring"
+
+msgid "Moderatsiya navbati"
+msgstr "Moderation queue"
+
+msgid "Pending reports"
+msgstr "Pending reports"
+
+msgid "New support messages"
+msgstr "New support messages"
+
+msgid "Chat activity"
+msgstr "Chat activity"
+
+msgid "Q&A activity"
+msgstr "Q&A activity"
+
+msgid "Game activity"
+msgstr "Game activity"
+
+msgid "Certificates issued"
+msgstr "Certificates issued"
+
+msgid "So‘nggi audit loglar"
+msgstr "Recent audit logs"
+
+msgid "Actor"
+msgstr "Actor"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Tavsif"
+msgstr "Description"
+
+msgid "Loglar yo‘q."
+msgstr "No logs."
+
+msgid "Recent errors"
+msgstr "Recent errors"
+
+msgid "Xatoliklar yo‘q."
+msgstr "No errors."
+
+msgid "Role distribution"
+msgstr "Role distribution"
+
+msgid "moderatsiyasi"
+msgstr "moderation"
+
+msgid "Savollarni pin, lock yoki delete qiling."
+msgstr "Pin, lock, or delete questions."
+
+msgid "Savol"
+msgstr "Question"
+
+msgid "Muallif"
+msgstr "Author"
+
+msgid "Javoblar"
+msgstr "Answers"
+
+msgid "Savollar yo‘q."
+msgstr "No questions."
+
+msgid "Reportlar"
+msgstr "Reports"
+
+msgid "Chat, Q&A va foydalanuvchi shikoyatlarini ko‘rib chiqing."
+msgstr "Review chat, Q&A, and user reports."
+
+msgid "Izoh"
+msgstr "Note"
+
+msgid "Yangilash"
+msgstr "Refresh"
+
+msgid "Reportlar yo‘q"
+msgstr "No reports"
+
+msgid "Hozircha moderatsiya navbati bo‘sh."
+msgstr "The moderation queue is empty for now."
+
+msgid "Xavfsizlik loglari"
+msgstr "Security logs"
+
+msgid "Auth events va audit loglar. Maxfiy qiymatlar redacted."
+msgstr "Auth events and audit logs. Sensitive values are redacted."
+
+msgid "Barcha severity"
+msgstr "All severities"
+
+msgid "Sayt sozlamalari"
+msgstr "Site settings"
+
+msgid "Homepage, ro‘yxatdan o‘tish va feature flaglar."
+msgstr "Homepage, registration, and feature flags."
+
+msgid "Qo‘llab-quvvatlash"
+msgstr "Support"
+
+msgid "Contact formadan kelgan real murojaatlar."
+msgstr "Real requests submitted through the contact form."
+
+msgid "Barchasi"
+msgstr "All"
+
+msgid "Ichki izoh"
+msgstr "Internal note"
+
+msgid "Murojaatlar yo‘q"
+msgstr "No requests"
+
+msgid "Foydalanuvchilar"
+msgstr "Users"
+
+msgid "hisob"
+msgstr "accounts"
+
+msgid "rol va faollikni boshqarish"
+msgstr "manage roles and activity"
+
+msgid "Barcha rollar"
+msgstr "All roles"
+
+msgid "Email va shaxsiy ma’lumotlar faqat kerakli darajada ko‘rsatiladi."
+msgstr "Email and personal data are shown only to the extent necessary."
+
+msgid "Rol"
+msgstr "Role"
+
+msgid "Ro‘yxatdan o‘tgan"
+msgstr "Registered"
+
+msgid "Bloklash"
+msgstr "Block"
+
+msgid "Faollashtirish"
+msgstr "Activate"
+
+msgid "Foydalanuvchi topilmadi."
+msgstr "No users found."
+
+msgid ""
+"Siz faqat ko‘rish huquqiga egasiz. Rol o‘zgartirish uchun administrator "
+"bo‘ling."
+msgstr "You have view-only access. Become an administrator to change roles."
+
+msgid "XP boshqaruvi"
+msgstr "XP management"
+
+msgid "Faqat administrator. Har bir o‘zgarish audit logga yoziladi."
+msgstr "Administrators only. Every change is written to the audit log."
+
+msgid "XP adjust"
+msgstr "XP adjustment"
+
+msgid "Miqdor (+/-)"
+msgstr "Amount (+/-)"
+
+msgid "XP ni qo‘llash"
+msgstr "Apply XP"
+
+msgid "Foydalanuvchi XP ma’lumotlari yo‘q."
+msgstr "No user XP data."
+
+msgid "Bilimni real mahsulotga aylantiramiz."
+msgstr "We turn knowledge into real products."
+
+msgid ""
+"Virus-Coding — dasturlashni shunchaki video orqali emas, progress, test, kod"
+" va real feedback orqali o‘rgatuvchi platforma."
+msgstr ""
+"Virus-Coding is a platform that teaches programming not through videos "
+"alone, but through progress, quizzes, code, and real feedback."
+
+msgid "Har bir o‘quvchi productionga tayyor bo‘lsin."
+msgstr "Every learner should be production-ready."
+
+msgid ""
+"Platformada har bir dars nazariya, 5 savollik test va 3 ta coding vazifa "
+"bilan yakunlanadi. Testdan kamida 4 ta to‘g‘ri javob olinmaguncha coding "
+"vazifalar ochilmaydi. Bu o‘quv jarayonini o‘yin emas, haqiqiy ko‘nikma "
+"ustiga quradi."
+msgstr ""
+"On the platform, every lesson ends with theory, a 5-question quiz, and 3 "
+"coding tasks. Coding tasks stay locked until you get at least 4 correct "
+"answers on the quiz. This builds the learning process on real skills, not "
+"games."
+
+msgid ""
+"Kod serverda bevosita exec() yoki eval() orqali bajarilmaydi. Alohida "
+"jarayon, vaqt, xotira va chiqish limitlari, production uchun Judge0 "
+"integratsiyasi mavjud. SQL vazifalar vaqtinchalik in-memory bazada ishlaydi."
+msgstr ""
+"Code is never executed on the server directly via exec() or eval(). Each run"
+" uses a separate process with time, memory, and output limits; Judge0 "
+"integration is available for production. SQL tasks run in a temporary in-"
+"memory database."
+
+msgid "Ro‘yxatdan o‘tganlar"
+msgstr "Registered users"
+
+msgid "Yakunlangan darslar"
+msgstr "Completed lessons"
+
+msgid "Ishonchli arxitektura"
+msgstr "Reliable architecture"
+
+msgid ""
+"Platforma real production talablariga mos texnologiyalar bilan qurilgan."
+msgstr ""
+"The platform is built with technologies that meet real production "
+"requirements."
+
+msgid ""
+"ASGI, xavfsiz ORM va API qatlami. Custom user model birinchi migratsiyadan "
+"oldin yaratilgan."
+msgstr ""
+"ASGI, a secure ORM, and an API layer. The custom user model was created "
+"before the first migration."
+
+msgid ""
+"Identitet Neon PostgreSQL’da, ta’lim ma’lumotlari TiDB cloud bazasida. Ikki "
+"baza uchun router va cross-DB UUID aloqasi."
+msgstr ""
+"Identity lives in Neon PostgreSQL; learning data lives in the TiDB cloud "
+"database. A router and cross-DB UUID links connect both databases."
+
+msgid ""
+"WebSocket chat, real-time bildirishnomalar, cache, Celery broker va channel "
+"layer."
+msgstr ""
+"WebSocket chat, real-time notifications, cache, Celery broker, and channel "
+"layer."
+
+msgid ""
+"Argon2, CSRF, CSP, rate limiting, server-side permission, audit log va "
+"maxfiy ma’lumotlarni yashirish."
+msgstr ""
+"Argon2, CSRF, CSP, rate limiting, server-side permissions, audit logs, and "
+"sensitive data masking."
+
+msgid ""
+"VS Code uslubidagi editor, server-side test natijalari va izolatsiyalangan "
+"kod bajarish."
+msgstr ""
+"A VS Code-style editor, server-side test results, and isolated code "
+"execution."
+
+msgid "Birgalikda quring."
+msgstr "Build together."
+
+msgid "Bog‘laning"
+msgstr "Contact us"
+
+msgid ""
+"Savol, taklif yoki muammo — barcha murojaatlar real control panel inboxiga "
+"tushadi."
+msgstr ""
+"A question, suggestion, or issue — every message lands in the real control "
+"panel inbox."
+
+msgid "Ism"
+msgstr "First name"
+
+msgid "Mavzu"
+msgstr "Subject"
+
+msgid "Xabar"
+msgstr "Message"
+
+msgid "Xabarni yuborish"
+msgstr "Send message"
+
+msgid ""
+"Odatda 1–2 ish kuni ichida javob beramiz. Xavfsizlik masalasida zudlik bilan"
+" yozing."
+msgstr ""
+"We usually reply within 1–2 business days. For security issues, write to us "
+"immediately."
+
+msgid "Dush–Shan, 09:00–18:00 (Asia/Tashkent)"
+msgstr "Mon–Sat, 09:00–18:00 (Asia/Tashkent)"
+
+msgid "Tezkor yechim"
+msgstr "Quick answers"
+
+msgid ""
+"Ko‘p beriladigan savollar va platformadan foydalanish bo‘yicha qo‘llanma."
+msgstr "Frequently asked questions and a guide to using the platform."
+
+msgid "Xavfsizlik"
+msgstr "Security"
+
+msgid ""
+"Parolingizni hech qachon email yoki chat orqali yubormang. Platforma "
+"xodimlari parol so‘ramaydi."
+msgstr ""
+"Never send your password via email or chat. Platform staff will never ask "
+"for your password."
+
+msgid "Gmail SMTP orqali email"
+msgstr "Email via Gmail SMTP"
+
+msgid "Yordam markazi"
+msgstr "Help center"
+
+msgid "Qanday yordam bera olamiz?"
+msgstr "How can we help?"
+
+msgid ""
+"Platforma, o‘quv jarayoni, xavfsizlik va sertifikatlar bo‘yicha javoblar."
+msgstr ""
+"Answers about the platform, learning process, security, and certificates."
+
+msgid "Savol yoki kalit so‘z…"
+msgstr "Question or keyword…"
+
+msgid "Tezkor havolalar"
+msgstr "Quick links"
+
+msgid "Kontakt"
+msgstr "Contact"
+
+msgid "Global chat"
+msgstr "Global chat"
+
+msgid "Natija topilmadi"
+msgstr "No results found"
+
+msgid "Savolingizni contact formasi orqali yuboring."
+msgstr "Send your question through the contact form."
+
+msgid "Javob topilmadimi?"
+msgstr "Didn't find an answer?"
+
+msgid "Hamjamiyatga savol bering yoki qo‘llab-quvvatlashga yozing."
+msgstr "Ask the community or contact support."
+
+msgid "Dasturlashni amalda o‘rganing"
+msgstr "Learn programming by doing"
+
+msgid "amaliy ta’lim"
+msgstr "hands-on education"
+
+msgid "Nazariyadan productiongacha."
+msgstr "From theory to production."
+
+msgid "professional kurs"
+msgstr "professional courses"
+
+msgid "amaliy dars"
+msgstr "hands-on lessons"
+
+msgid "faol o‘quvchi"
+msgstr "active learners"
+
+msgid "interaktiv o‘yin"
+msgstr "interactive games"
+
+msgid "Tasdiqlangan foydalanuvchilar"
+msgstr "Verified users"
+
+msgid "Kod topshirishlar"
+msgstr "Code submissions"
+
+msgid "Berilgan sertifikatlar"
+msgstr "Certificates issued"
+
+msgid "O‘quv yo‘llari"
+msgstr "Learning paths"
+
+msgid "O‘zingizga mos yo‘nalishni tanlang"
+msgstr "Choose the track that fits you"
+
+msgid ""
+"Har bir yo‘nalish nazariya, testlar va real kod yozish vazifalari orqali "
+"bosqichma-bosqich qurilgan."
+msgstr ""
+"Each track is built step by step with theory, quizzes, and real coding "
+"tasks."
+
+msgid "kurs"
+msgstr "courses"
+
+msgid "Tez orada yangi kurslar"
+msgstr "New courses coming soon"
+
+msgid "Roadmapni ochish"
+msgstr "Open the roadmap"
+
+msgid "Tanlangan kurslar"
+msgstr "Featured courses"
+
+msgid "Amaliyotga yo‘naltirilgan ta’lim"
+msgstr "Practice-oriented education"
+
+msgid "Kurslar hali qo‘shilmagan"
+msgstr "No courses added yet"
+
+msgid "Administrator kurslarni control panel orqali qo‘shishi mumkin."
+msgstr "An administrator can add courses through the control panel."
+
+msgid "Jonli reyting"
+msgstr "Live leaderboard"
+
+msgid "Eng faol o‘quvchilar"
+msgstr "Most active learners"
+
+msgid "dars"
+msgstr "lessons"
+
+msgid "To‘liq leaderboard"
+msgstr "Full leaderboard"
+
+msgid "Birinchi bo‘ling"
+msgstr "Be the first"
+
+msgid ""
+"Hozircha reyting bo‘sh. Birinchi darsni yakunlab, o‘z o‘rningizni egallang."
+msgstr ""
+"The leaderboard is empty for now. Complete the first lesson and claim your "
+"spot."
+
+msgid "O‘yin orqali o‘rganish"
+msgstr "Learn through games"
+
+msgid "Kodlashni o‘yin kabi his qiling"
+msgstr "Make coding feel like a game"
+
+msgid "O‘yinlar hali qo‘shilmagan."
+msgstr "No games added yet."
+
+msgid "Barcha o‘yinlar"
+msgstr "All games"
+
+msgid "Nega Virus-Coding?"
+msgstr "Why Virus-Coding?"
+
+msgid ""
+"Har bir funksiya real backend, xavfsizlik va natijani o‘lchash tamoyillari "
+"asosida qurilgan."
+msgstr ""
+"Every feature is built on real backend, security, and measurable-outcome "
+"principles."
+
+msgid "Progressga asoslangan"
+msgstr "Progress-based"
+
+msgid ""
+"Dars → test → 3 ta coding vazifa → XP. Har bir bosqich serverda tekshiriladi"
+" va bazaga saqlanadi."
+msgstr ""
+"Lesson → quiz → 3 coding tasks → XP. Every step is verified on the server "
+"and saved to the database."
+
+msgid "Xavfsiz kod bajarish"
+msgstr "Secure code execution"
+
+msgid ""
+"Kod alohida izolatsiyalangan muhitda, timeout, memory va output limitlari "
+"bilan bajariladi."
+msgstr ""
+"Code runs in a separately isolated environment with timeout, memory, and "
+"output limits."
+
+msgid "XP va rank tizimi"
+msgstr "XP and rank system"
+
+msgid ""
+"13 daraja, achievementlar va haftalik leaderboard bilan o‘sishingizni "
+"ko‘rinadigan qiling."
+msgstr ""
+"Make your growth visible with 13 ranks, achievements, and a weekly "
+"leaderboard."
+
+msgid ""
+"WebSocket asosidagi global chat, xavfsiz shaxsiy xabarlar va Stack Overflow "
+"uslubidagi Q&A."
+msgstr ""
+"WebSocket-based global chat, secure private messages, and Stack Overflow-"
+"style Q&A."
+
+msgid "Ko‘p tilli"
+msgstr "Multilingual"
+
+msgid "Ikkita ishonchli baza"
+msgstr "Two reliable databases"
+
+msgid ""
+"Identitet Neon PostgreSQL’da, ta’lim ma’lumotlari TiDB’da. Uzilishda sayt "
+"503 maintenance rejimiga o‘tadi."
+msgstr ""
+"Identity in Neon PostgreSQL, learning data in TiDB. If one fails, the site "
+"switches to 503 maintenance mode."
+
+msgid "Ko‘p so‘raladigan savollar"
+msgstr "Frequently asked questions"
+
+msgid "FAQ hali qo‘shilmagan"
+msgstr "No FAQs added yet"
+
+msgid "Birinchi qator kodingizni bugun yozing."
+msgstr "Write your first line of code today."
+
+msgid ""
+"Bepul ro‘yxatdan o‘ting, o‘z yo‘nalishingizni tanlang va XP yig‘ishni "
+"boshlang."
+msgstr "Sign up for free, choose your track, and start earning XP."
+
+msgid "Kurslarni ko‘rish"
+msgstr "Browse courses"
+
+msgid "Oxirgi yangilanish"
+msgstr "Last updated"
+
+msgid "Qanday ma’lumot yig‘amiz"
+msgstr "What data we collect"
+
+msgid ""
+"Hisob yaratishda username, email va parol xeshi saqlanadi. Profil ixtiyoriy "
+"ma’lumotlari, ta’lim progressi, kod topshirishlari, chat xabarlari, o‘yin "
+"natijalari va sertifikatlar platforma ishlashi uchun qayta ishlanadi."
+msgstr ""
+"When you create an account, we store your username, email, and password "
+"hash. Optional profile details, learning progress, code submissions, chat "
+"messages, game results, and certificates are processed to operate the "
+"platform."
+
+msgid "Ma’lumotlar qayerda saqlanadi"
+msgstr "Where data is stored"
+
+msgid ""
+"Identitet va autentifikatsiya ma’lumotlari Neon PostgreSQL bazasida, ta’lim "
+"va hamjamiyat ma’lumotlari TiDB cloud PostgreSQL-compatible bazasida "
+"saqlanadi. Ikkala ulanish TLS bilan himoyalangan."
+msgstr ""
+"Identity and authentication data are stored in a Neon PostgreSQL database; "
+"learning and community data are stored in a TiDB cloud PostgreSQL-compatible"
+" database. Both connections are protected with TLS."
+
+msgid "Ommaviy ma’lumotlar"
+msgstr "Public data"
+
+msgid ""
+"Email, telefon va shaxsiy ma’lumotlar ommaviy profilga chiqarilmaydi. "
+"Leaderboardda ko‘rinishni sozlamalarda boshqarish mumkin. Voyaga yetmagan "
+"foydalanuvchilar uchun shaxsiy xabarlar xavfsiz standart sozlamalar bilan "
+"cheklanadi."
+msgstr ""
+"Email, phone, and personal data are not exposed on your public profile. You "
+"can control leaderboard visibility in settings. For minors, private messages"
+" are restricted by safe defaults."
+
+msgid ""
+"Parollar Argon2 bilan xeshlanadi. Sessiyalar HttpOnly cookie, CSRF himoyasi,"
+" CSP, rate limiting, audit log va server-side ruxsat tekshiruvlari "
+"qo‘llanadi. Maxfiy kalitlar source code ichida saqlanmaydi."
+msgstr ""
+"Passwords are hashed with Argon2. Sessions use HttpOnly cookies, CSRF "
+"protection, CSP, rate limiting, audit logs, and server-side permission "
+"checks. Secrets are never stored in the source code."
+
+msgid "Sizning huquqlaringiz"
+msgstr "Your rights"
+
+msgid ""
+"Sozlamalar bo‘limidan ma’lumotlaringizni JSON formatida eksport qilish va "
+"hisobni o‘chirish mumkin. Hisob o‘chirilganda shaxsiy progress va profil "
+"ma’lumotlari o‘chiriladi, ommaviy javoblar anonimlashtiriladi."
+msgstr ""
+"From Settings, you can export your data in JSON format and delete your "
+"account. When your account is deleted, personal progress and profile data "
+"are removed, and public answers are anonymized."
+
+msgid "Maxfiylik bo‘yicha savollarni"
+msgstr "For privacy questions, use the"
+
+msgid "contact sahifasi"
+msgstr "contact page"
+
+msgid "orqali yuboring."
+msgstr "to get in touch."
+
+msgid "Amaliyotga asoslangan"
+msgstr "Practice-based"
+
+msgid "Poydevor"
+msgstr "Foundation"
+
+msgid "Professional amaliyot"
+msgstr "Professional practice"
+
+msgid "Advanced va production"
+msgstr "Advanced and production"
+
+msgid "Bu daraja uchun kurslar tayyorlanmoqda."
+msgstr "Courses for this level are in preparation."
+
+msgid "Qaysi yo‘nalishdan boshlashni bilmayapsizmi?"
+msgstr "Not sure which track to start with?"
+
+msgid ""
+"Frontend — ko‘rinadigan interfeyslar, Backend — mantiq va ma’lumotlar, Full "
+"Stack — ikkalasi."
+msgstr ""
+"Frontend — the visible interfaces, Backend — logic and data, Full Stack — "
+"both."
+
+msgid "Qidiruv"
+msgstr "Search"
+
+msgid "bo‘yicha"
+msgstr "for"
+
+msgid "natija topildi"
+msgstr "results found"
+
+msgid "Hech narsa topilmadi"
+msgstr "Nothing found"
+
+msgid "Boshqa kalit so‘z bilan urinib ko‘ring yoki hamjamiyatdan so‘rang."
+msgstr "Try another keyword or ask the community."
+
+msgid "Qidiruvni boshlang"
+msgstr "Start searching"
+
+msgid ""
+"Kamida ikki belgi kiriting. Kurslar, darslar, o‘yinlar va Q&A birgalikda "
+"qidiriladi."
+msgstr ""
+"Enter at least two characters. Courses, lessons, games, and Q&A are searched"
+" together."
+
+msgid "Hisob va xavfsizlik"
+msgstr "Account and security"
+
+msgid ""
+"Siz hisob ma’lumotlari, parol va 2FA backup kodlarining maxfiyligiga "
+"javobgarsiz. Boshqa shaxs nomidan hisob yaratish yoki platformaga ruxsatsiz "
+"kirish taqiqlanadi."
+msgstr ""
+"You are responsible for keeping your account details, password, and 2FA "
+"backup codes confidential. Creating an account on behalf of someone else or "
+"accessing the platform without authorization is prohibited."
+
+msgid "Ta’lim kontenti"
+msgstr "Educational content"
+
+msgid ""
+"Darslar, testlar va coding vazifalar shaxsiy o‘rganish uchun taqdim etiladi."
+" Kontentni ruxsatsiz tijoriy tarqatish, nusxalash yoki platforma "
+"xavfsizligini buzish taqiqlanadi."
+msgstr ""
+"Lessons, quizzes, and coding tasks are provided for personal learning. "
+"Unauthorized commercial distribution, copying, or compromising platform "
+"security is prohibited."
+
+msgid "Kod topshirish va chat"
+msgstr "Code submissions and chat"
+
+msgid ""
+"Foydalanuvchi yozgan kod va xabarlar ishonchsiz input sifatida qayta "
+"ishlanadi. Zararli kod, spam, haqorat, shaxsiy ma’lumotlarni tarqatish va "
+"fishing havolalari bloklanadi. Moderatsiya qoidalari qo‘llanadi."
+msgstr ""
+"User-written code and messages are treated as untrusted input. Malicious "
+"code, spam, abuse, sharing personal data, and phishing links are blocked. "
+"Moderation rules apply."
+
+msgid ""
+"Sertifikat kursni to‘liq yakunlagan foydalanuvchiga beriladi. Har bir "
+"sertifikat unikal ID va QR orqali tekshiriladi. Firibgarlik aniqlansa, "
+"sertifikat bekor qilinishi mumkin."
+msgstr ""
+"A certificate is issued to a user who has fully completed the course. Each "
+"certificate is verified via a unique ID and QR code. If fraud is detected, "
+"the certificate may be revoked."
+
+msgid "Javobgarlik chegarasi"
+msgstr "Limitation of liability"
+
+msgid ""
+"Platforma o‘quv materiallarini aniq va foydali saqlashga harakat qiladi, "
+"ammo tashqi xizmatlar (cloud baza, SMTP, OAuth, code execution) uzilishi "
+"mumkin. Bunday holatda xizmat vaqtincha 503 maintenance rejimida ishlaydi."
+msgstr ""
+"The platform strives to keep learning materials accurate and useful, but "
+"external services (cloud database, SMTP, OAuth, code execution) may be "
+"unavailable. In that case, the service temporarily runs in 503 maintenance "
+"mode."
+
+msgid "O‘zgarishlar"
+msgstr "Changes"
+
+msgid ""
+"Shartlar yangilanganda sahifada yangilanish sanasi ko‘rsatiladi. "
+"Platformadan foydalanishda davom etish yangi shartlarga rozilik hisoblanadi."
+msgstr ""
+"When the terms are updated, the update date is shown on the page. Continuing"
+" to use the platform constitutes acceptance of the new terms."
+
+msgid "Tarjima mavjud emas"
+msgstr "Translation unavailable"
+
+msgid ""
+"Bu kurs tanlangan tilda to‘liq tarjima qilinmagan. Asl (o‘zbek) kontent "
+"ko‘rsatilmoqda."
+msgstr ""
+"This course is not fully translated into the selected language. The original"
+" (Uzbek) content is shown."
+
+msgid "Featured"
+msgstr "Featured"
+
+msgid "Kurs tarkibi"
+msgstr "Course content"
+
+msgid "Sertifikatni olish"
+msgstr "Get the certificate"
+
+msgid "Davom ettirish"
+msgstr "Continue"
+
+msgid ""
+"Birinchi darsni boshlash uchun akkaunt shart emas; progress saqlash uchun "
+"kiring."
+msgstr ""
+"No account is needed to start the first lesson; log in to save your "
+"progress."
+
+msgid "Server-side progress"
+msgstr "Server-side progress"
+
+msgid "Testlar bilan"
+msgstr "With quizzes"
+
+msgid "O‘quv dasturi"
+msgstr "Curriculum"
+
+msgid "Oldingi darsni yakunlang"
+msgstr "Complete the previous lesson"
+
+msgid "Darslar hali qo‘shilmagan"
+msgstr "No lessons added yet"
+
+msgid "Sertifikat"
+msgstr "Certificate"
+
+msgid ""
+"Barcha darslarni yakunlang va QR bilan tekshiriluvchi PDF sertifikat oling."
+msgstr "Complete all lessons and get a PDF certificate verifiable by QR."
+
+msgid "O‘xshash kurslar"
+msgstr "Similar courses"
+
+msgid "O‘quv katalogi"
+msgstr "Course catalog"
+
+msgid "ta professional kurs"
+msgstr "professional courses"
+
+msgid ""
+"Frontend va backend yo‘nalishlari bo‘yicha bosqichma-bosqich, real "
+"amaliyotga asoslangan darslar."
+msgstr "Step-by-step, hands-on lessons across frontend and backend tracks."
+
+msgid "Kurs nomi yoki mavzu…"
+msgstr "Course name or topic…"
+
+msgid "Kurs qidirish"
+msgstr "Search courses"
+
+msgid "Yo‘nalish"
+msgstr "Track"
+
+msgid "Barcha yo‘nalishlar"
+msgstr "All tracks"
+
+msgid "Daraja"
+msgstr "Level"
+
+msgid "Kunlik maqsad"
+msgstr "Daily goal"
+
+msgid "Bugun nimani o‘rganamiz? Progressingiz real vaqtda bazada saqlanadi."
+msgstr ""
+"What are we learning today? Your progress is saved to the database in real "
+"time."
+
+msgid "Maksimal daraja"
+msgstr "Max level"
+
+msgid "Global rank"
+msgstr "Global rank"
+
+msgid "Yakunlangan kurslar"
+msgstr "Completed courses"
+
+msgid "Yechilgan coding vazifalar"
+msgstr "Coding tasks solved"
+
+msgid "Faol kurs yo‘q. Yangi kursni boshlang."
+msgstr "No active course. Start a new course."
+
+msgid "Haftalik aktivlik"
+msgstr "Weekly activity"
+
+msgid "So‘nggi 7 kun"
+msgstr "Last 7 days"
+
+msgid "bugun"
+msgstr "today"
+
+msgid "So‘nggi aktivlik"
+msgstr "Recent activity"
+
+msgid "Faoliyat hali boshlanmagan."
+msgstr "No activity yet."
+
+msgid "Birinchi darsni yakunlab achievement oching."
+msgstr "Complete the first lesson to unlock an achievement."
+
+msgid "Tavsiya etilgan darslar"
+msgstr "Recommended lessons"
+
+msgid "Barcha mavjud darslar boshlangan."
+msgstr "All available lessons have been started."
+
+msgid "Profilni tahrirlash"
+msgstr "Edit profile"
+
+msgid "Hali achievement ochilmagan."
+msgstr "No achievements unlocked yet."
+
+msgid "Faol savollar"
+msgstr "Active questions"
+
+msgid "Hali kurs yakunlanmagan."
+msgstr "No courses completed yet."
+
+msgid "Aloqa"
+msgstr "Contact"
+
+msgid "Siz yoki bu foydalanuvchi bloklangan. Aloqa yopilgan."
+msgstr "You or this user is blocked. Contact is closed."
+
+msgid ""
+"Shaxsiy suhbat so‘rovi yuboring. Qabul qilinmaguncha xabar yuborilmaydi."
+msgstr ""
+"Send a private conversation request. No messages can be sent until it is "
+"accepted."
+
+msgid "Qisqa tanishuv xabari…"
+msgstr "Short introduction message…"
+
+msgid "Bu foydalanuvchi shaxsiy xabarlar uchun ochiq emas."
+msgstr "This user is not open to private messages."
+
+msgid ""
+"Maxfiylik: email va telefon kabi shaxsiy ma’lumotlar ommaviy profilda "
+"ko‘rsatilmaydi."
+msgstr ""
+"Privacy: personal data such as email and phone are not shown on the public "
+"profile."
+
+msgid "Sessiyalar"
+msgstr "Sessions"
+
+msgid "Faol sessiyalar"
+msgstr "Active sessions"
+
+msgid "Shubhali qurilmalarni yakunlab, hisobni xavfsiz saqlang."
+msgstr "End suspicious devices to keep your account secure."
+
+msgid "Tugash vaqti"
+msgstr "End time"
+
+msgid "Joriy"
+msgstr "Current"
+
+msgid "Yakunlash"
+msgstr "End"
+
+msgid "Faol sessiya topilmadi."
+msgstr "No active sessions found."
+
+msgid ""
+"Joriy sessiyani bu sahifadan o‘chirib bo‘lmaydi. Chiqish tugmasidan "
+"foydalaning."
+msgstr ""
+"You cannot end the current session from this page. Use the Log out button."
+
+msgid "Profil, xavfsizlik va bildirishnoma sozlamalarini boshqaring."
+msgstr "Manage your profile, security, and notification settings."
+
+msgid "Profilni ko‘rish"
+msgstr "View profile"
+
+msgid "Afzalliklar"
+msgstr "Preferences"
+
+msgid "Profil ma’lumotlari"
+msgstr "Profile information"
+
+msgid "Avatar"
+msgstr "Avatar"
+
+msgid "Familiya"
+msgstr "Last name"
+
+msgid "Tasdiqlangan"
+msgstr "Verified"
+
+msgid ""
+"Email o‘zgartirish uchun qo‘llab-quvvatlashga murojaat qiling. Maxfiy "
+"ko‘rsatilmaydi."
+msgstr "Contact support to change your email. It is kept private."
+
+msgid "Davlat"
+msgstr "Country"
+
+msgid "Tug‘ilgan sana (ixtiyoriy)"
+msgstr "Date of birth (optional)"
+
+msgid ""
+"Voyaga yetmaganlar xavfsizligi uchun ishlatiladi va ommaviy ko‘rsatilmaydi."
+msgstr "Used for the safety of minors and never shown publicly."
+
+msgid "Profilni saqlash"
+msgstr "Save profile"
+
+msgid "Ko‘rinish va bildirishnomalar"
+msgstr "Visibility and notifications"
+
+msgid "Kunlik maqsad (daqiqa)"
+msgstr "Daily goal (minutes)"
+
+msgid "Muhim email bildirishnomalari"
+msgstr "Important email notifications"
+
+msgid "Xavfsizlik va sertifikat haqida email."
+msgstr "Emails about security and certificates."
+
+msgid "Leaderboardda ko‘rinish"
+msgstr "Show on leaderboard"
+
+msgid "O‘chirilsa, profilingiz ommaviy reytingdan yashiriladi."
+msgstr "When off, your profile is hidden from the public leaderboard."
+
+msgid "Shaxsiy xabar so‘rovlarini qabul qilish"
+msgstr "Accept private message requests"
+
+msgid ""
+"Standart holatda o‘chirilgan. Voyaga yetmaganlar uchun qo‘shimcha cheklovlar"
+" amal qiladi."
+msgstr "Off by default. Additional restrictions apply to minors."
+
+msgid "Online holatni ko‘rsatish"
+msgstr "Show online status"
+
+msgid "Faol bo‘lganingizda online indikator ko‘rinadi."
+msgstr "An online indicator appears when you are active."
+
+msgid "Sozlamalarni saqlash"
+msgstr "Save settings"
+
+msgid "Parolni almashtirish"
+msgstr "Change password"
+
+msgid "Joriy parol"
+msgstr "Current password"
+
+msgid "Yangi parolni tasdiqlang"
+msgstr "Confirm new password"
+
+msgid "Ikki faktorli autentifikatsiya"
+msgstr "Two-factor authentication"
+
+msgid "Authenticator ilovasi bilan hisobingizni qo‘shimcha himoya qiling."
+msgstr "Add extra protection to your account with an authenticator app."
+
+msgid "Boshqarish"
+msgstr "Manage"
+
+msgid "2FA yoqish"
+msgstr "Enable 2FA"
+
+msgid "Ma’lumotlar"
+msgstr "Data"
+
+msgid "Ma’lumotlar eksporti"
+msgstr "Data export"
+
+msgid "Ko‘rish"
+msgstr "View"
+
+msgid "Tarix bo‘sh."
+msgstr "History is empty."
+
+msgid ""
+"Bu amalni ortga qaytarib bo‘lmaydi. Shaxsiy ma’lumotlar o‘chiriladi yoki "
+"anonimlashtiriladi."
+msgstr ""
+"This action cannot be undone. Personal data will be deleted or anonymized."
+
+msgid "Ruxsat yo‘q"
+msgstr "Access denied"
+
+msgid ""
+"Bu sahifaga kirish uchun yetarli huquqingiz yo‘q. URL manzilini bilish "
+"avtomatik ruxsat bermaydi — barcha tekshiruvlar server tomonda bajariladi."
+msgstr ""
+"You don't have permission to access this page. Knowing the URL does not "
+"grant access — all checks are performed on the server."
+
+msgid "Sahifa topilmadi"
+msgstr "Page not found"
+
+msgid ""
+"Siz izlagan manzil mavjud emas, ko‘chirilgan yoki nomi o‘zgargan bo‘lishi "
+"mumkin."
+msgstr ""
+"The address you requested does not exist; it may have been moved or renamed."
+
+msgid "Kurs yoki dars qidirish…"
+msgstr "Search for a course or lesson…"
+
+msgid "Ichki xatolik"
+msgstr "Internal error"
+
+msgid ""
+"Serverda kutilmagan xatolik yuz berdi. Xatolik loglarga yozildi; tokenlar, "
+"parollar yoki baza manzillari foydalanuvchiga ko‘rsatilmaydi."
+msgstr ""
+"An unexpected error occurred on the server. The error was logged; tokens, "
+"passwords, and database addresses are never shown to the user."
+
+msgid "Xabar berish"
+msgstr "Report"
+
+msgid "completion"
+msgstr "completion"
+
+msgid "Game progress"
+msgstr "Game progress"
+
+msgid "Completed"
+msgstr "Completed"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Javobni yuborish"
+msgstr "Submit answer"
+
+msgid "Replay / keyingi level"
+msgstr "Replay / next level"
+
+msgid "Keyingi level"
+msgstr "Next level"
+
+msgid "Score"
+msgstr "Score"
+
+msgid "Level"
+msgstr "Level"
+
+msgid ""
+"Javob serverda tekshiriladi. XP faqat barcha levellarni yakunlaganingizda "
+"beriladi."
+msgstr ""
+"Your answer is checked on the server. XP is awarded only when you complete "
+"all levels."
+
+msgid "Hozircha natijalar yo‘q."
+msgstr "No results yet."
+
+msgid ""
+"15 ta backend-validated o‘yin. Har bir level server tomonida tekshiriladi, "
+"natija bazaga saqlanadi va XP beriladi."
+msgstr ""
+"15 backend-validated games. Each level is checked on the server, the result "
+"is saved to the database, and XP is awarded."
+
+msgid "Replay"
+msgstr "Replay"
+
+msgid "O‘ynash"
+msgstr "Play"
+
+msgid "O‘yinlar hali qo‘shilmagan"
+msgstr "No games added yet"
+
+msgid "Achievements va Ranks"
+msgstr "Achievements and Ranks"
+
+msgid ""
+"Har bir natija backendda tekshiriladi. Achievement XP’si bir marta beriladi "
+"va takroran yig‘ib bo‘lmaydi."
+msgstr ""
+"Every result is verified in the backend. Achievement XP is awarded once and "
+"cannot be earned again."
+
+msgid "Achievementlar"
+msgstr "Achievements"
+
+msgid "Achievementlar hali yo‘q"
+msgstr "No achievements yet"
+
+msgid ""
+"Haqiqiy XP, bajarilgan darslar va yechilgan vazifalar asosida shakllanadigan"
+" reyting."
+msgstr "A ranking based on real XP, completed lessons, and solved tasks."
+
+msgid ""
+"Sizning profilingiz ommaviy leaderboardda yashirilgan. O‘z o‘rningizni faqat"
+" siz ko‘rasiz. Ko‘rinishni sozlamalarda boshqarishingiz mumkin."
+msgstr ""
+"Your profile is hidden from the public leaderboard. Only you can see your "
+"own position. You can manage visibility in settings."
+
+msgid "vazifa"
+msgstr "tasks"
+
+msgid "Vazifalar"
+msgstr "Tasks"
+
+msgid "Achievement"
+msgstr "Achievement"
+
+msgid "Sizning o‘rningiz"
+msgstr "Your position"
+
+msgid "private"
+msgstr "private"
+
+msgid "Ko‘rinishni sozlash"
+msgstr "Visibility settings"
+
+msgid "Reyting hali bo‘sh"
+msgstr "The leaderboard is empty"
+
+msgid ""
+"Birinchi darsni yakunlab, XP to‘plang. Barcha natijalar backendda "
+"hisoblanadi."
+msgstr ""
+"Complete the first lesson and earn XP. All results are calculated in the "
+"backend."
+
+msgid ""
+"This lesson is not yet translated into your selected language. Original "
+"Uzbek content is shown."
+msgstr ""
+"This lesson is not yet translated into your selected language. Original "
+"Uzbek content is shown."
+
+msgid "Dars"
+msgstr "Lesson"
+
+msgid "daqiqa"
+msgstr "minutes"
+
+msgid "savol"
+msgstr "questions"
+
+msgid "Bu darsda o‘rganasiz"
+msgstr "What you'll learn"
+
+msgid "Muhim tushunchalar"
+msgstr "Key concepts"
+
+msgid "Keng tarqalgan xatolar"
+msgstr "Common mistakes"
+
+msgid "Kursga qaytish"
+msgstr "Back to course"
+
+msgid "Darsni tugatdim"
+msgstr "I finished the lesson"
+
+msgid "Test natijasi"
+msgstr "Quiz result"
+
+msgid "5 savolli testni boshlash"
+msgstr "Start the 5-question quiz"
+
+msgid "Progress saqlash uchun kiring"
+msgstr "Log in to save progress"
+
+msgid "Joriy dars vazifalarini yakunlang"
+msgstr "Complete the current lesson's tasks"
+
+msgid "Dars holati"
+msgstr "Lesson status"
+
+msgid "Nazariya"
+msgstr "Theory"
+
+msgid "5 savolli test"
+msgstr "5-question quiz"
+
+msgid "Dars yakunlandi"
+msgstr "Lesson completed"
+
+msgid "Keyingi qadam"
+msgstr "Next step"
+
+msgid "Nazariyani yakunlang, so‘ng test ochiladi."
+msgstr "Finish the theory, then the quiz unlocks."
+
+msgid "Testni yechish"
+msgstr "Take the quiz"
+
+msgid "Coding vazifalar"
+msgstr "Coding tasks"
+
+msgid "Oxirgi test"
+msgstr "Final quiz"
+
+msgid ""
+"Dars tarjimasi yo‘q bo‘lsa, asl matn ko‘rsatiladi. Tarjima qilingan deb "
+"belgilanmaydi."
+msgstr ""
+"If a lesson has no translation, the original text is shown. It is not marked"
+" as translated."
+
+msgid "3 ta majburiy vazifa"
+msgstr "3 required tasks"
+
+msgid ""
+"Barcha majburiy vazifalar bajarilgan. Darsni yakunlash uchun progress "
+"yangilanadi."
+msgstr ""
+"All required tasks are complete. Progress is updated to finish the lesson."
+
+msgid ""
+"Har bir vazifada Easy, Medium va Hard testlari bor. Barcha majburiy "
+"vazifalar bajarilgach keyingi dars ochiladi."
+msgstr ""
+"Each task has Easy, Medium, and Hard tests. The next lesson unlocks after "
+"all required tasks are completed."
+
+msgid "test case"
+msgstr "test case"
+
+msgid "server tomonida tekshiriladi"
+msgstr "verified on the server"
+
+msgid "Qayta ko‘rish"
+msgstr "Review"
+
+msgid "Davom etish"
+msgstr "Continue"
+
+msgid "Vazifalar hali qo‘shilmagan"
+msgstr "No tasks added yet"
+
+msgid "Darsga qaytish"
+msgstr "Back to lesson"
+
+msgid "Darsni yakunlash"
+msgstr "Complete lesson"
+
+msgid "O‘qilmagan"
+msgstr "Unread"
+
+msgid "Barchasini o‘qildi"
+msgstr "Mark all as read"
+
+msgid "O‘qildi"
+msgstr "Read"
+
+msgid "Bildirishnoma yo‘q"
+msgstr "No notifications"
+
+msgid "Yangi achievement, XP yoki xabar paydo bo‘lganda shu yerda ko‘rinadi."
+msgstr "New achievements, XP, or messages will appear here."
+
+msgid "o‘quvchi"
+msgstr "learners"
+
+msgid "Batafsil"
+msgstr "Details"
+
+msgid "O‘rin"
+msgstr "Rank"
+
+msgid "XP"
+msgstr "XP"
+
+msgid "Reyting hali boshlanmagan"
+msgstr "The leaderboard hasn't started yet"
+
+msgid "Birinchi darsni tamomlab, leaderboardda birinchi o‘rinni egallang."
+msgstr "Complete the first lesson and take first place on the leaderboard."
+
+msgid "Sahifalar"
+msgstr "Pages"
+
+msgid "Oldingi"
+msgstr "Previous"
+
+msgid "Keyingi"
+msgstr "Next"
+
+msgid "Test o‘tildi"
+msgstr "Quiz passed"
+
+msgid "Ajoyib natija!"
+msgstr "Great result!"
+
+msgid "Siz testdan o‘tdingiz va coding vazifalar ochildi."
+msgstr "You passed the quiz and coding tasks are now unlocked."
+
+msgid "Perfect quiz bonus"
+msgstr "Perfect quiz bonus"
+
+msgid "Yana urinish kerak"
+msgstr "Try again"
+
+msgid "Natija yetarli emas"
+msgstr "Score too low"
+
+msgid ""
+"O‘tish uchun kamida 4 ta to‘g‘ri javob kerak. Tushuntirishlarni o‘qib, qayta"
+" urinib ko‘ring."
+msgstr ""
+"You need at least 4 correct answers to pass. Read the explanations and try "
+"again."
+
+msgid "Coding vazifalarni boshlash"
+msgstr "Start coding tasks"
+
+msgid "Qayta urinish"
+msgstr "Try again"
+
+msgid "Nazariyani takrorlash"
+msgstr "Review the theory"
+
+msgid "Javoblar tahlili"
+msgstr "Answer review"
+
+msgid "To‘g‘ri"
+msgstr "Correct"
+
+msgid "Noto‘g‘ri"
+msgstr "Incorrect"
+
+msgid "5 ta savol · kamida 4 ta to‘g‘ri javob · aralashtirilgan variantlar"
+msgstr "5 questions · at least 4 correct answers · shuffled options"
+
+msgid "1 ball"
+msgstr "1 point"
+
+msgid "Savollar topilmadi"
+msgstr "No questions found"
+
+msgid "Test sozlanmagan. Administrator bilan bog‘laning."
+msgstr "The quiz is not configured. Contact an administrator."
+
+msgid "javob berildi"
+msgstr "answered"
+
+msgid "Javoblarni yuborish"
+msgstr "Submit answers"
+
+msgid ""
+"Javoblar serverda tekshiriladi. To‘g‘ri javoblar yuborishdan oldin "
+"frontendga berilmaydi."
+msgstr ""
+"Answers are checked on the server. Correct answers are never sent to the "
+"frontend before submission."
+
+msgid "OAuth xatoligi"
+msgstr "OAuth error"
+
+msgid "Google orqali kirish amalga oshmadi"
+msgstr "Google sign-in failed"
+
+msgid ""
+"OAuth jarayoni to‘liq bo‘lmadi yoki bekor qilindi. Qayta urinib ko‘ring."
+msgstr ""
+"The OAuth process did not complete or was cancelled. Please try again."
+
+msgid "Google hisobini ulash"
+msgstr "Link Google account"
+
+msgid "Hisob ma’lumotlarini tasdiqlang"
+msgstr "Confirm account details"
+
+msgid ""
+"Google hisobingizdan olingan ma’lumotlar Neon bazasida xavfsiz saqlanadi. "
+"Username va emailni tekshiring."
+msgstr ""
+"Data from your Google account is stored securely in the Neon database. Check"
+" your username and email."
+
+msgid "Kurs topilmadi"
+msgstr "Course not found"
+
+msgid "Filtrlarni o‘zgartirib qayta urinib ko‘ring."
+msgstr "Try changing the filters and searching again."
+
+msgid "Filtrlarni tozalash"
+msgstr "Clear filters"
+
+msgid "tahrirlangan"
+msgstr "edited"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Foydalanish shartlari va maxfiylik siyosatiga roziman"
+msgstr "I agree to the Terms of Use and Privacy Policy"
+
+msgid "Davom etish uchun shartlarga rozilik bering."
+msgstr "Agree to the terms to continue."
+
+msgid "3–150 belgi. Harflar, raqamlar va @/./+/-/_ ishlatiladi."
+msgstr "3–150 characters. Letters, numbers, and @/./+/-/_ are allowed."
+
+msgid "Bu username allaqachon band."
+msgstr "This username is already taken."
+
+msgid "Bu email bilan hisob mavjud."
+msgstr "An account with this email already exists."
+
+msgid "Forma qabul qilinmadi."
+msgstr "The form could not be submitted."
+
+msgid "Email yoki username"
+msgstr "Email or username"
+
+msgid "Meni eslab qol"
+msgstr "Remember me"
+
+msgid "6 xonali kod"
+msgstr "6-digit code"
+
+msgid "Kod 6 ta raqamdan iborat bo‘lishi kerak."
+msgstr "The code must consist of 6 digits."
+
+msgid "Authenticator kodi yoki backup kod"
+msgstr "Authenticator code or backup code"
+
+msgid "Tasdiqlash uchun aynan DELETE so‘zini kiriting."
+msgstr "Type exactly DELETE to confirm."
+
+msgid "Student"
+msgstr "Student"
+
+msgid "Support"
+msgstr "Support"
+
+msgid "Moderator"
+msgstr "Moderator"
+
+msgid "Teacher"
+msgstr "Teacher"
+
+msgid "Content Manager"
+msgstr "Content Manager"
+
+msgid "Administrator"
+msgstr "Administrator"
+
+msgid "Super Admin"
+msgstr "Super Admin"
+
+msgid "email address"
+msgstr "email address"
+
+msgid "user"
+msgstr "user"
+
+msgid "users"
+msgstr "users"
+
+msgid "Dark"
+msgstr "Dark"
+
+msgid "Light"
+msgstr "Light"
+
+msgid "System"
+msgstr "System"
+
+msgid "Sign up"
+msgstr "Sign up"
+
+msgid "Email change"
+msgstr "Email change"
+
+msgid "Sensitive action"
+msgstr "Sensitive action"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Warning"
+msgstr "Warning"
+
+msgid "Critical"
+msgstr "Critical"
+
+msgid "Virus-Coding: yangi kirish aniqlandi"
+msgstr "Virus-Coding: new login detected"
+
+msgid "Virus-Coding tasdiqlash kodi"
+msgstr "Virus-Coding verification code"
+
+msgid "Public channel"
+msgstr "Public channel"
+
+msgid "Private conversation"
+msgstr "Private conversation"
+
+msgid "Member"
+msgstr "Member"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Pending"
+msgstr "Pending"
+
+msgid "Accepted"
+msgstr "Accepted"
+
+msgid "Rejected"
+msgstr "Rejected"
+
+msgid "Blocked"
+msgstr "Blocked"
+
+msgid "Easy"
+msgstr "Easy"
+
+msgid "Medium"
+msgstr "Medium"
+
+msgid "Hard"
+msgstr "Hard"
+
+msgid "Python"
+msgstr "Python"
+
+msgid "JavaScript"
+msgstr "JavaScript"
+
+msgid "SQL"
+msgstr "SQL"
+
+msgid "HTML"
+msgstr "HTML"
+
+msgid "CSS"
+msgstr "CSS"
+
+msgid "Exact"
+msgstr "Exact"
+
+msgid "Normalized whitespace"
+msgstr "Normalized whitespace"
+
+msgid "Contains"
+msgstr "Contains"
+
+msgid "SQL tasks require fixture_sql to keep tests isolated."
+msgstr "SQL tasks require fixture_sql to keep tests isolated."
+
+msgid "Passed"
+msgstr "Passed"
+
+msgid "Failed"
+msgstr "Failed"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Timeout"
+msgstr "Timeout"
+
+msgid "Savol sarlavhasi"
+msgstr "Question title"
+
+msgid "Teglar (vergul bilan)"
+msgstr "Tags (comma-separated)"
+
+msgid "Database"
+msgstr "Database"
+
+msgid "DevOps"
+msgstr "DevOps"
+
+msgid "Career"
+msgstr "Career"
+
+msgid "Other"
+msgstr "Other"
+
+msgid "Question"
+msgstr "Question"
+
+msgid "Answer"
+msgstr "Answer"
+
+msgid "site settings"
+msgstr "site settings"
+
+msgid "New"
+msgstr "New"
+
+msgid "In progress"
+msgstr "In progress"
+
+msgid "Resolved"
+msgstr "Resolved"
+
+msgid "Spam"
+msgstr "Spam"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "User"
+msgstr "User"
+
+msgid "Harassment"
+msgstr "Harassment"
+
+msgid "Hate speech"
+msgstr "Hate speech"
+
+msgid "Scam or phishing"
+msgstr "Scam or phishing"
+
+msgid "Adult content"
+msgstr "Adult content"
+
+msgid "Personal information"
+msgstr "Personal information"
+
+msgid "Reviewed"
+msgstr "Reviewed"
+
+msgid "Dismissed"
+msgstr "Dismissed"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Logout"
+msgstr "Logout"
+
+msgid "Create"
+msgstr "Create"
+
+msgid "Update"
+msgstr "Update"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Moderate"
+msgstr "Moderate"
+
+msgid "XP adjustment"
+msgstr "XP adjustment"
+
+msgid "Security"
+msgstr "Security"
+
+msgid "Interfeys va brauzer texnologiyalari"
+msgstr "Interface and browser technologies"
+
+msgid "Server, ma’lumotlar va API arxitekturasi"
+msgstr "Server, data and API architecture"
+
+msgid "Frontend va backendni birlashtirgan mahsulot yo‘li"
+msgstr "A product path combining frontend and backend"
+
+msgid "Beginner"
+msgstr "Beginner"
+
+msgid "Intermediate"
+msgstr "Intermediate"
+
+msgid "Advanced"
+msgstr "Advanced"
+
+msgid "Order cannot be negative."
+msgstr "Order cannot be negative."
+
+msgid "Algorithms"
+msgstr "Algorithms"
+
+msgid "Git"
+msgstr "Git"
+
+msgid "Multiple choice"
+msgstr "Multiple choice"
+
+msgid "Order blocks"
+msgstr "Order blocks"
+
+msgid "Fill blank"
+msgstr "Fill blank"
+
+msgid "Match pairs"
+msgstr "Match pairs"
+
+msgid "Choose correct code"
+msgstr "Choose correct code"
+
+msgid "Invalid answer format."
+msgstr "Invalid answer format."
+
+msgid "Lesson completed"
+msgstr "Lesson completed"
+
+msgid "Quiz passed"
+msgstr "Quiz passed"
+
+msgid "Perfect quiz"
+msgstr "Perfect quiz"
+
+msgid "Easy coding task"
+msgstr "Easy coding task"
+
+msgid "Medium coding task"
+msgstr "Medium coding task"
+
+msgid "Hard coding task"
+msgstr "Hard coding task"
+
+msgid "Game completed"
+msgstr "Game completed"
+
+msgid "Course completed"
+msgstr "Course completed"
+
+msgid "Achievement unlocked"
+msgstr "Achievement unlocked"
+
+msgid "Admin adjustment"
+msgstr "Admin adjustment"
+
+msgid "Bonus"
+msgstr "Bonus"
+
+msgid "First lesson"
+msgstr "First lesson"
+
+msgid "Lessons completed"
+msgstr "Lessons completed"
+
+msgid "First quiz passed"
+msgstr "First quiz passed"
+
+msgid "Quizzes passed"
+msgstr "Quizzes passed"
+
+msgid "Perfect quizzes"
+msgstr "Perfect quizzes"
+
+msgid "First coding task"
+msgstr "First coding task"
+
+msgid "Coding tasks passed"
+msgstr "Coding tasks passed"
+
+msgid "Games played"
+msgstr "Games played"
+
+msgid "Game levels passed"
+msgstr "Game levels passed"
+
+msgid "Courses completed"
+msgstr "Courses completed"
+
+msgid "Courses completed in a category"
+msgstr "Courses completed in a category"
+
+msgid "Specific course mastered"
+msgstr "Specific course mastered"
+
+msgid "Total XP"
+msgstr "Total XP"
+
+msgid "Bug Hunter game"
+msgstr "Bug Hunter game"
+
+msgid "Full Stack developer"
+msgstr "Full Stack developer"
+
+msgid "daily activity"
+msgstr "daily activity"
+
+msgid "Module must belong to the same course."
+msgstr "Module must belong to the same course."
+
+msgid "New message"
+msgstr "New message"
+
+msgid "Quiz result"
+msgstr "Quiz result"
+
+msgid "Coding result"
+msgstr "Coding result"
+
+msgid "Rank upgrade"
+msgstr "Rank upgrade"
+
+msgid "New course"
+msgstr "New course"
+
+msgid "Certificate"
+msgstr "Certificate"
+
+msgid "Question answered"
+msgstr "Question answered"
+
+msgid "Announcement"
+msgstr "Announcement"
+
+msgid "Security alert"
+msgstr "Security alert"
+
+msgid "Every Virus-Coding quiz must contain exactly 5 questions."
+msgstr "Every Virus-Coding quiz must contain exactly 5 questions."
+
+msgid "Pass score must be between 1 and the question count."
+msgstr "Pass score must be between 1 and the question count."
+
+msgid "A quiz cannot have more than 5 questions."
+msgstr "A quiz cannot have more than 5 questions."
+
+msgid "A question can only have one correct answer."
+msgstr "A question can only have one correct answer."
+
+msgid "Kelajakni kod bilan qur."
+msgstr "Build the future with code."
+
+msgid "daq."
+msgstr "min"
+
+msgid "ball"
+msgstr "pts"
+
+msgid "Deleted user"
+msgstr "Deleted user"
+
+msgid "Texnik xizmat"
+msgstr "Maintenance"
+
+msgid "Texnik xizmat rejimi"
+msgstr "Maintenance mode"
+
+msgid "Virus-Coding tanaffusda."
+msgstr "Virus-Coding is taking a break."
+
+msgid "Avtomatik tiklanish"
+msgstr "Automatic recovery"
+
+msgid "Yoqilgan"
+msgstr "Enabled"
+
+msgid "Keyingi health check"
+msgstr "Next health check"
+
+msgid "soniya"
+msgstr "seconds"
+
+msgid ""
+"Sahifa avtomatik yangilanadi. Aloqa tiklangach sayt normal holatga qaytadi."
+msgstr ""
+"The page refreshes automatically. The site returns to normal once "
+"connectivity is restored."
+
+msgid "Qayta tekshirish"
+msgstr "Check again"
+
+msgid ""
+"Virus-Coding vaqtincha texnik xizmatda. Ma'lumotlar bazasi aloqasi "
+"tiklanmoqda."
+msgstr ""
+"Virus-Coding is temporarily under maintenance. The database connection is "
+"being restored."
+
+msgid "Natijalar"
+msgstr "Results"
+
+msgid "coding vazifa"
+msgstr "coding task"
+
+msgid "Missiya"
+msgstr "Mission"
+
+msgid "soat"
+msgstr "hr"
+
+msgid "Interactive Code Editor"
+msgstr "Interactive Code Editor"
+
+msgid "Community Chat"
+msgstr "Community Chat"
+
+msgid ""
+"Ma’lumotlar bazasidan biri bilan aloqa uzildi. Strict database mode yoqilgan"
+" — eskirgan yoki soxta ma’lumot ko‘rsatilmaydi va hech qanday SQLite "
+"fallback ishlatilmaydi."
+msgstr ""
+"One of the databases is unreachable. Strict database mode is enabled — stale"
+" or fake data is never shown and no SQLite fallback is used."
+
+msgid "Ma’lumot yozish"
+msgstr "Writes disabled"
+
+msgid "To‘xtatilgan"
+msgstr "Paused"
+
+msgid "Service: Virus-Coding · Maintenance page · No credentials exposed"
+msgstr "Service: Virus-Coding · Maintenance page · No credentials exposed"
+
+msgid "Full Stack yo‘li"
+msgstr "Full Stack path"
+
+msgid ""
+"Frontend va Backend roadmaplarini ketma-ket yoki parallel o‘rganing. Oxirida"
+" to‘liq mahsulotni mustaqil yaratishga erishasiz."
+msgstr ""
+"Study the Frontend and Backend roadmaps sequentially or in parallel. In the "
+"end, you will be able to build a complete product independently."
+
+msgid ""
+"Frontend, backend va full stack yo‘nalishlarida amaliy loyihalar bilan "
+"o‘rganing."
+msgstr ""
+"Learn frontend, backend and full-stack development through hands-on "
+"projects."
+
+msgid ""
+"Virus-Coding — zamonaviy dasturlash ta’lim platformasi. Code, build, "
+"innovate."
+msgstr ""
+"Virus-Coding — a modern programming education platform. Code, build, "
+"innovate."
+
+msgid ""
+"Frontend, backend va full stack dasturlashni real testlar, coding vazifalar "
+"va mentorlik feedback bilan o‘rganing."
+msgstr ""
+"Learn frontend, backend and full-stack development through real tests, "
+"coding tasks and mentor feedback."
+
+msgid "Sayt egasi"
+msgstr "Site owner"
+
+msgid "Tarjima qilinmagan materiallar halol belgilanadi."
+msgstr "Untranslated material is clearly marked."
+
+msgid ""
+"Django i18n, o‘zbek, ingliz va rus tillari hamda halol fallback "
+"ko‘rsatkichi."
+msgstr ""
+"Django i18n with Uzbek, English and Russian, plus an honest fallback "
+"indicator."
+
+msgid "O‘yin ochkosi"
+msgstr "Game score"
+
+msgid "Yechilgan vazifa"
+msgstr "Solved task"
+
+msgid "Foydalanuvchi nomi"
+msgstr "Username"
+
+msgid "Shartlar"
+msgstr "Terms"
+
+msgid "Maxfiylik"
+msgstr "Privacy"
+
+msgid "XP va rank"
+msgstr "XP and rank"
+
+msgid "PDF sertifikat"
+msgstr "PDF certificate"
+
+msgid ""
+"Salom, %(name)s. Parolni yangilash uchun quyidagi havolani bosing. Havola "
+"faqat bir marta ishlaydi."
+msgstr ""
+"Hi, %(name)s. Click the link below to update your password. The link works "
+"only once."
+
+msgid "Salom, %(name)s."
+msgstr "Hi, %(name)s."
+
+msgid "Parolni tiklash uchun quyidagi xavfsiz havolani oching:"
+msgstr "Open the secure link below to reset your password:"
+
+msgid "Salom, %(name)s!"
+msgstr "Hi, %(name)s!"
+
+msgid "Emailingizni tasdiqlash uchun quyidagi 6 xonali kodni kiriting:"
+msgstr "Enter the 6-digit code below to verify your email:"
+
+msgid "Kod %(minutes)s daqiqa amal qiladi va faqat bir marta ishlatiladi."
+msgstr "The code is valid for %(minutes)s minutes and can be used only once."
+
+msgid "Hisobingizga yangi IP yoki qurilmadan kirish qayd etildi."
+msgstr "A login to your account from a new IP address or device was recorded."
+
+msgid ""
+"IP: %(ip)s\n"
+"Qurilma: %(agent)s\n"
+"Vaqt: %(time)s"
+msgstr ""
+"IP: %(ip)s\n"
+"Device: %(agent)s\n"
+"Time: %(time)s"
+
+msgid "Virus-Coding xavfsizlik jamoasi"
+msgstr "The Virus-Coding security team"
+
+msgid ""
+"Agar siz bu so‘rovni yubormagan bo‘lsangiz, xatni e’tiborsiz qoldiring."
+msgstr "If you did not send this request, please ignore this email."
+
+msgid "Virus-Coding — parolni tiklash"
+msgstr "Virus-Coding — password reset"
+
+msgid ""
+"Havola bir marta ishlaydi. Agar siz parolni tiklashni so‘ramagan bo‘lsangiz,"
+" bu xatni e’tiborsiz qoldiring."
+msgstr ""
+"The link works once. If you did not request a password reset, please ignore "
+"this email."
+
+msgid ""
+"Agar siz ro‘yxatdan o‘tmasdan turib bu xatni olgan bo‘lsangiz, uni "
+"e’tiborsiz qoldiring."
+msgstr "If you received this email without signing up, please ignore it."
+
+msgid ""
+"Agar bu siz bo‘lsangiz, hech narsa qilishingiz shart emas. Aks holda darhol "
+"parolni almashtiring va 2FA ni yoqing."
+msgstr ""
+"If this was you, no action is needed. Otherwise, change your password "
+"immediately and enable 2FA."
+
+msgid "Juda ko‘p urinish. %(seconds)s soniyadan keyin qayta urinib ko‘ring."
+msgstr "Too many attempts. Try again in %(seconds)s seconds."
+
+msgid "Yangi qurilmadan kirish"
+msgstr "New device sign-in"
+
+msgid ""
+"Hisobingizga yangi IP yoki qurilmadan kirildi. Agar bu siz bo‘lmasangiz, "
+"parolni almashtiring."
+msgstr ""
+"Your account was accessed from a new IP or device. If this wasn't you, "
+"change your password."
+
+msgid ""
+"Gmail SMTP sozlanmagan. Administrator EMAIL_HOST_USER va EMAIL_HOST_PASSWORD"
+" qiymatlarini kiritishi kerak."
+msgstr ""
+"Gmail SMTP is not configured. The administrator must set EMAIL_HOST_USER and"
+" EMAIL_HOST_PASSWORD."
+
+msgid "Tasdiqlash emailini yuborib bo‘lmadi. Keyinroq qayta urinib ko‘ring."
+msgstr "Could not send the verification email. Please try again later."
+
+msgid "Avatar hajmi 2 MB dan oshmasligi kerak."
+msgstr "Avatar size must not exceed 2 MB."
+
+msgid "Avatar JPG, PNG yoki WEBP formatida bo‘lishi kerak."
+msgstr "Avatar must be in JPG, PNG or WEBP format."
+
+msgid "Sarlavha kamida 12 belgidan iborat bo‘lishi kerak."
+msgstr "Title must be at least 12 characters long."
+
+msgid "Savolni batafsilroq yozing (kamida 30 belgi)."
+msgstr ""
+"Please describe your question in more detail (at least 30 characters)."
+
+msgid "Noto‘g‘ri teg: %(tags)s"
+msgstr "Invalid tag: %(tags)s"
+
+msgid "Spam aniqlandi."
+msgstr "Spam detected."
+
+msgid "Xabar tahrirlandi."
+msgstr "Message edited."
+
+msgid "Xabar o‘chirildi."
+msgstr "Message deleted."
+
+msgid "Shaxsiy suhbat so‘rovi yuborildi."
+msgstr "Direct chat request sent."
+
+msgid "So‘rov qabul qilindi. Suhbat ochildi."
+msgstr "Request accepted. Chat opened."
+
+msgid "So‘rov rad etildi."
+msgstr "Request declined."
+
+msgid "Foydalanuvchi bloklandi."
+msgstr "User blocked."
+
+msgid "Foydalanuvchi blokdan chiqarildi."
+msgstr "User unblocked."
+
+msgid "Xabar moderatsiyaga yuborildi."
+msgstr "Message sent to moderation."
+
+msgid "Kursingiz admin tekshiruviga yuborildi."
+msgstr "Your course was submitted for admin review."
+
+msgid "Tasdiqlangan kursni o‘zgartirish admin panelidan amalga oshiriladi."
+msgstr "Approved courses can only be changed from the admin panel."
+
+msgid "Kursingiz qayta ko‘rikka yuborildi."
+msgstr "Your course was resubmitted for review."
+
+msgid "Bu sertifikat bekor qilingan."
+msgstr "This certificate has been revoked."
+
+msgid "PDF sertifikatni yaratib bo‘lmadi."
+msgstr "Could not generate the PDF certificate."
+
+msgid "Sertifikat fayli topilmadi."
+msgstr "Certificate file not found."
+
+msgid "Juda ko‘p xabar yuborildi. Bir soatdan keyin qayta urinib ko‘ring."
+msgstr "Too many messages sent. Try again in an hour."
+
+msgid "Xabaringiz yuborildi. Tez orada javob beramiz."
+msgstr "Your message has been sent. We will reply soon."
+
+msgid "Juda ko‘p ro‘yxatdan o‘tish urinishi. Keyinroq qayta urinib ko‘ring."
+msgstr "Too many sign-up attempts. Try again later."
+
+msgid "Tasdiqlash kodi emailingizga yuborildi."
+msgstr "A verification code has been sent to your email."
+
+msgid "Kod yuborishda kutilmagan xatolik yuz berdi."
+msgstr "An unexpected error occurred while sending the code."
+
+msgid "Avval ro‘yxatdan o‘ting yoki hisobingizga kiring."
+msgstr "Please sign up or log in first."
+
+msgid "Email tasdiqlandi. Virus-Coding’ga xush kelibsiz!"
+msgstr "Email verified. Welcome to Virus-Coding!"
+
+msgid "Email allaqachon tasdiqlangan."
+msgstr "Email is already verified."
+
+msgid "Qayta yuborish uchun 60 soniya kuting."
+msgstr "Wait 60 seconds before resending."
+
+msgid "Yangi tasdiqlash kodi yuborildi."
+msgstr "A new verification code has been sent."
+
+msgid "Kodni qayta yuborishning imkoni bo‘lmadi."
+msgstr "Could not resend the code."
+
+msgid "Kod yuborilmadi."
+msgstr "The code was not sent."
+
+msgid "Emailingizni tasdiqlang. Tasdiqlash sahifasiga yo‘naltirildingiz."
+msgstr ""
+"Please verify your email. You have been redirected to the verification page."
+
+msgid "Email/username yoki parol noto‘g‘ri."
+msgstr "Incorrect email/username or password."
+
+msgid "Hisob faol emas. Administrator bilan bog‘laning."
+msgstr "The account is not active. Contact the administrator."
+
+msgid "Xush kelibsiz, %(name)s!"
+msgstr "Welcome, %(name)s!"
+
+msgid "Juda ko‘p noto‘g‘ri 2FA urinishi. Qaytadan kiring."
+msgstr "Too many incorrect 2FA attempts. Please log in again."
+
+msgid "Ikki faktorli autentifikatsiya tasdiqlandi."
+msgstr "Two-factor authentication confirmed."
+
+msgid "Hisobdan chiqdingiz."
+msgstr "You have been logged out."
+
+msgid "Ikki faktorli himoya yoqildi. Backup kodlarni xavfsiz joyda saqlang."
+msgstr ""
+"Two-factor protection is enabled. Store the backup codes in a safe place."
+
+msgid "Backup kodlar faqat o‘rnatish paytida bir marta ko‘rsatiladi."
+msgstr "Backup codes are shown only once during setup."
+
+msgid "Ikki faktorli himoya o‘chirildi."
+msgstr "Two-factor protection is disabled."
+
+msgid ""
+"Hisobni o‘chirishda xatolik yuz berdi. Qo‘llab-quvvatlashga murojaat qiling."
+msgstr "An error occurred while deleting the account. Contact support."
+
+msgid "Hisobingiz va shaxsiy ma’lumotlaringiz o‘chirildi."
+msgstr "Your account and personal data have been deleted."
+
+msgid "O‘z rolingizni bu yerdan o‘zgartira olmaysiz."
+msgstr "You cannot change your own role here."
+
+msgid "%(username)s roli yangilandi."
+msgstr "Role updated for %(username)s."
+
+msgid "Bu hisobni bloklash mumkin emas."
+msgstr "This account cannot be blocked."
+
+msgid "Hisob holati o‘zgartirildi."
+msgstr "Account status changed."
+
+msgid "Bu hisobni o‘chirish mumkin emas."
+msgstr "This account cannot be deleted."
+
+msgid "%(username)s hisobi o‘chirildi."
+msgstr "Account %(username)s deleted."
+
+msgid "Foydalanuvchini o‘chirishda xatolik yuz berdi."
+msgstr "An error occurred while deleting the user."
+
+msgid "%(title)s tasdiqlandi va e’lon qilindi."
+msgstr "%(title)s approved and published."
+
+msgid "Kurs holati yangilandi."
+msgstr "Course status updated."
+
+msgid "Kurs ma’lumotlari saqlandi."
+msgstr "Course details saved."
+
+msgid "%(title)s saqlandi."
+msgstr "%(title)s saved."
+
+msgid "Yozuv o‘chirildi."
+msgstr "Entry deleted."
+
+msgid "Tarjima yozuvi saqlandi."
+msgstr "Translation entry saved."
+
+msgid "Tarjima yozuvi o‘chirildi."
+msgstr "Translation entry deleted."
+
+msgid "Report yangilandi."
+msgstr "Report updated."
+
+msgid "Foydalanuvchi jimlantirildi."
+msgstr "User muted."
+
+msgid "Forma xatoliklarini tekshiring."
+msgstr "Please check the form errors."
+
+msgid "Savol o‘chirildi."
+msgstr "Question deleted."
+
+msgid "Savol holati o‘zgartirildi."
+msgstr "Question status changed."
+
+msgid "Murojaat yangilandi."
+msgstr "Request updated."
+
+msgid "Sertifikat yangilandi."
+msgstr "Certificate updated."
+
+msgid "E’lon %(count)s ta faol foydalanuvchiga yuborildi."
+msgstr "Announcement sent to %(count)s active users."
+
+msgid "Formani tekshiring."
+msgstr "Please check the form."
+
+msgid "Sayt sozlamalari saqlandi."
+msgstr "Site settings saved."
+
+msgid "Test email yuborildi."
+msgstr "Test email sent."
+
+msgid "Email yuborilmadi. SMTP sozlamalarini tekshiring."
+msgstr "Email was not sent. Check the SMTP settings."
+
+msgid "Email manzilini tekshiring."
+msgstr "Check the email address."
+
+msgid "XP formasi xatolik."
+msgstr "XP form error."
+
+msgid "XP yangilandi: %(xp)s."
+msgstr "XP updated: %(xp)s."
+
+msgid "Health check yangilandi."
+msgstr "Health check updated."
+
+msgid "Avval oldingi darsni yakunlang."
+msgstr "Complete the previous lesson first."
+
+msgid "Testdan oldin dars nazariyasini yakunlang."
+msgstr "Complete the lesson theory before the quiz."
+
+msgid "Test urinishi topilmadi. Qayta boshlang."
+msgstr "Quiz attempt not found. Start again."
+
+msgid "Ajoyib! Natija: %(score)s/%(total)s."
+msgstr "Great! Score: %(score)s/%(total)s."
+
+msgid "Natija: %(score)s/%(total)s. Qayta urinib ko‘ring."
+msgstr "Score: %(score)s/%(total)s. Try again."
+
+msgid "Kuniga 5 tadan ko‘p savol bera olmaysiz."
+msgstr "You cannot ask more than 5 questions per day."
+
+msgid "Savolingiz joylandi. Hamjamiyat tez orada javob beradi."
+msgstr "Your question has been posted. The community will answer soon."
+
+msgid "Savol berish uchun tizimga kiring."
+msgstr "Log in to ask a question."
+
+msgid "Bu savol yopilgan."
+msgstr "This question is closed."
+
+msgid "Javobni tekshirib qayta yuboring."
+msgstr "Check your answer and submit again."
+
+msgid "Javobingiz qo‘shildi."
+msgstr "Your answer has been added."
+
+msgid "Faqat savol egasi javobni tanlay oladi."
+msgstr "Only the question author can accept an answer."
+
+msgid "Javob qabul qilindi."
+msgstr "Answer accepted."
+
+msgid "Report ma’lumotlari noto‘g‘ri."
+msgstr "Invalid report data."
+
+msgid "Obyekt topilmadi."
+msgstr "Object not found."
+
+msgid "%(count)s ta bildirishnoma o‘qilgan deb belgilandi."
+msgstr "%(count)s notifications marked as read."
+
+msgid "Bu dars hali ochilmagan. Avval oldingi darsni yakunlang."
+msgstr "This lesson is not unlocked yet. Complete the previous lesson first."
+
+msgid "Bu dars hali ochilmagan."
+msgstr "This lesson is not unlocked yet."
+
+msgid "Nazariya yakunlandi. Endi 5 savolli testni yeching."
+msgstr "Theory completed. Now take the 5-question quiz."
+
+msgid "Nazariya yakunlandi."
+msgstr "Theory completed."
+
+msgid "Coding vazifalar testdan o‘tgandan keyin ochiladi."
+msgstr "Coding tasks unlock after passing the quiz."
+
+msgid "Profil ma’lumotlari saqlandi."
+msgstr "Profile details saved."
+
+msgid "Profil formasida xatolik bor."
+msgstr "There is an error in the profile form."
+
+msgid "Sozlamalar saqlandi."
+msgstr "Settings saved."
+
+msgid "Sozlamalarni tekshiring."
+msgstr "Check the settings."
+
+msgid "Parol muvaffaqiyatli almashtirildi."
+msgstr "Password changed successfully."
+
+msgid "Parolni almashtirishda xatolik."
+msgstr "Error changing the password."
+
+msgid ""
+"Joriy sessiyani bu sahifadan o‘chirib bo‘lmaydi. Chiqishdan foydalaning."
+msgstr ""
+"The current session cannot be removed from this page. Use logout instead."
+
+msgid "Sessiya yakunlandi."
+msgstr "Session ended."
+
+msgid "O‘zgartirish talab qilindi"
+msgstr "Changes requested"
+
+msgid "Savol va uning javoblari o‘chiriladi."
+msgstr "The question and its answers will be deleted."
+
+msgid "Yangi kurs qo‘shildi"
+msgstr "New course added"
+
+msgid "Newbie"
+msgstr "Newbie"
+
+msgid "Verified achievement"
+msgstr "Verified achievement"
+
+msgid "Certificate ID"
+msgstr "Certificate ID"
+
+msgid "Games"
+msgstr "Games"
+
+msgid "Learn by playing"
+msgstr "Learn by playing"
+
+msgid "Game"
+msgstr "Game"
+
+msgid "Best:"
+msgstr "Best:"
+
+msgid "Total:"
+msgstr "Total:"
+
+msgid "Game leaderboard"
+msgstr "Game leaderboard"
+
+msgid "Global Ranking"
+msgstr "Global Ranking"
+
+msgid "Gamification"
+msgstr "Gamification"
+
+msgid "Staff"
+msgstr "Staff"
+
+msgid "Website"
+msgstr "Website"
+
+msgid "Unblock"
+msgstr "Unblock"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "Bio"
+msgstr "Bio"
+
+msgid "Authenticator ulangan"
+msgstr "Authenticator connected"
+
+msgid "Himoya yoqilmagan"
+msgstr "Protection is off"
+
+msgid "ON"
+msgstr "ON"
+
+msgid "OFF"
+msgstr "OFF"
+
+msgid "Knowledge Exchange"
+msgstr "Knowledge Exchange"
+
+msgid "Pinned"
+msgstr "Pinned"
+
+msgid "Solved"
+msgstr "Solved"
+
+msgid "Ask the community"
+msgstr "Ask the community"
+
+msgid "Locked"
+msgstr "Locked"
+
+msgid "Hate"
+msgstr "Hate"
+
+msgid "Scam / phishing"
+msgstr "Scam / phishing"
+
+msgid "Personal info"
+msgstr "Personal info"
+
+msgid "Real-time community"
+msgstr "Real-time community"
+
+msgid "Private messaging"
+msgstr "Private messaging"
+
+msgid "Challenges"
+msgstr "Challenges"
+
+msgid "Practice Arena"
+msgstr "Practice Arena"
+
+msgid "Challenge"
+msgstr "Challenge"
+
+msgid "Input:"
+msgstr "Input:"
+
+msgid "Expected:"
+msgstr "Expected:"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Preview"
+msgstr "Preview"
+
+msgid "Quiz"
+msgstr "Quiz"
+
+msgid "Inbox"
+msgstr "Inbox"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Help"
+msgstr "Help"
+
+msgid "Xabar topilmadi."
+msgstr "Message not found."
+
+msgid "Ruxsat yo‘q."
+msgstr "Permission denied."
+
+msgid "Xabar yuborish juda tez. Bir oz sekinlashib turing."
+msgstr "You are sending messages too quickly. Please slow down."
+
+msgid "Bir xil xabarni qayta yubormang."
+msgstr "Do not send the same message twice."
+
+msgid "Xabar bo‘sh bo‘lishi mumkin emas."
+msgstr "Message cannot be empty."
+
+msgid "Xabar 4000 belgidan oshmasligi kerak."
+msgstr "Message must not exceed 4000 characters."
+
+msgid "Faqat o‘z xabaringizni tahrirlashingiz mumkin."
+msgstr "You can only edit your own message."
+
+msgid "O‘chirilgan xabarni tahrirlab bo‘lmaydi."
+msgstr "A deleted message cannot be edited."
+
+msgid "Xabar matni noto‘g‘ri."
+msgstr "Invalid message text."
+
+msgid "Bu xabarni o‘chirishga ruxsatingiz yo‘q."
+msgstr "You do not have permission to delete this message."
+
+msgid "Bu reaksiya qo‘llab-quvvatlanmaydi."
+msgstr "This reaction is not supported."
+
+msgid "O‘zingizga so‘rov yubora olmaysiz."
+msgstr "You cannot send a request to yourself."
+
+msgid "Bu foydalanuvchi bilan aloqa mumkin emas."
+msgstr "You cannot contact this user."
+
+msgid "Foydalanuvchi shaxsiy xabarlarni qabul qilmaydi."
+msgstr "This user does not accept private messages."
+
+msgid ""
+"Voyaga yetmagan foydalanuvchilar bilan yangi shaxsiy suhbat xavfsizlik uchun"
+" yopiq."
+msgstr "New private chats with minors are disabled for safety."
+
+msgid "Bu foydalanuvchi bilan suhbat allaqachon mavjud."
+msgstr "A chat with this user already exists."
+
+msgid "Juda ko‘p kutilayotgan so‘rov. Avval javoblarni kuting."
+msgstr "Too many pending requests. Wait for responses first."
+
+msgid "So‘rov topilmadi."
+msgstr "Request not found."
+
+msgid "Bu so‘rov sizga tegishli emas."
+msgstr "This request does not belong to you."
+
+msgid "So‘rov allaqachon javoblangan."
+msgstr "The request has already been answered."
+
+msgid "O‘zingizni bloklay olmaysiz."
+msgstr "You cannot block yourself."
+
+msgid "Bu foydalanuvchi bilan aloqa yopilgan."
+msgstr "Contact with this user is closed."
+
+msgid "Kod juda katta."
+msgstr "Code is too large."
+
+msgid "Kod hajmi 50 KB dan oshmasligi kerak."
+msgstr "Code size must not exceed 50 KB."
+
+msgid "Kirish ma’lumoti juda katta."
+msgstr "Input data is too large."
+
+msgid "Bu vazifa uchun testlar sozlanmagan."
+msgstr "Tests are not configured for this task."
+
+msgid "Bu vazifa mavjud emas."
+msgstr "This task does not exist."
+
+msgid "Kod bo‘sh bo‘lishi mumkin emas."
+msgstr "Code cannot be empty."
+
+msgid "Mavzular ma’lumoti noto‘g‘ri formatda."
+msgstr "Topics data has an invalid format."
+
+msgid "Mavzular ma’lumoti topilmadi."
+msgstr "Topics data not found."
+
+msgid "Kamida bitta mavzu kiriting."
+msgstr "Enter at least one topic."
+
+msgid "Tasdiqlangan kursni bu yerdan o‘zgartirib bo‘lmaydi."
+msgstr "An approved course cannot be changed here."
+
+msgid "O‘yin mavjud emas."
+msgstr "Game not found."
+
+msgid "Test mavjud emas."
+msgstr "Quiz not found."
+
+msgid "Testni boshlashdan oldin dars nazariyasini yakunlang."
+msgstr "Complete the lesson theory before starting the quiz."
+
+msgid "Testda aynan 5 ta savol bo‘lishi kerak."
+msgstr "The quiz must contain exactly 5 questions."
+
+msgid "Bu test urinishi sizga tegishli emas."
+msgstr "This quiz attempt does not belong to you."
+
+msgid "Yuborilgan javob varianti ushbu savolga tegishli emas."
+msgstr "The submitted answer option does not belong to this question."
+
+msgid "HTTP status"
+msgstr "HTTP status"
+
+msgid "503 Service Unavailable"
+msgstr "503 Service Unavailable"
+
+msgid "Health API"
+msgstr "Health API"
+
+msgid "Coding"
+msgstr "Coding"
+
+msgid "Practice"
+msgstr "Practice"
+
+msgid "Foydalanuvchi allaqachon o‘chirilgan yoki topilmadi."
+msgstr "This user is already deleted or not found."
+
+msgid "Kurs nomi"
+msgstr "Course name"
+
+msgid "Qisqa tavsif"
+msgstr "Short description"
+
+msgid "To‘liq tavsif"
+msgstr "Full description"
+
+msgid "Modul nomi"
+msgstr "Module name"
+
+msgid "Modul tavsifi"
+msgstr "Module description"
+
+msgid "Dars nomi"
+msgstr "Lesson name"
+
+msgid "Qisqa mazmun"
+msgstr "Short summary"
+
+msgid "Dars matni"
+msgstr "Lesson text"
+
+msgid "Maqsad"
+msgstr "Objective"
+
+msgid "Asosiy fikr"
+msgstr "Key point"
+
+msgid "Ko‘p uchraydigan xato"
+msgstr "Common mistake"
+
+msgid "Test nomi"
+msgstr "Quiz name"
+
+msgid "Ko‘rsatmalar"
+msgstr "Instructions"
+
+msgid "Savol matni"
+msgstr "Question text"
+
+msgid "Tushuntirish"
+msgstr "Explanation"
+
+msgid "Javob varianti"
+msgstr "Answer option"
+
+msgid "Vazifa nomi"
+msgstr "Task name"
+
+msgid "Vazifa tavsifi"
+msgstr "Task description"
+
+msgid "Tarjimalar saqlandi: %(count)s ta maydon."
+msgstr "Translations saved: %(count)s fields."
+
+msgid "Tarjima"
+msgstr "Translation"
+
+msgid "Kurs tarjimalari"
+msgstr "Course translations"
+
+msgid "Kurs, modul, dars, test va coding vazifalari tarjimalarini tahrirlang."
+msgstr ""
+"Edit translations for courses, modules, lessons, quizzes and coding tasks."
+
+msgid "UI / qo‘shimcha tarjimalar"
+msgstr "UI / additional translations"
+
+msgid ""
+"Kursni tanlang va English yoki Русский tugmasini bosing. Tarjima maydonlari "
+"bo‘sh qolsa, sayt avtomatik o‘zbekcha asl matnni ko‘rsatadi."
+msgstr ""
+"Select a course and click English or Русский. Empty translation fields "
+"automatically fall back to the original Uzbek text."
+
+msgid "ta kurs"
+msgstr "courses"
+
+msgid "Tarjimalar"
+msgstr "Translations"
+
+msgid "E’lon qilingan"
+msgstr "Published"
+
+msgid "Qoralama"
+msgstr "Draft"
+
+msgid "Kurslar topilmadi."
+msgstr "No courses found."
+
+msgid "Tarjima holati"
+msgstr "Translation status"
+
+msgid "Bo‘sh maydonlar o‘zbekcha asl matnga qaytadi."
+msgstr "Empty fields fall back to the original Uzbek text."
+
+msgid "Kurs ma’lumotlari"
+msgstr "Course information"
+
+msgid "Modullar"
+msgstr "Modules"
+
+msgid "Testlar"
+msgstr "Quizzes"
+
+msgid "maydon tarjima qilingan"
+msgstr "fields translated"
+
+msgid "Tarjimalarni saqlash"
+msgstr "Save translations"
+
+msgid "Asl matn"
+msgstr "Original text"
+
+msgid "Marshrut topilmadi"
+msgstr "Route not found"
+
+msgid ""
+"Manzil topilmadi. Boshqa sahifaga o‘tish uchun yuqoridagi havolalardan "
+"foydalaning."
+msgstr "Address not found. Use the links above to continue."
+
+msgid "Vazifa yakunlandi!"
+msgstr "Task completed!"
+
+msgid "Barcha testlar o‘tdi. Orqaga qaytilmoqda…"
+msgstr "All tests passed. Returning back…"
+
+msgid "Saytni rejalashtirilgan texnik xizmat uchun vaqtincha yoping."
+msgstr "Temporarily close the site for scheduled maintenance."
+
+msgid "Faol — sayt 503"
+msgstr "Active — site returns 503"
+
+msgid "Rejalashtirilgan"
+msgstr "Scheduled"
+
+msgid "Tugagan"
+msgstr "Expired"
+
+msgid "O‘chirilgan"
+msgstr "Disabled"
+
+msgid ""
+"Sayt hozir oddiy foydalanuvchilar uchun 503 texnik xizmat sahifasini "
+"ko‘rsatmoqda. Admin panel va login sahifalari ochiq."
+msgstr ""
+"The site is currently showing the 503 maintenance page to regular visitors. "
+"The admin panel and login pages remain accessible."
+
+msgid "Sayt belgilangan boshlanish vaqtida avtomatik yopiladi."
+msgstr "The site will close automatically at the configured start time."
+
+msgid ""
+"Belgilangan vaqt tugagan. Sayt normal ishlayapti; kerak bo‘lsa vaqtni "
+"yangilang yoki rejimni o‘chiring."
+msgstr ""
+"The configured time has passed. The site is operating normally; update the "
+"time or disable the mode if needed."
+
+msgid "Texnik xizmat rejimi o‘chirilgan. Sayt normal ishlayapti."
+msgstr "Maintenance mode is disabled. The site is operating normally."
+
+msgid "Joriy holat"
+msgstr "Current status"
+
+msgid "Hozirgi vaqt"
+msgstr "Current time"
+
+msgid "Boshlanish"
+msgstr "Start"
+
+msgid "Tugash"
+msgstr "End"
+
+msgid "Belgilanmagan"
+msgstr "Not set"
+
+msgid "Tugash vaqti yo‘q — sayt qo‘lda o‘chirilguncha yopiq qoladi."
+msgstr "No end time — the site stays closed until disabled manually."
+
+msgid "Rejimni sozlash"
+msgstr "Configure mode"
+
+msgid "Bo‘sh bo‘lsa, yoqilgan paytdan boshlanadi."
+msgstr "If empty, starts when enabled."
+
+msgid "Ixtiyoriy. Tugash vaqti o‘tsa, sayt avtomatik qaytadi."
+msgstr "Optional. When the end time passes, the site returns automatically."
+
+msgid "Rejalashtirilgan texnik xizmat"
+msgstr "Scheduled maintenance"
+
+msgid "Boshlanish vaqti"
+msgstr "Start time"
+
+msgid "Qolgan vaqt"
+msgstr "Time remaining"
+
+msgid ""
+"Sahifa avtomatik yangilanadi. Texnik xizmat tugagach sayt normal holatga "
+"qaytadi."
+msgstr ""
+"The page refreshes automatically. The site returns to normal when "
+"maintenance ends."
+
+msgid "Admin panel"
+msgstr "Admin panel"
+
+msgid "Administrator bo‘lsangiz, control panel orqali rejimni boshqaring."
+msgstr "If you are an administrator, manage the mode from the control panel."
+
+msgid "Texnik xizmat rejimi saqlandi."
+msgstr "Maintenance mode saved."
+
+msgid "Telefon"
+msgstr "Phone"
+
+msgid "Tug‘ilgan sana"
+msgstr "Date of birth"
+
+msgid "Malaka va ko‘nikmalar"
+msgstr "Skills and qualifications"
+
+msgid "Hali malaka kiritilmagan."
+msgstr "No skills added yet."
+
+msgid "O‘zi haqida"
+msgstr "About"
+
+msgid "Hali sertifikat olinmagan."
+msgstr "No certificates yet."
+
+msgid "Telefon raqami"
+msgstr "Phone number"
+
+msgid "Email va telefonni ommaviy profilda ko‘rsatish"
+msgstr "Show email and phone on the public profile"
+
+msgid "Vergul bilan ajratib yozing, masalan: Python, Django, SQL."
+msgstr "Separate with commas, e.g. Python, Django, SQL."
+
+msgid ""
+"Foydalanuvchi email, telefon va tug‘ilgan sanani ommaviy profilda yashirgan."
+msgstr ""
+"The user has hidden email, phone and date of birth from the public profile."
+
+msgid ""
+"Aloqa ma’lumotlari profil egasi ruxsat bergan bo‘lsa ko‘rsatiladi. Maxfiylik"
+" sozlamalarini profil egasi boshqaradi."
+msgstr ""
+"Contact details are shown when the profile owner allows it. The owner "
+"controls these privacy settings."
+
+msgid ""
+"O‘chirilsa, email, telefon va tug‘ilgan sana ommaviy profilda ko‘rinmaydi."
+msgstr ""
+"When disabled, email, phone and date of birth are hidden from the public "
+"profile."
+
+msgid ""
+"Aloqa ko‘rinishi yoqilgan bo‘lsa, kattalar uchun to‘liq sana, voyaga "
+"yetmaganlar uchun faqat oy/yil ko‘rsatiladi."
+msgstr ""
+"When contact visibility is enabled, adults show the full date and minors "
+"show only month/year."
+
+msgid "Faollik"
+msgstr "Activity"
+
+msgid "So‘nggi 6 oy davomidagi kunlik faollik"
+msgstr "Daily activity over the last 6 months"
+
+msgid "ta amal"
+msgstr "actions"
+
+msgid "faol kun"
+msgstr "active days"
+
+msgid "Du"
+msgstr "Mon"
+
+msgid "Cho"
+msgstr "Wed"
+
+msgid "Ju"
+msgstr "Fri"
+
+msgid "Kunlik faollik kalendari"
+msgstr "Daily activity calendar"
+
+msgid "Har bir katak — bir kun. Rang yorqinlashgani sari faollik ortadi."
+msgstr ""
+"Each cell is one day. The brighter the color, the higher the activity."
+
+msgid "Kam"
+msgstr "Less"
+
+msgid "Ko‘p"
+msgstr "More"
+
+msgid "Virus-Coding haqida"
+msgstr "About Virus-Coding"
+
+msgid "Dasturlashni natija bilan o‘rganadigan platforma."
+msgstr "A platform to learn programming with real results."
+
+msgid ""
+"Virus-Coding — o‘zbek tilida sifatli IT ta’lim olish uchun yaratilgan "
+"platforma. Nazariya, test va real coding vazifalari bitta yo‘lga birlashadi;"
+" har bir qadam serverda tekshiriladi va natijangiz profilingizda saqlanadi."
+msgstr ""
+"Virus-Coding is a platform built for high-quality IT education in Uzbek. "
+"Theory, tests and real coding tasks come together in one journey; every step"
+" is checked on the server and your progress is saved in your profile."
+
+msgid ""
+"Frontend, backend yoki full stack yo‘nalishini tanlang, o‘z sur’atingizda "
+"o‘qing va tayyor ko‘nikmalaringizni sertifikat bilan tasdiqlang."
+msgstr ""
+"Choose a frontend, backend or full stack path, learn at your own pace and "
+"confirm your skills with a certificate."
+
+msgid "O‘zbek, ingliz va rus tillarida"
+msgstr "In Uzbek, English and Russian"
+
+msgid "Nazariya, test va coding: to‘liq amaliy tsikl"
+msgstr "Theory, tests and coding: a complete practical cycle"
+
+msgid "XP, rank, sertifikat va ommaviy profil"
+msgstr "XP, rank, certificates and a public profile"
+
+msgid "Kompyuter va mobil qurilmada qulay"
+msgstr "Comfortable on desktop and mobile"
+
+msgid "Noldan boshlovchilar"
+msgstr "Complete beginners"
+
+msgid ""
+"Tushunarli nazariya va bosqichma-bosqich roadmap bilan birinchi "
+"kodingizgacha."
+msgstr ""
+"Clear theory and a step-by-step roadmap all the way to your first code."
+
+msgid "Talabalar va o‘quvchilar"
+msgstr "Students and pupils"
+
+msgid ""
+"Darslarni o‘z sur’atida, istalgan qurilmada o‘qing va bilimni testlar bilan "
+"mustahkamlang."
+msgstr ""
+"Study at your own pace on any device and reinforce your knowledge with "
+"tests."
+
+msgid "Kasbini o‘zgartirmoqchilar"
+msgstr "Career changers"
+
+msgid ""
+"Frontend, backend va full stack yo‘nalishlarida amaliy ko‘nikma yig‘ib, "
+"portfolioga tayyorlaning."
+msgstr ""
+"Build practical skills in frontend, backend and full stack paths and prepare"
+" for your portfolio."
+
+msgid "Amaliyot izlovchilar"
+msgstr "Practice seekers"
+
+msgid ""
+"300+ coding vazifa, 900 test case va real loyiha talablari bilan tajriba "
+"orttiring."
+msgstr ""
+"Gain experience with 300+ coding tasks, 900 test cases and real project "
+"requirements."
+
+msgid "Qanday ishlaydi?"
+msgstr "How does it work?"
+
+msgid "To‘rt qadamda birinchi natijagacha"
+msgstr "Your first result in four steps"
+
+msgid "Ro‘yxatdan o‘tishdan sertifikatgacha bo‘lgan yo‘l oddiy va shaffof."
+msgstr "The path from sign-up to certificate is simple and transparent."
+
+msgid ""
+"Email bilan ro‘yxatdan o‘ting, profilingizni to‘ldiring va o‘zingizga qulay "
+"tilni tanlang."
+msgstr ""
+"Sign up with your email, complete your profile and choose the language you "
+"prefer."
+
+msgid "Yo‘nalishni tanlang"
+msgstr "Choose your path"
+
+msgid ""
+"Frontend, Backend yoki Full Stack roadmapidan o‘zingizga mosini tanlang."
+msgstr "Pick the roadmap that fits you: Frontend, Backend or Full Stack."
+
+msgid "O‘qing va mashq qiling"
+msgstr "Learn and practice"
+
+msgid ""
+"Har darsda nazariya, 5 savollik test va 3 ta coding vazifa. Monaco editor, "
+"hint va avtomatik test natijalari yordam beradi."
+msgstr ""
+"Each lesson includes theory, a 5-question quiz and 3 coding tasks. The "
+"Monaco editor, hints and automatic test results help you along the way."
+
+msgid "Natijani mustahkamlang"
+msgstr "Lock in your result"
+
+msgid ""
+"XP yig‘ing, rank va achievementlarni oching, kursni sertifikat bilan "
+"yakunlang."
+msgstr ""
+"Earn XP, unlock ranks and achievements, and finish the course with a "
+"certificate."
+
+msgid "Platforma imkoniyatlari"
+msgstr "Platform features"
+
+msgid "O‘rganish uchun kerak bo‘ladigan hamma narsa"
+msgstr "Everything you need to learn"
+
+msgid ""
+"Kurslardan tortib sertifikat va hamjamiyatgacha — barchasi bitta joyda, "
+"o‘zbek tilida."
+msgstr ""
+"From courses to certificates and community — all in one place, in Uzbek."
+
+msgid "20+ professional kurs"
+msgstr "20+ professional courses"
+
+msgid "Frontend, Backend va Full Stack yo‘nalishlarida 100+ amaliy dars."
+msgstr "100+ practical lessons across Frontend, Backend and Full Stack paths."
+
+msgid "500+ test savoli"
+msgstr "500+ quiz questions"
+
+msgid ""
+"Har darsdan so‘ng 5 savollik test; 4/5 natija bilan bilimni tasdiqlang."
+msgstr ""
+"A 5-question quiz after every lesson; confirm your knowledge with a 4/5 "
+"score."
+
+msgid "300+ coding vazifa"
+msgstr "300+ coding tasks"
+
+msgid "900 test case, Monaco editor, hintlar va serverda avtomatik tekshiruv."
+msgstr ""
+"900 test cases, the Monaco editor, hints and automatic server-side checks."
+
+msgid "XP, rank va achievement"
+msgstr "XP, ranks and achievements"
+
+msgid ""
+"13 daraja, 15 achievement va haftalik leaderboard bilan o‘sishni kuzating."
+msgstr ""
+"Track your growth with 13 ranks, 15 achievements and a weekly leaderboard."
+
+msgid "Tasdiqlanadigan sertifikat"
+msgstr "Verifiable certificate"
+
+msgid ""
+"PDF sertifikat, QR kod va unikal ID bilan natijani istalgan joyda "
+"tekshirish."
+msgstr ""
+"Check your result anywhere with a PDF certificate, QR code and unique ID."
+
+msgid "15 o‘yin, 45 level"
+msgstr "15 games, 45 levels"
+
+msgid "Timer, hint va shaxsiy rekord bilan kodlashni o‘yin kabi mashq qiling."
+msgstr "Practice coding like a game with timers, hints and personal bests."
+
+msgid ""
+"Real-time chat, Q&A va xavfsiz shaxsiy xabarlar orqali tajriba almashing."
+msgstr ""
+"Share experience through real-time chat, Q&A and secure private messages."
+
+msgid "Faollik va ommaviy profil"
+msgstr "Activity and public profile"
+
+msgid ""
+"Rank, sertifikatlar, tugatgan kurslar va 6 oylik kunlik faollik heatmap’i."
+msgstr ""
+"Rank, certificates, completed courses and a six-month daily activity "
+"heatmap."
+
+msgid "Qulay, xavfsiz va ko‘p tilli"
+msgstr "Convenient, secure and multilingual"
+
+msgid "UZ/EN/RU, dark/light rejim, mobil qurilmalar, email tasdiqlash va 2FA."
+msgstr ""
+"UZ/EN/RU, dark/light mode, mobile devices, email verification and 2FA."
+
+msgid "Natijangiz"
+msgstr "Your results"
+
+msgid "Bilim ko‘rinadigan natijaga aylanadi"
+msgstr "Knowledge becomes a visible result"
+
+msgid ""
+"Har bir yakunlangan dars, topshirilgan test va yozilgan kod profilingizda va"
+" sertifikatingizda aks etadi."
+msgstr ""
+"Every completed lesson, passed quiz and line of code is reflected in your "
+"profile and certificate."
+
+msgid "Tasdiqlanadigan natija"
+msgstr "A verifiable result"
+
+msgid ""
+"Kursni to‘liq yakunlaganingizda PDF sertifikat oling. U QR kod, unikal ID va"
+" ommaviy tekshiruv sahifasi bilan himoyalangan."
+msgstr ""
+"Receive a PDF certificate when you complete a course. It is protected by a "
+"QR code, a unique ID and a public verification page."
+
+msgid "PDF formatda yuklab olish"
+msgstr "Download in PDF format"
+
+msgid "QR kod orqali tezkor tekshirish"
+msgstr "Quick verification via QR code"
+
+msgid "Unikal sertifikat ID va verification havolasi"
+msgstr "Unique certificate ID and verification link"
+
+msgid "Ommaviy profilda ko‘rsatish"
+msgstr "Show on your public profile"
+
+msgid "Kursni tanlash"
+msgstr "Choose a course"
+
+msgid "Yutuqlaringiz bir joyda"
+msgstr "Your achievements in one place"
+
+msgid ""
+"XP, rank, achievementlar, tugatgan kurslar va sertifikatlar ommaviy "
+"profilingizda jamlanadi. 6 oylik faollik kalendari orqali o‘sishingizni "
+"kuzatib boring."
+msgstr ""
+"XP, rank, achievements, completed courses and certificates come together on "
+"your public profile. Track your growth with a six-month activity calendar."
+
+msgid "XP va rank darajasi"
+msgstr "XP and rank level"
+
+msgid "Achievement va sertifikatlar"
+msgstr "Achievements and certificates"
+
+msgid "Tugatgan kurslar ro‘yxati"
+msgstr "List of completed courses"
+
+msgid "Kunlik faollik heatmap’i"
+msgstr "Daily activity heatmap"
+
+msgid "Leaderboardni ko‘rish"
+msgstr "View the leaderboard"
+
+msgid "Savol-javob"
+msgstr "Q&A"
+
+msgid "Hamjamiyatga savol bering yoki boshqalarning tajribasidan o‘rganing."
+msgstr "Ask the community or learn from other people's experience."
+
+msgid "Taklif, xatolik yoki hamkorlik bo‘yicha bevosita yozing."
+msgstr "Write to us directly about suggestions, bugs or collaboration."
+
+msgid "Platformadan foydalanish bo‘yicha qadam-baqadam qo‘llanmalar."
+msgstr "Step-by-step guides on using the platform."
+
+msgid "Tez orada yangi kurslar paydo bo‘ladi. Yangiliklarni kuzatib turing."
+msgstr "New courses are coming soon. Stay tuned for updates."
+
+msgid ""
+"Taklif, xatolik yoki hamkorlik bo‘yicha bog‘laning. Har bir murojaat jamoaga"
+" yetib boradi va imkon qadar tez ko‘rib chiqiladi."
+msgstr ""
+"Get in touch with suggestions, bugs or collaboration ideas. Every message "
+"reaches the team and is reviewed as quickly as possible."
+
+msgid "Ustoz bo‘lish"
+msgstr "Become a teacher"
+
+msgid "Ustozlik"
+msgstr "Teaching"
+
+msgid ""
+"Bilimingizni boshqalarga ulashing. Anketani to‘ldiring — administrator "
+"ko‘rib chiqib, javob beradi."
+msgstr ""
+"Share your knowledge with others. Fill in the application — an administrator"
+" will review it and respond."
+
+msgid "Ustoz"
+msgstr "Teacher"
+
+msgid "Siz allaqachon ustozsiz"
+msgstr "You are already a teacher"
+
+msgid ""
+"Ustozlar panelidan yangi kurs yaratishingiz va kurslaringizni "
+"boshqarishingiz mumkin."
+msgstr ""
+"Create new courses and manage your courses from the teacher dashboard."
+
+msgid "Ustozlar paneli"
+msgstr "Teacher dashboard"
+
+msgid "Ustozlik anketasi talab qilinmaydi"
+msgstr "No teacher application is required"
+
+msgid ""
+"Administrator hisoblari ustozlik huquqini boshqaruv panelidan boshqaradi."
+msgstr "Administrator accounts manage teacher access from the control panel."
+
+msgid "Boshqaruv paneli"
+msgstr "Control panel"
+
+msgid "Ko‘rib chiqilmoqda"
+msgstr "Under review"
+
+msgid "Anketangiz qabul qilindi"
+msgstr "Your application has been received"
+
+msgid ""
+"Administrator anketani ko‘rib chiqmoqda. Javob kelguncha yangi anketa "
+"yuborib bo‘lmaydi."
+msgstr ""
+"An administrator is reviewing your application. You cannot submit a new "
+"application until you receive a response."
+
+msgid "Yuborilgan"
+msgstr "Submitted"
+
+msgid "Ism va familiya"
+msgstr "Full name"
+
+msgid "Fan"
+msgstr "Subject"
+
+msgid "Tajriba"
+msgstr "Experience"
+
+msgid "yil"
+msgstr "years"
+
+msgid "Pasport hujjatlari"
+msgstr "Passport documents"
+
+msgid "Old tomoni"
+msgstr "Front side"
+
+msgid "Orqa tomoni"
+msgstr "Back side"
+
+msgid "Saqlanadi"
+msgstr "Stored until"
+
+msgid ""
+"Anketa ma’lumotlari 3 oy saqlanadi, so‘ngra bazadan avtomatik o‘chiriladi."
+msgstr ""
+"Application data is stored for 3 months and then automatically deleted from "
+"the database."
+
+msgid "Oldingi anketangiz rad etilgan."
+msgstr "Your previous application was rejected."
+
+msgid "Yangi anketa yuborishingiz mumkin."
+msgstr "You can submit a new application."
+
+msgid "Anketa"
+msgstr "Application"
+
+msgid "Ustozlikka ariza"
+msgstr "Teacher application"
+
+msgid ""
+"Barcha maydonlarni to‘ldiring. Pasport rasmlari faqat administratorga "
+"ko‘rinadi."
+msgstr ""
+"Fill in all fields. Passport images are visible only to administrators."
+
+msgid "3 oy saqlanadi"
+msgstr "Stored for 3 months"
+
+msgid "Kun.oy.yil ko‘rinishida tanlang."
+msgstr "Select the day.month.year."
+
+msgid "Faqat “Boshqa” tanlanganda to‘ldiring."
+msgstr "Fill this only if you selected “Other”."
+
+msgid "Texnologiyalar, sertifikatlar va o‘qitish tajribangizni yozing."
+msgstr "Describe your technologies, certificates and teaching experience."
+
+msgid "JPG, PNG yoki WEBP · 5 MB gacha."
+msgstr "JPG, PNG or WEBP · up to 5 MB."
+
+msgid ""
+"Pasport rasmlari xususiy saqlashda saqlanadi va faqat administrator ko‘ra "
+"oladi. Ular ommaviy profilda ko‘rsatilmaydi."
+msgstr ""
+"Passport images are stored in private storage and can only be viewed by "
+"administrators. They are not shown on your public profile."
+
+msgid "Anketani yuborish"
+msgstr "Submit application"
+
+msgid "Anketa tarixi"
+msgstr "Application history"
+
+msgid "Har bir anketa yuborilganidan 3 oy o‘tgach bazadan o‘chiriladi."
+msgstr ""
+"Each application is deleted from the database 3 months after submission."
+
+msgid "Ustozlikka nomzodlar"
+msgstr "Teacher candidates"
+
+msgid ""
+"Foydalanuvchilarning ustozlik anketalarini ko‘rib chiqing, qabul qiling yoki"
+" sabab bilan rad eting."
+msgstr ""
+"Review user teacher applications, accept them or reject them with a reason."
+
+msgid "ta anketa"
+msgstr "applications"
+
+msgid "Qabul qilingan"
+msgstr "Accepted"
+
+msgid "Rad etilgan"
+msgstr "Rejected"
+
+msgid "yil tajriba"
+msgstr "years of experience"
+
+msgid "Pasport"
+msgstr "Passport"
+
+msgid "Bazada saqlanadi"
+msgstr "Stored in database until"
+
+msgid "Nima uchun ustoz bo‘lishni xohlaydi?"
+msgstr "Why do they want to become a teacher?"
+
+msgid "Tasdiqlansa, foydalanuvchiga ustozlik huquqi avtomatik beriladi."
+msgstr "If approved, the user automatically receives teacher access."
+
+msgid "Rad etish sababi"
+msgstr "Rejection reason"
+
+msgid "Sababni foydalanuvchiga yozib yuboring…"
+msgstr "Write the reason that will be sent to the user…"
+
+msgid "Ko‘rib chiqilgan"
+msgstr "Reviewed"
+
+msgid "Anketalar yo‘q"
+msgstr "No applications"
+
+msgid "Tanlangan holat bo‘yicha ustozlik anketalari topilmadi."
+msgstr "No teacher applications found for the selected status."
+
+msgid "Qaysi fandan ustoz bo‘lishni xohlaysiz?"
+msgstr "Which subject do you want to teach?"
+
+msgid "Boshqa fan nomi"
+msgstr "Other subject name"
+
+msgid "Tajriba (yil)"
+msgstr "Experience (years)"
+
+msgid "Nima uchun ustoz bo‘lishni xohlaysiz?"
+msgstr "Why do you want to become a teacher?"
+
+msgid "Pasport old tomoni"
+msgstr "Passport front"
+
+msgid "Pasport orqa tomoni"
+msgstr "Passport back"
+
+msgid "Qabul qilindi"
+msgstr "Accepted"
+
+msgid "SQL va ma’lumotlar bazasi"
+msgstr "SQL and databases"
+
+msgid "Boshqa"
+msgstr "Other"
+
+msgid "Masalan: Kiberxavfsizlik"
+msgstr "For example: Cybersecurity"
+
+msgid "Tug‘ilgan sana kelajakda bo‘lishi mumkin emas."
+msgstr "Date of birth cannot be in the future."
+
+msgid ""
+"Sizda ko‘rib chiqilayotgan anketa bor. Javob kelguncha yangi anketa yuborib "
+"bo‘lmaydi."
+msgstr ""
+"You have an application under review. You cannot submit a new application "
+"until you receive a response."
+
+msgid "Boshqa fan nomini yozing."
+msgstr "Enter the other subject name."
+
+msgid "Nima uchun anketa rad etilayotganini yozing…"
+msgstr "Write why the application is being rejected…"
+
+msgid "Rad etish sababini kamida 5 belgi bilan yozing."
+msgstr "Write the rejection reason with at least 5 characters."
+
+msgid "Pasport rasmi hajmi 5 MB dan oshmasligi kerak."
+msgstr "Passport image size must not exceed 5 MB."
+
+msgid "Pasport rasmi JPG, PNG yoki WEBP formatida bo‘lishi kerak."
+msgstr "Passport image must be JPG, PNG or WEBP."
+
+msgid ""
+"Anketangiz ko‘rib chiqish uchun yuborildi. Javobni shu sahifada kuzatib "
+"boring."
+msgstr ""
+"Your application has been submitted for review. Track the response on this "
+"page."
+
+msgid ""
+"Anketangiz yuborildi. Ko‘rib chiqilgach, natija shu sahifada ko‘rinadi."
+msgstr ""
+"Your application has been submitted. The result will appear on this page "
+"after review."
+
+msgid "Sizda allaqachon ko‘rib chiqilayotgan anketa bor."
+msgstr "You already have an application under review."
+
+msgid "Bu hujjatni ko‘rish huquqi yo‘q."
+msgstr "You do not have permission to view this document."
+
+msgid "Anketa topilmadi."
+msgstr "Application not found."
+
+msgid "Bu anketa allaqachon ko‘rib chiqilgan."
+msgstr "This application has already been reviewed."
+
+msgid "Anketa egasi topilmadi."
+msgstr "Application owner not found."
+
+msgid "Ustozlik anketangiz tasdiqlandi"
+msgstr "Your teacher application was approved"
+
+msgid ""
+"Ustozlik huquqi berildi. Endi ustozlar panelidan kurs yaratishingiz mumkin."
+msgstr ""
+"Teacher access has been granted. You can now create courses from the teacher"
+" dashboard."
+
+msgid "%(name)s ustozlikka qabul qilindi."
+msgstr "%(name)s was accepted as a teacher."
+
+msgid "Rad etish sababini yozing."
+msgstr "Enter a rejection reason."
+
+msgid "Ustozlik anketangiz rad etildi"
+msgstr "Your teacher application was rejected"
+
+msgid "Anketa rad etildi va foydalanuvchiga sabab yuborildi."
+msgstr "The application was rejected and the reason was sent to the user."
+
+msgid "Ustoz bo‘lish anketasi"
+msgstr "Teacher application"
+
+msgid ""
+"Siz ustozlik huquqiga egasiz. Kurslaringizni ustozlar panelidan boshqaring."
+msgstr ""
+"You have teacher access. Manage your courses from the teacher dashboard."
+
+msgid "Anketangiz holati va tarixini shu yerda kuzatishingiz mumkin."
+msgstr "You can track your application status and history here."
+
+msgid "Bilimingizni ulashish uchun ustozlik anketasini to‘ldiring."
+msgstr "Fill in the teacher application to share your knowledge."
+
+msgid "Anketani ko‘rish"
+msgstr "View application"
+
+msgid "Anketa to‘ldirish"
+msgstr "Fill in application"
+
+msgid "Anketa yuborish"
+msgstr "Submit application"
+
+msgid "ustozlik anketasi"
+msgstr "teacher application"
+
+msgid "ustozlik anketalari"
+msgstr "teacher applications"
+
+msgid "Ustozlar"
+msgstr "Teachers"
+
+msgid "Mening kurslarim"
+msgstr "My courses"
+
+msgid "Ustozlar — mening kurslarim"
+msgstr "Teachers — my courses"
+
+msgid "Ustozlik anketangiz qabul qilindi"
+msgstr "Your teacher application has been received"
+
+msgid "Erkak"
+msgstr "Male"
+
+msgid "Ayol"
+msgstr "Female"
+
+msgid "Parol talablari"
+msgstr "Password requirements"
+
+msgid "Kamida 10 ta belgi"
+msgstr "At least 10 characters"
+
+msgid "Kamida bitta katta harf"
+msgstr "At least one uppercase letter"
+
+msgid "Kamida bitta kichik harf"
+msgstr "At least one lowercase letter"
+
+msgid "Kamida bitta raqam"
+msgstr "At least one number"
+
+msgid "Kamida bitta maxsus belgi"
+msgstr "At least one special character"
+
+msgid "Faqat raqamlardan iborat emas"
+msgstr "Not only numbers"
+
+msgid "Username yoki emailga o‘xshamaydi"
+msgstr "Not similar to username or email"
+
+msgid ""
+"Agar bu siz bo‘lsangiz, hech narsa qilishingiz shart emas. Aks holda darhol "
+"parolni almashtiring va ikki bosqichli himoyani yoqing."
+msgstr ""
+"If this was you, no action is needed. Otherwise, change your password "
+"immediately and enable two-factor authentication."
+
+msgid ""
+"Bu Virus-Coding boshqaruv panelidan yuborilgan test xabar. Agar siz uni "
+"ko‘rayotgan bo‘lsangiz, SMTP ulanishi to‘g‘ri sozlangan."
+msgstr ""
+"This is a test message sent from the Virus-Coding control panel. If you are "
+"reading it, SMTP is configured correctly."
+
+msgid "Bu xabar Virus-Coding platformasi tomonidan yuborildi."
+msgstr "This message was sent by the Virus-Coding platform."
+
+msgid "Code • Build • Innovate"
+msgstr "Code • Build • Innovate"
+
+msgid "Email sozlamalari ishlayapti"
+msgstr "Email settings are working"
+
+msgid "Email testi"
+msgstr "Email test"
+
+msgid ""
+"Havola faqat bir marta ishlaydi va cheklangan vaqt amal qiladi. Agar siz "
+"parolni tiklashni so‘ramagan bo‘lsangiz, bu xatni e’tiborsiz qoldiring."
+msgstr ""
+"The link works only once and expires after a limited time. If you did not "
+"request a password reset, ignore this email."
+
+msgid "IP: {{ ip }} Qurilma: {{ agent }} Vaqt: {{ time }}"
+msgstr "IP: {{ ip }} Device: {{ agent }} Time: {{ time }}"
+
+msgid "Kod {{ minutes }} daqiqa amal qiladi va faqat bir marta ishlatiladi."
+msgstr ""
+"The code is valid for {{ minutes }} minutes and can be used only once."
+
+msgid "Parolni yangilash uchun quyidagi xavfsiz havolani oching:"
+msgstr "Open the secure link below to reset your password:"
+
+msgid "Parolni yangilash uchun xavfsiz havola."
+msgstr "A secure link to reset your password."
+
+msgid "Salom, {{ name }}!"
+msgstr "Hello, {{ name }}!"
+
+msgid ""
+"Salom, {{ name }}! Virus-Coding hisobingizni faollashtirish uchun quyidagi "
+"kodni kiriting."
+msgstr ""
+"Hello, {{ name }}! Enter the code below to activate your Virus-Coding "
+"account."
+
+msgid "Salom, {{ name }}."
+msgstr "Hello, {{ name }}."
+
+msgid ""
+"Salom, {{ name }}. Hisobingiz parolini yangilash uchun quyidagi tugmani "
+"bosing."
+msgstr ""
+"Hello, {{ name }}. Click the button below to update your account password."
+
+msgid ""
+"Salom, {{ name }}. Hisobingizga yangi IP yoki qurilmadan kirish qayd etildi."
+msgstr ""
+"Hello, {{ name }}. A login from a new IP or device was detected on your "
+"account."
+
+msgid "Tasdiqlash kodi"
+msgstr "Verification code"
+
+msgid "Tasdiqlash kodi {{ minutes }} daqiqa amal qiladi."
+msgstr "The verification code is valid for {{ minutes }} minutes."
+
+msgid "Tugma ishlamasa, quyidagi havolani brauzerga nusxalang:"
+msgstr "If the button does not work, copy the link below into your browser:"
+
+msgid "Virus-Coding SMTP sozlamalari ishlayapti."
+msgstr "Virus-Coding SMTP settings are working."
+
+msgid "Xavfsizlik sozlamalari"
+msgstr "Security settings"
+
+msgid "Yangi kirish aniqlandi"
+msgstr "New login detected"
+
+msgid "Yangi parol o‘rnatish"
+msgstr "Set a new password"
+
+msgid "Yetkazib berish tekshiruvi muvaffaqiyatli."
+msgstr "Delivery check successful."

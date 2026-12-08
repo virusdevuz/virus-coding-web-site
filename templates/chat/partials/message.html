@@ -1,0 +1,38 @@
+{% load i18n virus_ui %}
+<div class="message {% if message.is_mine %}mine{% endif %}" data-message-id="{{ message.pk }}" data-sender="{{ message.sender_uuid|default:'' }}">
+    <span class="avatar sm">{% if message.is_mine %}{{ message.sender_username|initials }}{% else %}{{ message.sender_username|initials }}{% endif %}</span>
+    <div class="message-body">
+        <div class="message-head">
+            {% if room.kind == 'private' %}<strong>{{ message.sender_username|default:"System" }}</strong>{% else %}<strong>{{ message.sender_username|default:"System" }}</strong>{% endif %}
+            <span data-local-time="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"H:i" }}</span>
+            {% if message.edited_at %}<span>{% trans "tahrirlangan" %}</span>{% endif %}
+        </div>
+        <div class="message-bubble">
+            {% if message.reply_to %}
+            <div class="reply-quote"><strong>{{ message.reply_to.sender_username }}:</strong> {{ message.reply_to.content|truncatechars:110 }}</div>
+            {% endif %}
+            {% if message.message_type == 'code' %}
+            <div class="chat-code"><span class="lang-label">{{ message.code_language|default:"code" }}</span><pre style="border:0;padding:0;margin:0;background:none;"><code class="language-{{ message.code_language }}">{{ message.content }}</code></pre></div>
+            {% else %}
+            {{ message.content|linebreaksbr }}
+            {% endif %}
+            {% if message.is_deleted %}<em class="text-muted">[deleted]</em>{% endif %}
+        </div>
+        <div class="message-reactions" data-reactions="true">
+            {% for emoji,count in message.reaction_summary.items %}
+            <button type="button" class="reaction-pill {% if emoji in message.my_reactions %}mine{% endif %}" data-action="react" data-emoji="{{ emoji }}">{{ emoji }} <span>{{ count }}</span></button>
+            {% endfor %}
+        </div>
+        <div class="message-actions">
+            <button type="button" class="message-action" data-action="react" data-emoji="👍" title="Like">👍</button>
+            <button type="button" class="message-action" data-action="react" data-emoji="❤️" title="Love">❤️</button>
+            <button type="button" class="message-action" data-action="react" data-emoji="🔥" title="Fire">🔥</button>
+            {% if message.is_mine %}
+                <button type="button" class="message-action" data-action="edit" title="Edit">{% icon "edit" 12 %}</button>
+                <button type="button" class="message-action" data-action="delete" title="Delete">{% icon "trash" 12 %}</button>
+            {% endif %}
+            <button type="button" class="message-action" data-action="reply" title="Reply">{% icon "reply" 12 %}</button>
+            {% if not message.is_mine %}<button type="button" class="message-action" data-action="report" title="Report">{% icon "flag" 12 %}</button>{% endif %}
+        </div>
+    </div>
+</div>

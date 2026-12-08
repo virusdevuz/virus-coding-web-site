@@ -1,0 +1,27 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Email{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Email sozlamalari" %}</h1><p>{% trans "Gmail SMTP holati va test yuborish. Maxfiy parol ko‘rsatilmaydi." %}</p></div></div>
+<div class="grid-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "mail" 16 %} SMTP status</h2>
+        <div class="health-row"><span>{% trans "Konfiguratsiya" %}</span><span class="status-pill {% if email_configured %}up{% else %}down{% endif %}">{% if email_configured %}READY{% else %}MISSING{% endif %}</span></div>
+        <div class="health-row"><span>Backend</span><span class="mono small-meta">{{ email_backend }}</span></div>
+        <div class="health-row"><span>Host</span><span class="mono small-meta">{{ email_host }}:{{ email_port }}</span></div>
+        <div class="health-row"><span>TLS</span><span class="mono small-meta">{{ email_tls|yesno:"enabled,disabled" }}</span></div>
+        <div class="health-row"><span>From</span><span class="small-meta">{{ email_from }}</span></div>
+        <div class="health-row"><span>{% trans "Password" %}</span><span class="badge">environment only</span></div>
+        {% if not email_configured %}<div class="alert warning mt-2" style="font-size:.75rem;">{% icon "alert-triangle" 16 %}<div><strong>SMTP incomplete</strong><br>EMAIL_HOST_USER va EMAIL_HOST_PASSWORD ni .env yoki secret manager orqali kiriting.</div></div>{% endif %}
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "send" 16 %} {% trans "Test email" %}</h2>
+        <p style="font-size:.75rem;color:var(--muted);">{% trans "SMTP ulanishini tekshirish uchun test xabar yuboring." %}</p>
+        <form method="post" action="{% url 'control_panel:test_email' %}">
+            {% csrf_token %}
+            <div class="form-group"><label class="form-label" for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}</div>
+            <button class="btn btn-primary" type="submit">{% icon "send" 15 %} {% trans "Test yuborish" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

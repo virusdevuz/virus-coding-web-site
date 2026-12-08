@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static i18n virus_ui %}
+{% block title %}{% if editing %}{% trans "Kursni tahrirlash" %}{% else %}{% trans "Yangi kurs" %}{% endif %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1000px;">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+        <div>
+            <a href="{% url 'teacher:dashboard' %}" class="link-arrow" style="font-size:.75rem;">{% icon "arrow-left" 14 %} {% trans "Mening kurslarim" %}</a>
+            <h1 style="font-size:1.9rem;margin:.4rem 0 0;">{% if editing %}{% trans "Kursni tahrirlash" %}{% else %}{% trans "Yangi kurs" %}{% endif %}</h1>
+            <p class="text-muted" style="font-size:.78rem;margin:.3rem 0 0;">{% trans "Kurs nomi, maqsadi, soati va mavzularini to‘ldiring. Har bir mavzuda kamida 3 ta test bo‘lishi shart." %}</p>
+        </div>
+        {% if submission %}<span class="badge amber">{{ submission.get_status_display }}</span>{% endif %}
+    </div>
+
+    {% if form.non_field_errors %}<div class="alert error">{% icon "alert-triangle" 17 %}<div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div></div>{% endif %}
+
+    <form method="post" id="submission-form" class="glass-panel" style="padding:clamp(1.3rem,3vw,2rem);">
+        {% csrf_token %}
+        <input type="hidden" id="submission-payload" name="payload" value="{{ payload_json }}">
+        <div class="grid-2">
+            <div>
+                <div class="form-group"><label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>{{ form.title }}{% for e in form.title.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ form.total_hours.id_for_label }}">{{ form.total_hours.label }}</label>{{ form.total_hours }}{% for e in form.total_hours.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>{{ form.category }}{% for e in form.category.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ form.level.id_for_label }}">{{ form.level.label }}</label>{{ form.level }}{% for e in form.level.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            </div>
+            <div>
+                <div class="form-group"><label class="form-label" for="{{ form.goal.id_for_label }}">{{ form.goal.label }}</label>{{ form.goal }}{% for e in form.goal.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            </div>
+        </div>
+
+        <div class="flex-between mb-2" style="align-items:center;">
+            <div><h2 style="font-size:1.1rem;margin:0;">{% trans "Kurs mavzulari" %}</h2><p class="small-meta" style="margin:.2rem 0 0;">{% trans "Mavzu nomi, asosiy matni va kamida 3 ta test." %}</p></div>
+            <button type="button" id="add-topic" class="btn btn-ghost btn-sm">{% icon "plus" 14 %} {% trans "Mavzu qo‘shish" %}</button>
+        </div>
+        <div id="topics-editor"></div>
+
+        <div class="flex-between mt-3" style="gap:.7rem;flex-wrap:wrap;">
+            <span class="small-meta">{% trans "Saqlangandan keyin kurs admin tekshiruviga tushadi." %}</span>
+            <button type="submit" class="btn btn-primary">{% icon "check" 16 %} {% trans "Saqlash" %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/course_submission.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}

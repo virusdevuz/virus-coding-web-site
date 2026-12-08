@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}Community Chat — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 4rem;">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:.8rem;">
+        <div><span class="eyebrow">{% trans "Real-time community" %}</span><h1 style="font-size:1.9rem;margin:0;">{% trans "Global Chat" %}</h1><p class="text-muted" style="font-size:.8rem;margin:.3rem 0 0;">{% trans "Xavfsiz WebSocket aloqasi. Xabarlar serverda validatsiya va rate-limitdan o‘tadi." %}</p></div>
+        <a href="{% url 'chat:requests' %}" class="btn btn-ghost">{% icon "mail" 16 %} {% trans "Xabar so‘rovlari" %}{% if incoming_requests %}<span class="badge red">{{ incoming_requests }}</span>{% endif %}</a>
+    </div>
+    <div class="chat-layout glass-panel">
+        <aside class="chat-sidebar">
+            <div class="chat-side-head"><strong style="font-size:.8rem;">{% icon "hash" 15 %} {% trans "Kanallar" %}</strong><p class="text-muted" style="font-size:.63rem;margin:.2rem 0 0;">{% trans "Umumiy va mavzuli suhbatlar" %}</p></div>
+            <div class="chat-room-list">
+                <div class="chat-section-label">{% trans "Community" %}</div>
+                {% for room in public_rooms %}
+                <a href="{% url 'chat:room' room.pk %}" class="chat-room-link">
+                    <span class="hash">#</span><span>{{ room.name }}</span>
+                    {% if room.unread_count %}<span class="unread-pill">{{ room.unread_count }}</span>{% endif %}
+                </a>
+                {% endfor %}
+                {% if private_rooms %}
+                <div class="chat-section-label">{% trans "Private" %}</div>
+                {% for room in private_rooms %}
+                <a href="{% url 'chat:room' room.pk %}" class="chat-room-link"><span class="hash">@</span><span>{{ room.name|truncatechars:22 }}</span>{% if room.unread_count %}<span class="unread-pill">{{ room.unread_count }}</span>{% endif %}</a>
+                {% endfor %}
+                {% endif %}
+            </div>
+            <div style="padding:.75rem;border-top:1px solid var(--line);"><a href="{% url 'chat:requests' %}" class="btn btn-ghost btn-sm w-full">{% icon "user" 14 %} {% trans "Yangi suhbat" %}</a></div>
+        </aside>
+        <div class="chat-main">
+            <div class="chat-header"><div><h2>{% icon "message-square" 18 %} {% trans "Virus-Coding Community" %}</h2><small>{% trans "Kanaldan suhbatni tanlang" %}</small></div><span class="badge green"><span class="dot online"></span> {% trans "Online" %}</span></div>
+            <div class="chat-messages" style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:420px;">
+                <div class="empty-illustration">{% icon "message-square" 32 %}</div>
+                <h2 style="font-size:1.4rem;">{% trans "Suhbatni tanlang" %}</h2>
+                <p style="max-width:360px;text-align:center;font-size:.82rem;">{% trans "General kanalidan boshlang yoki Frontend, Backend, Python, Django kabi mavzuli kanallarga o‘ting." %}</p>
+                {% if public_rooms %}<a href="{% url 'chat:room' public_rooms.0.pk %}" class="btn btn-primary">{% trans "General kanalga kirish" %} {% icon "arrow-right" 15 %}</a>{% endif %}
+            </div>
+            <div class="chat-composer"><div class="inline-note" style="font-size:.68rem;">{% icon "shield-check" 14 %} {% trans "Xabar yuborish uchun kanalga kiring. Shaxsiy xabarlar faqat qabul qilingan so‘rovdan keyin ochiladi." %}</div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

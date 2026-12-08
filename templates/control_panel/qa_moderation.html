@@ -1,0 +1,13 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Q&A moderation{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>Q&A {% trans "moderatsiyasi" %}</h1><p>{% trans "Savollarni pin, lock yoki delete qiling." %}</p></div></div>
+<form method="get" class="panel-toolbar"><input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="Savol qidirish…" style="max-width:300px;"><button class="btn btn-ghost btn-sm" type="submit">{% icon "search" 14 %}</button></form>
+<div class="glass-panel table-wrap"><table class="data-table"><thead><tr><th>{% trans "Savol" %}</th><th>{% trans "Muallif" %}</th><th>{% trans "Javoblar" %}</th><th>{% trans "Holat" %}</th><th>{% trans "Amallar" %}</th></tr></thead><tbody>
+{% for question in questions %}
+<tr><td><a href="{% url 'community:detail' question.slug %}" style="font-weight:650;font-size:.72rem;">{{ question.title|truncatechars:70 }}</a><div class="small-meta">{{ question.created_at|date:"d.m.Y" }}</div></td><td>{{ question.author_username }}</td><td>{{ question.answer_count }}</td><td>{% if question.is_solved %}<span class="badge green">Solved</span>{% else %}<span class="badge amber">Open</span>{% endif %}{% if question.is_pinned %}<span class="badge purple">Pinned</span>{% endif %}{% if question.is_locked %}<span class="badge red">Locked</span>{% endif %}</td><td><div class="table-actions"><form method="post" action="{% url 'control_panel:moderate_question' question.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" name="action" value="pin" type="submit" title="Pin">{% icon "pin" 13 %}</button><button class="btn btn-ghost btn-sm" name="action" value="lock" type="submit" title="Lock">{% icon "lock" 13 %}</button></form><form method="post" action="{% url 'control_panel:moderate_question' question.pk %}" data-confirm="{% trans 'Savol va uning javoblari o‘chiriladi.' %}" data-danger="true">{% csrf_token %}<button class="btn btn-danger btn-sm" name="action" value="delete" type="submit" title="Delete">{% icon "trash" 13 %}</button></form></div></td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty-state">{% trans "Savollar yo‘q." %}</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

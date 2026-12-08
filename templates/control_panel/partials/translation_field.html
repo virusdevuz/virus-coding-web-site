@@ -1,0 +1,15 @@
+{% load i18n %}
+<div class="form-group" style="margin-bottom:.9rem;">
+    <label class="form-label" for="{{ field.key }}">{{ field.label }}</label>
+    {% if field.multiline %}
+    <textarea id="{{ field.key }}" name="{{ field.key }}" class="glass-input" rows="{{ field.rows }}"{% if field.max_length %} maxlength="{{ field.max_length }}"{% endif %}>{{ field.value }}</textarea>
+    {% else %}
+    <input id="{{ field.key }}" type="text" name="{{ field.key }}" value="{{ field.value }}" class="glass-input"{% if field.max_length %} maxlength="{{ field.max_length }}"{% endif %}>
+    {% endif %}
+    {% if field.source %}
+    <details class="form-help" style="margin-top:.3rem;">
+        <summary style="cursor:pointer;">{% trans "Asl matn" %}</summary>
+        <div style="white-space:pre-wrap;margin-top:.35rem;font-size:.68rem;color:var(--muted);">{{ field.source }}</div>
+    </details>
+    {% endif %}
+</div>

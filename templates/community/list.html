@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}Q&A — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+    <div class="flex-between" style="align-items:flex-end;flex-wrap:wrap;gap:1rem;">
+        <div><div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %}<span>{% trans "Q&A" %}</span></div><span class="eyebrow">{% trans "Knowledge Exchange" %}</span><h1>{% trans "Savollar va javoblar" %}</h1><p>{% trans "Aniq savol bering, professional javob oling va bilim bilan reputatsiya qozoning." %}</p></div>
+        <a href="{% url 'community:ask' %}" class="btn btn-primary btn-lg">{% icon "edit" 17 %} {% trans "Savol berish" %}</a>
+    </div>
+</div></section>
+<section class="section-tight"><div class="container">
+    <form method="get" class="glass-panel" style="padding:1rem;margin-bottom:1.2rem;">
+        <div class="flex gap-1" style="flex-wrap:wrap;">
+            <div class="search-inline" style="margin:0;max-width:360px;flex:1;">{% icon "search" 16 %}<input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Savollarni qidirish…' %}" style="padding-left:2.6rem;"></div>
+            <select name="category" class="glass-input glass-select" style="max-width:170px;"><option value="">{% trans "Barcha kategoriyalar" %}</option>{% for value,label in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <select name="status" class="glass-input glass-select" style="max-width:150px;"><option value="">{% trans "Barcha holatlar" %}</option><option value="unsolved" {% if status == 'unsolved' %}selected{% endif %}>{% trans "Javobsiz" %}</option><option value="solved" {% if status == 'solved' %}selected{% endif %}>{% trans "Yechilgan" %}</option></select>
+            <select name="sort" class="glass-input glass-select" style="max-width:150px;"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>{% trans "Yangi" %}</option><option value="votes" {% if sort == 'votes' %}selected{% endif %}>{% trans "Top ovoz" %}</option><option value="answers" {% if sort == 'answers' %}selected{% endif %}>{% trans "Ko‘p javob" %}</option></select>
+            <button class="btn btn-primary" type="submit">{% icon "filter" 15 %}</button>
+        </div>
+    </form>
+    <div class="glass-panel" style="overflow:hidden;">
+        {% for question in questions %}
+        <div class="question-item">
+            <div class="question-stats">
+                <span class="qstat">{{ question.vote_count }} {% trans "ovoz" %}</span>
+                <span class="qstat {% if question.is_solved %}solved{% endif %}">{{ question.answer_count }} {% trans "javob" %}</span>
+                <span class="qstat">{{ question.view_count }} {% trans "ko‘rish" %}</span>
+            </div>
+            <div class="question-body">
+                <div class="flex gap-1 mb-1" style="align-items:center;flex-wrap:wrap;">
+                    {% if question.is_pinned %}<span class="badge amber">{% icon "pin" 11 %} {% trans "Pinned" %}</span>{% endif %}
+                    {% if question.is_solved %}<span class="badge green">{% icon "check-circle" 11 %} {% trans "Solved" %}</span>{% endif %}
+                    <span class="badge">{{ question.get_category_display }}</span>
+                </div>
+                <h3><a href="{% url 'community:detail' question.slug %}">{{ question.title }}</a></h3>
+                <p class="question-excerpt">{{ question.body|striptags|truncatechars:210 }}</p>
+                <div class="question-foot">
+                    {% for tag in question.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+                    <span style="margin-left:auto;">{{ question.author_username }} · {{ question.created_at|timesince }} {% trans "oldin" %}</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state"><div class="empty-icon">{% icon "help-circle" 28 %}</div><h3>{% trans "Savollar yo‘q" %}</h3><p>{% trans "Birinchi savolni bering va hamjamiyatni boshlang." %}</p><a href="{% url 'community:ask' %}" class="btn btn-primary">{% trans "Savol berish" %}</a></div>
+        {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Biz haqimizda" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>About</span></div>
+        <span class="eyebrow">About Virus-Coding</span>
+        <h1>{% trans "Bilimni real mahsulotga aylantiramiz." %}</h1>
+        <p>{% trans "Virus-Coding — dasturlashni shunchaki video orqali emas, progress, test, kod va real feedback orqali o‘rgatuvchi platforma." %}</p>
+    </div>
+</section>
+<section class="section-tight">
+    <div class="container">
+        <div class="grid-2">
+            <div class="glass-panel" style="padding:2rem;">
+                <span class="eyebrow">{% trans "Missiya" %}</span>
+                <h2 style="font-size:1.8rem;">{% trans "Har bir o‘quvchi productionga tayyor bo‘lsin." %}</h2>
+                <div class="prose">
+                    <p>{% trans "Platformada har bir dars nazariya, 5 savollik test va 3 ta coding vazifa bilan yakunlanadi. Testdan kamida 4 ta to‘g‘ri javob olinmaguncha coding vazifalar ochilmaydi. Bu o‘quv jarayonini o‘yin emas, haqiqiy ko‘nikma ustiga quradi." %}</p>
+                    <p>{% trans "Kod serverda bevosita exec() yoki eval() orqali bajarilmaydi. Alohida jarayon, vaqt, xotira va chiqish limitlari, production uchun Judge0 integratsiyasi mavjud. SQL vazifalar vaqtinchalik in-memory bazada ishlaydi." %}</p>
+                </div>
+            </div>
+            <div class="grid-2" style="align-content:start;">
+                <div class="glass-card stat-card"><div class="stat-icon">{% icon "book-open" 20 %}</div><div class="value">{{ stats.total_courses }}</div><div class="label">{% trans "Kurslar" %}</div></div>
+                <div class="glass-card stat-card"><div class="stat-icon">{% icon "file-text" 20 %}</div><div class="value">{{ stats.total_lessons }}</div><div class="label">{% trans "Darslar" %}</div></div>
+                <div class="glass-card stat-card"><div class="stat-icon">{% icon "users" 20 %}</div><div class="value">{{ stats.total_users }}</div><div class="label">{% trans "Ro‘yxatdan o‘tganlar" %}</div></div>
+                <div class="glass-card stat-card"><div class="stat-icon">{% icon "check-circle" 20 %}</div><div class="value">{{ stats.completed_lessons }}</div><div class="label">{% trans "Yakunlangan darslar" %}</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="section">
+    <div class="container">
+        <div class="section-head"><span class="eyebrow">Tech Stack</span><h2>{% trans "Ishonchli arxitektura" %}</h2><p>{% trans "Platforma real production talablariga mos texnologiyalar bilan qurilgan." %}</p></div>
+        <div class="features-grid">
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "server" 20 %}</div><h3>Django 6 + DRF</h3><p>{% trans "ASGI, xavfsiz ORM va API qatlami. Custom user model birinchi migratsiyadan oldin yaratilgan." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "database" 20 %}</div><h3>Neon + TiDB</h3><p>{% trans "Identitet Neon PostgreSQL’da, ta’lim ma’lumotlari TiDB cloud bazasida. Ikki baza uchun router va cross-DB UUID aloqasi." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "message-square" 20 %}</div><h3>Channels + Redis</h3><p>{% trans "WebSocket chat, real-time bildirishnomalar, cache, Celery broker va channel layer." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "shield-check" 20 %}</div><h3>Security first</h3><p>{% trans "Argon2, CSRF, CSP, rate limiting, server-side permission, audit log va maxfiy ma’lumotlarni yashirish." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "terminal" 20 %}</div><h3>Monaco + Sandbox</h3><p>{% trans "VS Code uslubidagi editor, server-side test natijalari va izolatsiyalangan kod bajarish." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "globe" 20 %}</div><h3>UZ · EN · RU</h3><p>{% trans "Django i18n, o‘zbek, ingliz va rus tillari hamda halol fallback ko‘rsatkichi." %}</p></div>
+        </div>
+    </div>
+</section>
+<section class="section-tight">
+    <div class="container">
+        <div class="glass-panel" style="padding:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+            <div>
+                <span class="eyebrow">{% trans "Sayt egasi" %}</span>
+                <h2 style="font-size:1.35rem;margin:0;">{{ site_settings.owner_name|default:"VirusDev" }}</h2>
+                <p style="font-size:.78rem;margin:.35rem 0 0;">{{ site_settings.owner_email|default:"virusdev.uz@gmail.com" }} · {{ site_settings.owner_phone|default:"+998 (50) 716-47-41" }}</p>
+            </div>
+            <div class="flex gap-1" style="flex-wrap:wrap;">
+                <a href="mailto:{{ site_settings.owner_email|default:'virusdev.uz@gmail.com' }}" class="btn btn-ghost btn-sm">{% icon "mail" 15 %} Email</a>
+                <a href="{{ site_settings.owner_website|default:'https://virusdev.uz/' }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">{% icon "globe" 15 %} virusdev.uz</a>
+                <a href="{{ site_settings.owner_github|default:'https://github.com/virusdevuz' }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">{% icon "github" 15 %} GitHub</a>
+                <a href="tel:+998507164741" class="btn btn-ghost btn-sm">{% icon "phone" 15 %} {% trans "Bog‘lanish" %}</a>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="section-tight">
+    <div class="container">
+        <div class="glass-panel" style="padding:2.5rem;text-align:center;">
+            <h2>{% trans "Birgalikda quring." %}</h2>
+            <p style="max-width:600px;margin:0 auto 1.3rem;font-size:.84rem;">{% trans "Taklif, xatolik yoki hamkorlik bo‘yicha bog‘laning. Har bir murojaat jamoaga yetib boradi va imkon qadar tez ko‘rib chiqiladi." %}</p>
+            <div class="btn-group" style="justify-content:center;"><a href="{% url 'core:contact' %}" class="btn btn-primary">{% trans "Bog‘lanish" %}</a><a href="{% url 'core:help' %}" class="btn btn-ghost">Help Center</a></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

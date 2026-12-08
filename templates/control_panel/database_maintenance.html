@@ -1,0 +1,58 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Database Maintenance{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>Database Maintenance</h1><p>{% trans "Faqat monitoring va xavfsiz tekshiruvlar. Production bazaga halokatli amal bajarilmaydi." %}</p></div><form method="post" action="{% url 'control_panel:health_refresh' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% icon "refresh" 14 %} Refresh</button></form></div>
+<div class="alert {% if snapshot.required_ok %}success{% else %}error{% endif %}">
+    {% icon "database" 18 %}
+    <div><strong>{% if snapshot.required_ok %}{% trans "Ikkala database operativ" %}{% else %}{% trans "Strict mode: xizmat 503 holatiga o‘tadi" %}{% endif %}</strong>
+    <div class="small-meta">{{ snapshot.checked_at }} · interval {{ health_interval }}s · strict {{ strict_mode|yesno:"ON,OFF" }}</div></div>
+</div>
+<div class="panel-stat-grid">
+    <div class="glass-card panel-stat"><div class="label">TiDB / main</div><div class="value" style="font-size:1.1rem;"><span class="status-pill {{ snapshot.databases.default }}">{{ snapshot.databases.default|upper }}</span></div><div class="small-meta">{{ database_hosts.main }}</div></div>
+    <div class="glass-card panel-stat"><div class="label">Neon / auth</div><div class="value" style="font-size:1.1rem;"><span class="status-pill {{ snapshot.databases.auth }}">{{ snapshot.databases.auth|upper }}</span></div><div class="small-meta">{{ database_hosts.auth }}</div></div>
+    <div class="glass-card panel-stat"><div class="label">Redis</div><div class="value" style="font-size:1.1rem;"><span class="status-pill {{ redis_status }}">{{ redis_status|upper }}</span></div><div class="small-meta">cache · channel layer · broker</div></div>
+    <div class="glass-card panel-stat"><div class="label">{% trans "Health interval" %}</div><div class="value">{{ health_interval }}s</div><div class="small-meta">{% trans "Har bir HTTP so‘rovda snapshot tekshiriladi" %}</div></div>
+</div>
+<div class="panel-grid-2 mt-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "bar-chart" 16 %} {% trans "Jadval hajmlari" %}</h2>
+        <div class="health-row"><span>Courses</span><strong>{{ counts.courses|default:"—" }}</strong></div>
+        <div class="health-row"><span>Lessons</span><strong>{{ counts.lessons|default:"—" }}</strong></div>
+        <div class="health-row"><span>Questions</span><strong>{{ counts.questions|default:"—" }}</strong></div>
+        <div class="health-row"><span>Progress records</span><strong>{{ counts.progress|default:"—" }}</strong></div>
+        <div class="health-row"><span>Code submissions</span><strong>{{ counts.submissions|default:"—" }}</strong></div>
+        <div class="health-row"><span>Users (Neon)</span><strong>{{ counts.users|default:"—" }}</strong></div>
+        <div class="health-row"><span>Sessions (Neon)</span><strong>{{ counts.sessions|default:"—" }}</strong></div>
+        <div class="health-row"><span>Verification codes (Neon)</span><strong>{{ counts.email_codes|default:"—" }}</strong></div>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "clock" 16 %} {% trans "Health snapshotlar" %}</h2>
+        {% for row in snapshots %}<div class="health-row"><span>{{ row.checked_at|date:"d.m.Y H:i:s" }}</span><span class="status-pill {% if row.is_operational %}up{% else %}down{% endif %}">{{ row.main_db }}/{{ row.auth_db }}/{{ row.redis }}</span></div>{% empty %}<p class="small-meta">{% trans "Celery beat hali snapshot yozmagan." %}</p>{% endfor %}
+    </div>
+</div>
+<div class="glass-card panel-card mt-2">
+    <h2>{% icon "shield" 16 %} {% trans "Production maintenance checklist" %}</h2>
+    <div class="grid-2">
+        <div class="prose" style="font-size:.76rem;">
+            <h3>{% trans "Xavfsiz tekshiruvlar" %}</h3>
+            <ul>
+                <li>{% trans "Health endpoint va 503 avtomatik tiklanishini kuzatish." %}</li>
+                <li>{% trans "Migration oldidan backup va test bazada sinash." %}</li>
+                <li>{% trans "DB SSL, secret manager va minimal privilege tekshiruvi." %}</li>
+                <li>{% trans "Index, slow query va connection pool monitoring." %}</li>
+            </ul>
+        </div>
+        <div class="prose" style="font-size:.76rem;">
+            <h3>{% trans "Taqiqlangan amallar" %}</h3>
+            <ul>
+                <li>{% trans "Production jadvalini bu sahifadan TRUNCATE/DROP qilish." %}</li>
+                <li>{% trans "SQLite yoki boshqa fallback bazaga o‘tish." %}</li>
+                <li>{% trans "DB URL/parolni brauzerda ko‘rsatish." %}</li>
+                <li>{% trans "Migratsiyani backup va testlarsiz productionda ishga tushirish." %}</li>
+            </ul>
+        </div>
+    </div>
+    <div class="inline-note">{% trans "Backup va restore amallari serverdagi scripts/backup_databases.ps1 orqali bajariladi. Ushbu sahifa ma’lumotlarni o‘zgartirmaydi." %}</div>
+</div>
+{% endblock %}

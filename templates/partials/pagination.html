@@ -1,0 +1,26 @@
+{% load i18n virus_ui %}
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="{% trans 'Sahifalar' %}">
+    {% if page_obj.has_previous %}
+        <a class="page-link" href="{% querystring page=page_obj.previous_page_number %}" aria-label="{% trans 'Oldingi' %}">{% icon "chevron-left" 15 %}</a>
+    {% else %}
+        <span class="page-link disabled">{% icon "chevron-left" 15 %}</span>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+        {% if num == page_obj.number %}
+            <span class="page-link active" aria-current="page">{{ num }}</span>
+        {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+            <a class="page-link" href="{% querystring page=num %}">{{ num }}</a>
+        {% elif num == 1 or num == page_obj.paginator.num_pages %}
+            <a class="page-link" href="{% querystring page=num %}">{{ num }}</a>
+        {% elif num == page_obj.number|add:"-3" or num == page_obj.number|add:"3" %}
+            <span class="page-link disabled">…</span>
+        {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+        <a class="page-link" href="{% querystring page=page_obj.next_page_number %}" aria-label="{% trans 'Keyingi' %}">{% icon "chevron-right" 15 %}</a>
+    {% else %}
+        <span class="page-link disabled">{% icon "chevron-right" 15 %}</span>
+    {% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Hisobni o‘chirish" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:680px;padding:3rem 0 5rem;">
+    <div class="glass-panel" style="padding:2rem;">
+        <div class="danger-zone">
+            <h1 style="font-size:1.6rem;">{% trans "Hisobni butunlay o‘chirish" %}</h1>
+            <p style="font-size:.82rem;color:var(--text-soft);">{% trans "Bu amalni ortga qaytarish mumkin emas. Profil, sessiyalar, progress, sertifikatlar va shaxsiy ma’lumotlar o‘chiriladi; ommaviy javoblaringiz anonimlashtiriladi." %}</p>
+            <form method="post" class="mt-2">
+                {% csrf_token %}
+                <div class="form-group"><label class="form-label" for="{{ form.password.id_for_label }}">{% trans "Parol" %}</label>{{ form.password }}{% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ form.confirmation.id_for_label }}">{% trans "Tasdiqlash uchun DELETE yozing" %}</label>{{ form.confirmation }}{% for error in form.confirmation.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+                <div class="btn-group">
+                    <a href="{% url 'dashboard:settings' %}?tab=security" class="btn btn-ghost">{% trans "Bekor qilish" %}</a>
+                    <button type="submit" class="btn btn-danger">{% trans "Hisobni o‘chirish" %}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

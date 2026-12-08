@@ -1,0 +1,26 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Reports{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Reportlar" %}</h1><p>{% trans "Chat, Q&A va foydalanuvchi shikoyatlarini ko‘rib chiqing." %}</p></div></div>
+<div class="filter-bar">{% for value,label in statuses %}<a class="filter-chip {% if status_filter == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}</div>
+<div style="display:grid;gap:.8rem;">
+    {% for report in reports %}
+    <div class="glass-card">
+        <div class="flex-between" style="flex-wrap:wrap;gap:.7rem;align-items:flex-start;">
+            <div><div class="flex gap-1" style="align-items:center;"><span class="badge red">{{ report.get_reason_display }}</span><span class="badge">{{ report.get_target_type_display }}</span><span class="badge {% if report.status == 'pending' %}amber{% elif report.status == 'resolved' %}green{% else %}purple{% endif %}">{{ report.get_status_display }}</span></div><h3 style="font-size:.88rem;margin:.5rem 0 .2rem;">{{ report.reporter_username }} → {{ report.target_type }} #{{ report.target_uuid }}</h3><p style="font-size:.74rem;color:var(--muted);margin:0;">{{ report.details|default:"Tafsilot kiritilmagan." }}</p></div>
+            <span class="small-meta">{{ report.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        <form method="post" action="{% url 'control_panel:resolve_report' report.pk %}" class="mt-2">
+            {% csrf_token %}
+            <div class="flex gap-1" style="flex-wrap:wrap;align-items:flex-end;">
+                <div class="form-group" style="margin:0;flex:1;min-width:140px;"><label class="form-label">{% trans "Holat" %}</label>{{ action_form.status }}</div>
+                <div class="form-group" style="margin:0;flex:2;min-width:220px;"><label class="form-label">{% trans "Izoh" %}</label>{{ action_form.note }}</div>
+                <button class="btn btn-primary btn-sm" type="submit">{% trans "Yangilash" %}</button>
+            </div>
+        </form>
+    </div>
+    {% empty %}<div class="empty-state glass-card"><div class="empty-icon">{% icon "flag" 28 %}</div><h3>{% trans "Reportlar yo‘q" %}</h3><p>{% trans "Hozircha moderatsiya navbati bo‘sh." %}</p></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

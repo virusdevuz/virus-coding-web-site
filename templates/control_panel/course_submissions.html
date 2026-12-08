@@ -1,0 +1,30 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{% trans "Yangi kurslar" %}{% endblock %}
+{% block panel_content %}
+<div class="panel-head">
+    <div><h1>{% trans "Yangi kurslar" %}</h1><p>{% trans "Ustozlar tomonidan yuborilgan kurslarni ko‘rib chiqing, testlarni tuzating va tasdiqlang." %}</p></div>
+</div>
+<div class="panel-toolbar">
+    <form method="get"><select name="status" class="glass-input glass-select" style="max-width:220px;"><option value="">{% trans "Barcha holatlar" %}</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
+    <span class="small-meta">{{ submissions|length }} {% trans "ta kurs" %}</span>
+</div>
+<div class="glass-panel table-wrap">
+    <table class="data-table">
+        <thead><tr><th>{% trans "Kurs" %}</th><th>{% trans "Ustoz" %}</th><th>{% trans "Mavzular" %}</th><th>{% trans "Soat" %}</th><th>{% trans "Holat" %}</th><th>{% trans "Yuborilgan" %}</th><th>{% trans "Amallar" %}</th></tr></thead>
+        <tbody>
+        {% for submission in submissions %}
+        <tr>
+            <td><strong>{{ submission.title }}</strong><div class="small-meta">{{ submission.goal|truncatechars:80 }}</div></td>
+            <td class="small-meta">{{ submission.teacher_username }}</td>
+            <td>{{ submission.payload.topics|length }}</td>
+            <td>{{ submission.total_hours }}</td>
+            <td><span class="badge {% if submission.status == 'approved' %}green{% elif submission.status == 'pending' %}amber{% elif submission.status == 'changes_requested' %}purple{% else %}red{% endif %}">{{ submission.get_status_display }}</span>{% if submission.admin_note %}<div class="small-meta">{{ submission.admin_note|truncatechars:60 }}</div>{% endif %}</td>
+            <td class="small-meta">{{ submission.created_at|date:"d.m.Y H:i" }}</td>
+            <td><a href="{% url 'control_panel:course_submission_review' submission.pk %}" class="btn btn-ghost btn-sm">{% icon "edit" 13 %} {% trans "Ko‘rib chiqish" %}</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="7"><div class="empty-state">{% trans "Yangi kurslar yo‘q." %}</div></td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

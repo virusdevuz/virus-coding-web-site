@@ -1,0 +1,15 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Ikki faktorli kirish" %} — Virus-Coding{% endblock %}
+{% block auth_content %}
+<div class="empty-illustration">{% icon "shield-check" 30 %}</div>
+<h1 class="auth-title text-center">{% trans "Ikki faktorli tasdiqlash" %}</h1>
+<p class="auth-sub text-center">{% trans "Authenticator ilovangizdagi 6 xonali kod yoki backup kodni kiriting." %}</p>
+{% if form.non_field_errors %}<div class="alert error">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-group">{{ form.code }}{% for error in form.code.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+    <button type="submit" class="btn btn-primary btn-block btn-lg">{% trans "Tasdiqlash" %}</button>
+</form>
+<p class="auth-footer"><a href="{% url 'accounts:login' %}">{% trans "Boshqa hisob bilan kirish" %}</a></p>
+{% endblock %}

@@ -1,0 +1,362 @@
+{% load static i18n virus_ui %}
+<!doctype html>
+<html lang="{{ current_language|default:'uz' }}" dir="ltr" data-theme="dark" data-theme-setting="{{ user_theme }}" data-user-theme="{{ user_theme }}" data-authenticated="{% if request.user.is_authenticated %}true{% else %}false{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#050816">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="description" content="{% block meta_description %}{% if site_settings %}{% trans site_settings.meta_description %}{% else %}{% trans 'Virus-Coding — zamonaviy dasturlash ta’lim platformasi.' %}{% endif %}{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ site_settings.site_name|default:'Virus-Coding' }}{% endblock %}">
+    <meta property="og:description" content="{% trans site_settings.meta_description|default:'' %}">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="{% static 'images/logo.png' %}">
+    <title>{% block title %}{{ site_settings.site_name|default:'Virus-Coding' }} — Code • Build • Innovate{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ asset_version }}">
+    <script nonce="{{ csp_nonce }}">
+        (function () {
+            try {
+                var authenticated = document.documentElement.dataset.authenticated === 'true';
+                var saved = localStorage.getItem('virus-theme');
+                var serverTheme = document.documentElement.dataset.userTheme || 'dark';
+                var fallback = document.documentElement.dataset.themeSetting || 'dark';
+                var setting = authenticated ? serverTheme : (saved || fallback);
+                if (authenticated) localStorage.setItem('virus-theme', setting);
+                var resolved = setting === 'system'
+                    ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+                    : setting;
+                document.documentElement.dataset.themeSetting = setting;
+                document.documentElement.dataset.theme = resolved;
+                document.documentElement.style.colorScheme = resolved;
+            } catch (error) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
+    {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-authenticated="{% if request.user.is_authenticated %}true{% else %}false{% endif %}" data-user-uuid="{% if request.user.is_authenticated %}{{ request.user.uuid }}{% endif %}" data-notifications-ws="/ws/notifications/">
+    <a class="skip-link" href="#main-content">{% trans "Asosiy kontentga o‘tish" %}</a>
+
+    <div class="site-bg" aria-hidden="true">
+        <span class="aurora one"></span>
+        <span class="aurora two"></span>
+        <span class="aurora three"></span>
+    </div>
+    <canvas id="particles" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+        <nav class="glass-nav" aria-label="{% trans 'Asosiy navigatsiya' %}" x-data="{ mobile: false }">
+            <a href="{% url 'core:home' %}" class="brand" aria-label="{% trans 'Virus-Coding bosh sahifa' %}">
+                <span class="brand-logo-wrap"><picture><source srcset="{% static 'images/logo-mark.webp' %}" type="image/webp"><img src="{% static 'images/logo-mark.png' %}" alt="Virus-Coding logo" width="44" height="44"></picture></span>
+                <span class="brand-copy">
+                    <strong>Virus-Coding</strong>
+                    <span>Code • Build • Innovate</span>
+                </span>
+            </a>
+
+            <div class="nav-links">
+                <a class="nav-link {% if request.resolver_match.url_name == 'courses' or request.resolver_match.url_name == 'course_detail' %}active{% endif %}" href="{% url 'core:courses' %}">{% icon "book-open" 15 %} {% trans "Kurslar" %}</a>
+
+                <div class="nav-dropdown" x-data="{ open: false, closeTimer: null, show() { clearTimeout(this.closeTimer); this.open = true; }, hide() { clearTimeout(this.closeTimer); this.closeTimer = setTimeout(() => { this.open = false; }, 160); } }" @mouseenter="show()" @mouseleave="hide()" @focusin="show()" @focusout="hide()" @keydown.escape.window="open = false; clearTimeout(closeTimer)">
+                    <button type="button" class="nav-link {% if 'roadmap' in request.path %}active{% endif %}" @click="open = !open" :aria-expanded="open">
+                        {% icon "map" 15 %} {% trans "Roadmap" %} {% icon "chevron-down" 12 %}
+                    </button>
+                    <div class="nav-dropdown-panel" x-show="open" x-cloak x-transition.opacity>
+                        <a class="nav-dropdown-item" href="{% url 'core:roadmap' 'frontend' %}">{% icon "layout" 18 %}<span><strong>{% trans "Frontend Roadmap" %}</strong><small>HTML → CSS → JS → React → Next.js</small></span></a>
+                        <a class="nav-dropdown-item" href="{% url 'core:roadmap' 'backend' %}">{% icon "server" 18 %}<span><strong>{% trans "Backend Roadmap" %}</strong><small>Python → SQL → Django → API → DevOps</small></span></a>
+                        <a class="nav-dropdown-item" href="{% url 'core:roadmap' 'fullstack' %}">{% icon "layers" 18 %}<span><strong>{% trans "Full Stack Roadmap" %}</strong><small>{% trans "Ikki yo‘nalishni birlashtiring" %}</small></span></a>
+                    </div>
+                </div>
+
+                {% if request.user.is_authenticated %}
+                <div class="nav-dropdown" data-auth-nav="practice" x-data="{ open: false, closeTimer: null, show() { clearTimeout(this.closeTimer); this.open = true; }, hide() { clearTimeout(this.closeTimer); this.closeTimer = setTimeout(() => { this.open = false; }, 160); } }" @mouseenter="show()" @mouseleave="hide()" @focusin="show()" @focusout="hide()" @keydown.escape.window="open = false; clearTimeout(closeTimer)">
+                    <button type="button" class="nav-link {% if request.path == '/editor/' or 'challenges' in request.path or 'games' in request.path %}active{% endif %}" @click="open = !open" :aria-expanded="open">
+                        {% icon "terminal" 15 %} {% trans "Amaliyot" %} {% icon "chevron-down" 12 %}
+                    </button>
+                    <div class="nav-dropdown-panel" x-show="open" x-cloak x-transition.opacity>
+                        <a class="nav-dropdown-item" href="{% url 'coding:challenges' %}">{% icon "code" 18 %}<span><strong>{% trans "Coding Challenges" %}</strong><small>{% trans "Real test case’lar bilan mashq" %}</small></span></a>
+                        <a class="nav-dropdown-item" href="{% url 'coding:playground' %}">{% icon "terminal" 18 %}<span><strong>{% trans "Code Editor" %}</strong><small>{% trans "Monaco asosidagi sandbox" %}</small></span></a>
+                        <a class="nav-dropdown-item" href="{% url 'games:list' %}">{% icon "gamepad" 18 %}<span><strong>{% trans "Programming Games" %}</strong><small>{% trans "15 ta interaktiv o‘yin" %}</small></span></a>
+                    </div>
+                </div>
+
+                <div class="nav-dropdown" data-auth-nav="community" x-data="{ open: false, closeTimer: null, show() { clearTimeout(this.closeTimer); this.open = true; }, hide() { clearTimeout(this.closeTimer); this.closeTimer = setTimeout(() => { this.open = false; }, 160); } }" @mouseenter="show()" @mouseleave="hide()" @focusin="show()" @focusout="hide()" @keydown.escape.window="open = false; clearTimeout(closeTimer)">
+                    <button type="button" class="nav-link {% if '/chat/' in request.path or '/community/' in request.path or 'leaderboard' in request.path %}active{% endif %}" @click="open = !open" :aria-expanded="open">
+                        {% icon "users" 15 %} {% trans "Hamjamiyat" %} {% icon "chevron-down" 12 %}
+                    </button>
+                    <div class="nav-dropdown-panel" x-show="open" x-cloak x-transition.opacity>
+                        <a class="nav-dropdown-item" href="{% url 'chat:index' %}">{% icon "message-square" 18 %}<span><strong>{% trans "Global Chat" %}</strong><small>{% trans "Real-time hamjamiyat" %}</small></span></a>
+                        <a class="nav-dropdown-item" href="{% url 'community:list' %}">{% icon "help-circle" 18 %}<span><strong>Q&A</strong><small>{% trans "Savollar va professional javoblar" %}</small></span></a>
+                        <a class="nav-dropdown-item" href="{% url 'leaderboard:index' %}">{% icon "trophy" 18 %}<span><strong>{% trans "Leaderboard" %}</strong><small>{% trans "XP bo‘yicha reyting" %}</small></span></a>
+                    </div>
+                </div>
+                {% endif %}
+                <a class="nav-link {% if '/help/' in request.path %}active{% endif %}" href="{% url 'core:help' %}">{% trans "Yordam" %}</a>
+                {% if request.user.is_authenticated and request.user.is_teacher %}
+                <a class="nav-link {% if '/teacher/' in request.path %}active{% endif %}" href="{% url 'teacher:dashboard' %}">{% icon "book-open" 15 %} {% trans "Ustozlar" %}</a>
+                {% endif %}
+                {% if request.user.is_authenticated and request.user.is_administrator %}
+                <a class="nav-link {% if '/control-panel/' in request.path %}active{% endif %}" href="{% url 'control_panel:overview' %}">{% icon "shield" 15 %} {% trans "Admin panel" %}</a>
+                {% endif %}
+            </div>
+
+            <div class="nav-actions">
+                <button type="button" class="icon-button desktop-only" data-open-search aria-label="{% trans 'Qidirish' %}">{% icon "search" 18 %}</button>
+                <form method="post" action="{% url 'core:set_language' %}" class="desktop-only">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <label class="sr-only" for="language-switcher">{% trans "Til" %}</label>
+                    <select id="language-switcher" name="language" class="glass-input glass-select" data-language-switcher style="min-height:36px;padding:.35rem 1.8rem .35rem .6rem;font-size:.68rem;width:auto;border-radius:9px;">
+                        {% for code, name in available_languages %}
+                            <option value="{{ code }}" {% if code == current_language %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                <button type="button" class="icon-button" data-theme-toggle aria-label="{% trans 'Mavzuni almashtirish' %}">
+                    <span data-theme-icon="dark" hidden>{% icon "sun" 18 %}</span>
+                    <span data-theme-icon="light" hidden>{% icon "monitor" 18 %}</span>
+                    <span data-theme-icon="system" hidden>{% icon "moon" 18 %}</span>
+                </button>
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'notifications:list' %}" class="icon-button" aria-label="{% trans 'Bildirishnomalar' %}">
+                        {% icon "bell" 18 %}
+                        <span class="notification-dot" data-notification-count {% if not unread_notifications %}hidden{% endif %}>{{ unread_notifications }}</span>
+                    </a>
+                    <div class="nav-dropdown desktop-only" x-data="{ open: false }" @keydown.escape.window="open = false">
+                        <button type="button" class="user-chip" @click="open = !open" :aria-expanded="open" aria-label="{% trans 'Profil menyusi' %}">
+                            <span class="avatar sm">
+                                {% if request.user.avatar_url %}<img src="{{ request.user.avatar_url }}" alt="">{% else %}{{ request.user.initials }}{% endif %}
+                            </span>
+                            <span class="text-left">
+                                <small>{{ request.user.username|truncatechars:14 }}</small>
+                                <span class="mini">{% if user_xp and user_xp.rank %}{{ user_xp.rank.name }}{% else %}{% trans "Newbie" %}{% endif %}</span>
+                            </span>
+                            {% icon "chevron-down" 12 %}
+                        </button>
+                        <div class="nav-dropdown-panel" x-show="open" x-cloak x-transition.opacity style="left:auto;right:0;transform:none;width:260px;">
+                            <div style="padding:.7rem;border-bottom:1px solid var(--line);margin-bottom:.3rem;">
+                                <strong style="font-size:.82rem;display:block;">{{ request.user.display_name }}</strong>
+                                <small class="text-muted" style="font-size:.65rem;">{{ user_xp.total_xp|default:0 }} XP • {{ request.user.email }}</small>
+                            </div>
+                            <a class="nav-dropdown-item" href="{% url 'dashboard:home' %}">{% icon "grid" 17 %}<span><strong>{% trans "Dashboard" %}</strong><small>{% trans "Progress va tavsiyalar" %}</small></span></a>
+                            <a class="nav-dropdown-item" href="{% url 'dashboard:profile' request.user.username %}">{% icon "user" 17 %}<span><strong>{% trans "Profil" %}</strong><small>@{{ request.user.username }}</small></span></a>
+                            {% if not request.user.is_teacher and not request.user.is_administrator %}
+                            <a class="nav-dropdown-item" href="{% url 'accounts:teacher_apply' %}">{% icon "graduation-cap" 17 %}<span><strong>{% trans "Ustoz bo‘lish" %}</strong><small>{% trans "Anketa yuborish" %}</small></span></a>
+                            {% endif %}
+                            <a class="nav-dropdown-item" href="{% url 'gamification:achievements' %}">{% icon "award" 17 %}<span><strong>{% trans "Achievements" %}</strong><small>{% trans "Natijalar" %}</small></span></a>
+                            <a class="nav-dropdown-item" href="{% url 'certificates:list' %}">{% icon "award" 17 %}<span><strong>{% trans "Sertifikatlar" %}</strong><small>{% trans "PDF va QR verifikatsiya" %}</small></span></a>
+                            <a class="nav-dropdown-item" href="{% url 'dashboard:settings' %}">{% icon "settings" 17 %}<span><strong>{% trans "Sozlamalar" %}</strong><small>{% trans "Profil, xavfsizlik, til" %}</small></span></a>
+                            {% if request.user.is_teacher %}
+                            <a class="nav-dropdown-item" href="{% url 'teacher:dashboard' %}">{% icon "book-open" 17 %}<span><strong>{% trans "Ustozlar" %}</strong><small>{% trans "Mening kurslarim" %}</small></span></a>
+                            {% endif %}
+                            {% if request.user.is_administrator %}
+                            <a class="nav-dropdown-item" href="{% url 'control_panel:overview' %}">{% icon "shield" 17 %}<span><strong>{% trans "Admin panel" %}</strong><small>{% trans "Administrator paneli" %}</small></span></a>
+                            {% endif %}
+                            <hr class="glass-divider" style="margin:.45rem 0;">
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="nav-dropdown-item w-full" style="border:0;background:none;color:inherit;text-align:left;">{% icon "log-out" 17 %}<span><strong>{% trans "Chiqish" %}</strong><small>{% trans "Xavfsiz sessiyani yopish" %}</small></span></button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm desktop-only">{% trans "Kirish" %}</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">{% trans "Boshlash" %}</a>
+                {% endif %}
+                <button type="button" class="icon-button mobile-toggle" @click="mobile = !mobile" :aria-expanded="mobile" aria-label="{% trans 'Menyu' %}">{% icon "menu" 20 %}</button>
+            </div>
+
+            <div class="mobile-drawer" x-show="mobile" x-cloak @click.self="mobile = false" x-transition.opacity>
+                <div class="mobile-sheet">
+                    <div class="flex-between mb-2">
+                        <strong style="font-family:var(--font-display);">Virus-Coding</strong>
+                        <button type="button" class="icon-button" @click="mobile = false" aria-label="{% trans 'Yopish' %}">{% icon "x" 20 %}</button>
+                    </div>
+                    <button type="button" class="mobile-link w-full" data-open-search style="border:0;background:none;text-align:left;">{% icon "search" 18 %} {% trans "Qidirish" %}</button>
+                    <a class="mobile-link" href="{% url 'core:courses' %}">{% icon "book-open" 18 %} {% trans "Kurslar" %}</a>
+                    <a class="mobile-link" href="{% url 'core:roadmap' 'frontend' %}">{% icon "layout" 18 %} {% trans "Frontend Roadmap" %}</a>
+                    <a class="mobile-link" href="{% url 'core:roadmap' 'backend' %}">{% icon "server" 18 %} {% trans "Backend Roadmap" %}</a>
+                    <a class="mobile-link" href="{% url 'core:roadmap' 'fullstack' %}">{% icon "layers" 18 %} {% trans "Full Stack Roadmap" %}</a>
+                    {% if request.user.is_authenticated %}
+                    <a class="mobile-link" href="{% url 'coding:playground' %}">{% icon "terminal" 18 %} {% trans "Code Editor" %}</a>
+                    <a class="mobile-link" href="{% url 'coding:challenges' %}">{% icon "code" 18 %} {% trans "Coding Challenges" %}</a>
+                    <a class="mobile-link" href="{% url 'games:list' %}">{% icon "gamepad" 18 %} {% trans "O‘yinlar" %}</a>
+                    <a class="mobile-link" href="{% url 'chat:index' %}">{% icon "message-square" 18 %} {% trans "Chat" %}</a>
+                    <a class="mobile-link" href="{% url 'community:list' %}">{% icon "help-circle" 18 %} {% trans "Q&A" %}</a>
+                    <a class="mobile-link" href="{% url 'leaderboard:index' %}">{% icon "trophy" 18 %} {% trans "Leaderboard" %}</a>
+                    {% endif %}
+                    <a class="mobile-link" href="{% url 'core:help' %}">{% icon "life-buoy" 18 %} {% trans "Yordam" %}</a>
+                    {% if request.user.is_authenticated and request.user.is_teacher %}
+                    <a class="mobile-link" href="{% url 'teacher:dashboard' %}">{% icon "book-open" 18 %} {% trans "Ustozlar — mening kurslarim" %}</a>
+                    {% endif %}
+                    {% if request.user.is_authenticated and request.user.is_administrator %}
+                    <a class="mobile-link" href="{% url 'control_panel:overview' %}">{% icon "shield" 18 %} {% trans "Admin panel" %}</a>
+                    {% endif %}
+                    <hr class="glass-divider">
+                    {% if request.user.is_authenticated %}
+                        <div class="flex gap-2" style="align-items:center;padding:.6rem;">
+                            <span class="avatar sm">{% if request.user.avatar_url %}<img src="{{ request.user.avatar_url }}" alt="">{% else %}{{ request.user.initials }}{% endif %}</span>
+                            <div><strong style="font-size:.8rem;">{{ request.user.username }}</strong><div class="text-muted" style="font-size:.63rem;">{{ user_xp.total_xp|default:0 }} XP</div></div>
+                        </div>
+                        <a class="mobile-link" href="{% url 'dashboard:home' %}">{% icon "grid" 18 %} {% trans "Dashboard" %}</a>
+                        {% if not request.user.is_teacher and not request.user.is_administrator %}
+                        <a class="mobile-link" href="{% url 'accounts:teacher_apply' %}">{% icon "graduation-cap" 18 %} {% trans "Ustoz bo‘lish" %}</a>
+                        {% endif %}
+                        <a class="mobile-link" href="{% url 'dashboard:settings' %}">{% icon "settings" 18 %} {% trans "Sozlamalar" %}</a>
+                        {% if request.user.is_administrator %}
+                        <a class="mobile-link" href="{% url 'control_panel:overview' %}">{% icon "shield" 18 %} {% trans "Control Panel" %}</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'accounts:logout' %}" style="padding:.4rem;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-ghost w-full">{% icon "log-out" 17 %} {% trans "Chiqish" %}</button>
+                        </form>
+                    {% else %}
+                        <div class="flex gap-1 mt-2">
+                            <a href="{% url 'accounts:login' %}" class="btn btn-ghost w-full">{% trans "Kirish" %}</a>
+                            <a href="{% url 'accounts:register' %}" class="btn btn-primary w-full">{% trans "Ro‘yxatdan o‘tish" %}</a>
+                        </div>
+                    {% endif %}
+                    <form method="post" action="{% url 'core:set_language' %}" class="mt-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <label class="form-label" for="mobile-language">{% trans "Til" %}</label>
+                        <select id="mobile-language" name="language" class="glass-input glass-select" data-language-switcher>
+                            {% for code, name in available_languages %}<option value="{{ code }}" {% if code == current_language %}selected{% endif %}>{{ name }}</option>{% endfor %}
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" class="site-main page-enter">
+        {% if language_suggestion %}
+        <div class="container">
+            <div class="language-hint glass-card" role="region" aria-label="{% trans 'Til taklifi' %}">
+                <span class="language-hint-icon">{% icon "globe" 18 %}</span>
+                <div class="language-hint-copy">
+                    <strong>{% trans "Brauzeringiz tili aniqlandi" %}: {{ language_suggestion.name }}</strong>
+                    <span>{% trans "Sayt siz uchun qaysi tilda ochilsin?" %}</span>
+                </div>
+                <div class="language-hint-actions">
+                    <form method="post" action="{% url 'core:set_language' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="language" value="{{ language_suggestion.code }}">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn btn-primary btn-sm">{{ language_suggestion.name }}</button>
+                    </form>
+                    <form method="post" action="{% url 'core:set_language' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="language" value="uz">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn btn-ghost btn-sm">{{ language_suggestion.current_name }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="{% url 'core:home' %}" class="brand">
+                        <span class="brand-logo-wrap"><picture><source srcset="{% static 'images/logo-mark.webp' %}" type="image/webp"><img src="{% static 'images/logo-mark.png' %}" alt="Virus-Coding" loading="lazy"></picture></span>
+                        <span class="brand-copy"><strong>Virus-Coding</strong><span>Code • Build • Innovate</span></span>
+                    </a>
+                    <p>{% trans "Frontend, backend va full stack dasturlashni real loyihalar, testlar va amaliy coding vazifalar bilan o‘rganing." %}</p>
+                    <div class="flex gap-1" style="flex-wrap:wrap;">
+                        <a href="mailto:{{ site_settings.owner_email|default:'virusdev.uz@gmail.com' }}" class="icon-button" aria-label="Email">{% icon "mail" 18 %}</a>
+                        <a href="{{ site_settings.owner_github|default:'https://github.com/virusdevuz' }}" class="icon-button" aria-label="GitHub" target="_blank" rel="noopener noreferrer">{% icon "github" 18 %}</a>
+                        <a href="{{ site_settings.owner_website|default:'https://virusdev.uz/' }}" class="icon-button" aria-label="VirusDev website" target="_blank" rel="noopener noreferrer">{% icon "globe" 18 %}</a>
+                        <a href="tel:+998507164741" class="icon-button" aria-label="Telefon">{% icon "phone" 18 %}</a>
+                        <a href="{% url 'core:contact' %}" class="icon-button" aria-label="{% trans 'Bog‘lanish' %}">{% icon "message-square" 18 %}</a>
+                        <a href="{% url 'core:help' %}" class="icon-button" aria-label="Help">{% icon "help-circle" 18 %}</a>
+                        <a href="{% url 'core:health' %}" class="icon-button" aria-label="Health">{% icon "shield-check" 18 %}</a>
+                    </div>
+                    <p style="font-size:.72rem;margin:.9rem 0 0;color:var(--muted);">
+                        {% trans "Sayt egasi" %}: <a href="{{ site_settings.owner_website|default:'https://virusdev.uz/' }}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">{{ site_settings.owner_name|default:"VirusDev" }}</a>
+                        · <a href="mailto:{{ site_settings.owner_email|default:'virusdev.uz@gmail.com' }}" style="color:var(--cyan);">{{ site_settings.owner_email|default:"virusdev.uz@gmail.com" }}</a>
+                        · <a href="tel:+998507164741" style="color:var(--cyan);">{{ site_settings.owner_phone|default:"+998 (50) 716-47-41" }}</a>
+                    </p>
+                </div>
+                <div class="footer-col">
+                    <h4>{% trans "O‘rganish" %}</h4>
+                    <a href="{% url 'core:courses' %}">{% trans "Barcha kurslar" %}</a>
+                    <a href="{% url 'core:roadmap' 'frontend' %}">{% trans "Frontend" %}</a>
+                    <a href="{% url 'core:roadmap' 'backend' %}">{% trans "Backend" %}</a>
+                    <a href="{% url 'core:roadmap' 'fullstack' %}">{% trans "Full Stack" %}</a>
+                    <a href="{% url 'games:list' %}">{% trans "O‘yinlar" %}</a>
+                </div>
+                <div class="footer-col">
+                    <h4>{% trans "Platforma" %}</h4>
+                    <a href="{% url 'core:about' %}">{% trans "Biz haqimizda" %}</a>
+                    <a href="{% url 'leaderboard:index' %}">{% trans "Leaderboard" %}</a>
+                    <a href="{% url 'community:list' %}">{% trans "Q&A" %}</a>
+                    <a href="{% url 'chat:index' %}">{% trans "Chat" %}</a>
+                    <a href="{% url 'core:help' %}">{% trans "Help Center" %}</a>
+                </div>
+                <div class="footer-col">
+                    <h4>{% trans "Huquqiy" %}</h4>
+                    <a href="{% url 'core:privacy' %}">{% trans "Maxfiylik siyosati" %}</a>
+                    <a href="{% url 'core:terms' %}">{% trans "Foydalanish shartlari" %}</a>
+                    <a href="{% url 'core:contact' %}">{% trans "Bog‘lanish" %}</a>
+                    <a href="{% url 'core:health' %}">{% trans "Tizim holati" %}</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© {% now "Y" %} Virus-Coding. {% trans "Barcha huquqlar himoyalangan." %}</span>
+                <div class="footer-bottom-links">
+                    <span class="status-indicator"><span class="dot online"></span> Code • Build • Innovate</span>
+                    <a href="{% url 'core:privacy' %}">{% trans "Privacy" %}</a>
+                    <a href="{% url 'core:terms' %}">{% trans "Terms" %}</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="search-modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="search-title">
+            <div class="flex-between mb-2">
+                <h3 id="search-title" style="margin:0;">{% trans "Platformadan qidirish" %}</h3>
+                <button type="button" class="icon-button" data-close-search aria-label="{% trans 'Yopish' %}">{% icon "x" 18 %}</button>
+            </div>
+            <form action="{% url 'core:search' %}" method="get">
+                <div class="search-field">
+                    {% icon "search" 20 %}
+                    <input type="search" name="q" placeholder="{% trans 'Kurs, dars, o‘yin yoki savol…' %}" autocomplete="off" required>
+                </div>
+            </form>
+            <div class="flex-between mt-2 text-muted" style="font-size:.65rem;">
+                <span>{% trans "Qidiruv barcha kurs, dars va Q&A bo‘yicha ishlaydi" %}</span>
+                <span class="search-shortcut">/</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite">
+        {% for message in messages %}
+            <div class="toast {{ message.tags|default:'info' }}" data-autohide role="status">
+                <span>{% if message.tags == 'success' %}{% icon "check-circle" 18 %}{% elif message.tags == 'error' %}{% icon "alert-triangle" 18 %}{% else %}{% icon "info" 18 %}{% endif %}</span>
+                <div><strong>{{ message }}</strong></div>
+                <button class="toast-close" type="button" aria-label="{% trans 'Yopish' %}">×</button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <script src="{% static 'vendor/htmx.min.js' %}?v={{ asset_version }}" defer></script>
+    <script src="{% static 'vendor/highlight.min.js' %}?v={{ asset_version }}" defer></script>
+    <script src="{% static 'vendor/alpine.min.js' %}?v={{ asset_version }}" defer></script>
+    <script src="{% static 'js/app.js' %}?v={{ asset_version }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

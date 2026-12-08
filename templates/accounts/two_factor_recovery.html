@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Backup kodlar" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:680px;padding:3rem 0 5rem;">
+    <div class="glass-panel" style="padding:2rem;">
+        <div class="empty-illustration">{% icon "key" 30 %}</div>
+        <h1 class="auth-title text-center">{% trans "Backup kodlar" %}</h1>
+        <p class="text-center text-muted" style="font-size:.82rem;">{% trans "Bu kodlar faqat bir marta ko‘rsatiladi. Har biri bir marta ishlaydi." %}</p>
+        <div class="backup-codes mt-3">
+            {% for code in codes %}<span>{{ code }}</span>{% endfor %}
+        </div>
+        <a href="{% url 'dashboard:settings' %}" class="btn btn-primary btn-block mt-3">{% trans "Saqladim, davom etish" %}</a>
+    </div>
+</div>
+{% endblock %}

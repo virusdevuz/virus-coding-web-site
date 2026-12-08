@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Sertifikat verifikatsiyasi" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:3rem 0 5rem;">
+    <div class="glass-panel verify-panel">
+        {% if certificate %}
+            <div class="empty-illustration" style="{% if not is_valid %}color:var(--danger);background:var(--danger-soft);{% endif %}">{% if is_valid %}{% icon "shield-check" 32 %}{% else %}{% icon "alert-triangle" 32 %}{% endif %}</div>
+            <span class="badge {% if is_valid %}green{% else %}red{% endif %}">{% if is_valid %}{% trans "Haqiqiy sertifikat" %}{% else %}{% trans "Bekor qilingan sertifikat" %}{% endif %}</span>
+            <h1 style="font-size:1.8rem;margin:1rem 0 .6rem;">{% trans "Virus-Coding Certificate" %}</h1>
+            <p class="text-muted" style="font-size:.8rem;">{% trans "Ushbu sertifikat platforma tomonidan berilgan va bazada mavjud." %}</p>
+            <div class="glass-card" style="text-align:left;margin-top:1.2rem;">
+                <div class="flex-between"><span class="text-muted" style="font-size:.7rem;">{% trans "Foydalanuvchi" %}</span><strong>{{ certificate.username }}</strong></div>
+                <hr class="glass-divider">
+                <div class="flex-between"><span class="text-muted" style="font-size:.7rem;">{% trans "Kurs" %}</span><strong style="text-align:right;">{{ certificate.course_title }}</strong></div>
+                <hr class="glass-divider">
+                <div class="flex-between"><span class="text-muted" style="font-size:.7rem;">{% trans "Berilgan sana" %}</span><strong>{{ certificate.issued_at|date:"d.m.Y" }}</strong></div>
+                <hr class="glass-divider">
+                <div class="flex-between"><span class="text-muted" style="font-size:.7rem;">{% trans "Certificate ID" %}</span><span class="mono" style="font-size:.7rem;">{{ certificate.certificate_code }}</span></div>
+                <hr class="glass-divider">
+                <div class="flex-between"><span class="text-muted" style="font-size:.7rem;">{% trans "Verifikatsiya count" %}</span><span>{{ certificate.verification_count }}</span></div>
+            </div>
+            {% if certificate.revoked_at %}<div class="alert error mt-2" style="text-align:left;">{% icon "alert-triangle" 17 %}<div><strong>{% trans "Bekor qilingan" %}</strong><br>{{ certificate.revocation_reason }}</div></div>{% endif %}
+        {% else %}
+            <div class="empty-illustration" style="color:var(--danger);background:var(--danger-soft);">{% icon "x" 32 %}</div>
+            <h1 style="font-size:1.8rem;">{% trans "Sertifikat topilmadi" %}</h1>
+            <p class="text-muted">{% trans "Bu ID bo‘yicha sertifikat bazada mavjud emas. QR yoki havolani tekshiring." %}</p>
+        {% endif %}
+        <a href="{% url 'core:home' %}" class="btn btn-ghost mt-2">{% trans "Bosh sahifa" %}</a>
+    </div>
+</div>
+{% endblock %}

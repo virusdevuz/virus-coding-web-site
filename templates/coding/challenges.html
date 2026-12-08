@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Coding Challenges" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+    <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>{% trans "Challenges" %}</span></div>
+    <span class="eyebrow">{% trans "Practice Arena" %}</span>
+    <h1>{% trans "Coding Challenges" %}</h1>
+    <p>{% trans "Har bir vazifa serverda haqiqiy test case’lar bilan tekshiriladi. Barcha tillarda xavfsiz sandbox tugmalari mavjud." %}</p>
+</div></section>
+<section class="section-tight">
+    <div class="container">
+        <form method="get" class="glass-panel" style="padding:1rem;margin-bottom:1.4rem;">
+            <div class="flex gap-1" style="flex-wrap:wrap;">
+                <div class="search-inline" style="margin:0;max-width:350px;flex:1;">{% icon "search" 16 %}<input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Vazifa qidirish…' %}" style="padding-left:2.6rem;"></div>
+                <select name="difficulty" class="glass-input glass-select" style="max-width:150px;">{% for value,label in difficulties %}<option value="{{ value }}" {% if selected_difficulty == value %}selected{% endif %}>{{ label }}</option>{% endfor %}<option value="">{% trans "Barcha darajalar" %}</option></select>
+                <select name="language" class="glass-input glass-select" style="max-width:160px;"><option value="">{% trans "Barcha tillar" %}</option>{% for value,label in languages %}<option value="{{ value }}" {% if selected_language == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                <button class="btn btn-primary" type="submit">{% icon "filter" 15 %} {% trans "Filtrlash" %}</button>
+            </div>
+        </form>
+        <div class="flex-between mb-2"><p class="text-muted" style="font-size:.72rem;margin:0;"><strong>{{ page_obj.paginator.count }}</strong> {% trans "vazifa topildi" %}</p><a href="{% url 'coding:playground' %}" class="btn btn-ghost btn-sm">{% icon "maximize" 14 %} {% trans "Playground" %}</a></div>
+        <div class="grid-2">
+            {% for task in tasks %}
+            <article class="glass-card hover" style="display:flex;gap:.9rem;align-items:flex-start;flex-wrap:wrap;">
+                <div class="course-glyph" style="--accent:{% if task.difficulty == 'easy' %}#22C55E{% elif task.difficulty == 'medium' %}#F59E0B{% else %}#EF4444{% endif %};">{{ task.get_language_display|slice:":2"|upper }}</div>
+                <div style="flex:1;min-width:200px;">
+                    <div class="flex gap-1 mb-1" style="flex-wrap:wrap;align-items:center;">
+                        <span class="badge {% if task.difficulty == 'easy' %}green{% elif task.difficulty == 'medium' %}amber{% else %}red{% endif %}">{{ task.get_difficulty_display }}</span>
+                        <span class="badge">{{ task.get_language_display }}</span>
+                        {% if task.pk in solved %}<span class="badge green">{% icon "check" 12 %} {% trans "Solved" %}</span>{% endif %}
+                    </div>
+                    <h3 style="font-size:.9rem;margin-bottom:.25rem;"><a href="{% url 'coding:editor' task.pk %}">{{ task.title }}</a></h3>
+                    <p class="text-muted" style="font-size:.68rem;margin:0;">{{ task.lesson.course.title }} · {{ task.lesson.title|truncatechars:40 }}</p>
+                </div>
+                <div style="text-align:right;margin-left:auto;">
+                    <span class="text-cyan mono" style="font-size:.68rem;">+{{ task.xp_reward }} XP</span>
+                    <a href="{% url 'coding:editor' task.pk %}" class="btn btn-primary btn-sm mt-1" style="display:flex;">{% trans "Kod yozish" %} {% icon "arrow-right" 13 %}</a>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state glass-card" style="grid-column:1/-1;"><div class="empty-icon">{% icon "code" 28 %}</div><h3>{% trans "Vazifa topilmadi" %}</h3></div>
+            {% endfor %}
+        </div>
+        {% include "partials/pagination.html" %}
+    </div>
+</section>
+{% endblock %}

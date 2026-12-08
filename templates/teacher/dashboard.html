@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Ustozlar" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1100px;">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+        <div>
+            <span class="eyebrow">{% trans "Ustozlar" %}</span>
+            <h1 style="font-size:1.9rem;margin:0;">{% trans "Mening kurslarim" %}</h1>
+            <p class="text-muted" style="font-size:.8rem;margin:.35rem 0 0;">{% trans "Kurs yaratish uchun anketa to‘ldiring. Admin tasdiqlagach kurs saytda e’lon qilinadi." %}</p>
+        </div>
+        <a href="{% url 'teacher:course_create' %}" class="btn btn-primary">{% icon "plus" 16 %} {% trans "Yangi kurs yaratish" %}</a>
+    </div>
+
+    <div class="grid-2">
+        {% for submission in submissions %}
+        <article class="glass-card">
+            <div class="flex-between mb-2" style="align-items:flex-start;gap:.7rem;">
+                <div>
+                    <h2 style="font-size:1.05rem;margin:0;">{{ submission.title }}</h2>
+                    <small class="small-meta">{{ submission.created_at|date:"d.m.Y H:i" }} · {{ submission.total_hours }} {% trans "soat" %} · {{ submission.get_category_display }}</small>
+                </div>
+                <span class="badge {% if submission.status == 'approved' %}green{% elif submission.status == 'pending' %}amber{% else %}red{% endif %}">{{ submission.get_status_display }}</span>
+            </div>
+            <p style="font-size:.78rem;color:var(--muted);">{{ submission.goal|truncatechars:220 }}</p>
+            {% if submission.admin_note %}<div class="alert warning" style="font-size:.74rem;">{% icon "info" 15 %}<div><strong>{% trans "Admin izohi" %}:</strong> {{ submission.admin_note }}</div></div>{% endif %}
+            <div class="flex gap-1" style="flex-wrap:wrap;">
+                {% if submission.status != 'approved' %}<a href="{% url 'teacher:course_edit' submission.pk %}" class="btn btn-ghost btn-sm">{% icon "edit" 14 %} {% trans "Tahrirlash" %}</a>{% endif %}
+                {% if submission.course %}<a href="{% url 'core:course_detail' submission.course.slug %}" class="btn btn-ghost btn-sm">{% icon "external-link" 14 %} {% trans "Kursni ko‘rish" %}</a>{% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <div class="glass-card" style="grid-column:1/-1;text-align:center;padding:2.5rem;">
+            <div class="empty-illustration">{% icon "book-open" 28 %}</div>
+            <h2 style="font-size:1.2rem;">{% trans "Hali kursingiz yo‘q" %}</h2>
+            <p class="text-muted" style="font-size:.8rem;">{% trans "Birinchi kursingizni yaratib, admin tekshiruviga yuboring." %}</p>
+            <a href="{% url 'teacher:course_create' %}" class="btn btn-primary">{% icon "plus" 16 %} {% trans "Kurs yaratish" %}</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

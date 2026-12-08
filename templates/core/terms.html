@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Foydalanish shartlari" %} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container narrow"><span class="eyebrow">Legal</span><h1>{% trans "Foydalanish shartlari" %}</h1><p>{% trans "Oxirgi yangilanish" %}: {{ updated }}</p></div></section>
+<section class="section-tight"><div class="container narrow"><div class="glass-panel prose" style="padding:clamp(1.5rem,4vw,2.5rem);">
+<h2>1. {% trans "Hisob va xavfsizlik" %}</h2>
+<p>{% trans "Siz hisob ma’lumotlari, parol va 2FA backup kodlarining maxfiyligiga javobgarsiz. Boshqa shaxs nomidan hisob yaratish yoki platformaga ruxsatsiz kirish taqiqlanadi." %}</p>
+<h2>2. {% trans "Ta’lim kontenti" %}</h2>
+<p>{% trans "Darslar, testlar va coding vazifalar shaxsiy o‘rganish uchun taqdim etiladi. Kontentni ruxsatsiz tijoriy tarqatish, nusxalash yoki platforma xavfsizligini buzish taqiqlanadi." %}</p>
+<h2>3. {% trans "Kod topshirish va chat" %}</h2>
+<p>{% trans "Foydalanuvchi yozgan kod va xabarlar ishonchsiz input sifatida qayta ishlanadi. Zararli kod, spam, haqorat, shaxsiy ma’lumotlarni tarqatish va fishing havolalari bloklanadi. Moderatsiya qoidalari qo‘llanadi." %}</p>
+<h2>4. {% trans "Sertifikatlar" %}</h2>
+<p>{% trans "Sertifikat kursni to‘liq yakunlagan foydalanuvchiga beriladi. Har bir sertifikat unikal ID va QR orqali tekshiriladi. Firibgarlik aniqlansa, sertifikat bekor qilinishi mumkin." %}</p>
+<h2>5. {% trans "Javobgarlik chegarasi" %}</h2>
+<p>{% trans "Platforma o‘quv materiallarini aniq va foydali saqlashga harakat qiladi, ammo tashqi xizmatlar (cloud baza, SMTP, OAuth, code execution) uzilishi mumkin. Bunday holatda xizmat vaqtincha 503 maintenance rejimida ishlaydi." %}</p>
+<h2>6. {% trans "O‘zgarishlar" %}</h2>
+<p>{% trans "Shartlar yangilanganda sahifada yangilanish sanasi ko‘rsatiladi. Platformadan foydalanishda davom etish yangi shartlarga rozilik hisoblanadi." %}</p>
+</div></div></section>
+{% endblock %}

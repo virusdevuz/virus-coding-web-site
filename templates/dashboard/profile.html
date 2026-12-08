@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ profile_user.display_name }} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+    <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %}<span>@{{ profile_user.username }}</span></div>
+</div></section>
+<section class="section-tight" style="padding-top:0;"><div class="container">
+    <div class="glass-panel profile-header">
+        <div class="avatar-ring">
+            {% include "partials/avatar.html" with avatar_url=profile_user.avatar_url name=profile_user.display_name size="xl" %}
+        </div>
+        <div class="profile-main">
+            <div class="flex gap-1" style="align-items:center;flex-wrap:wrap;">
+                <h1>{{ profile_user.display_name }}</h1>
+                {% if online %}<span class="badge green"><span class="dot online"></span> {% trans "Online" %}</span>{% endif %}
+                {% if profile_user.is_staff %}<span class="badge purple">{% trans "Staff" %}</span>{% endif %}
+            </div>
+            <div class="text-muted" style="font-size:.8rem;">@{{ profile_user.username }} {% if profile and profile.country %}· {{ profile.country }}{% endif %}</div>
+            {% if profile and profile.bio %}<p class="profile-bio mt-1">{{ profile.bio }}</p>{% endif %}
+            <div class="profile-links">
+                {% if profile.website %}<a class="badge" href="{{ profile.website }}" rel="noopener noreferrer nofollow" target="_blank">{% icon "external-link" 12 %} {% trans "Website" %}</a>{% endif %}
+                {% if profile.github %}<a class="badge" href="{{ profile.github }}" rel="noopener noreferrer nofollow" target="_blank">{% icon "github" 12 %} GitHub</a>{% endif %}
+                {% if is_own %}<a href="{% url 'dashboard:settings' %}" class="btn btn-ghost btn-sm">{% icon "settings" 14 %} {% trans "Profilni tahrirlash" %}</a>{% endif %}
+            </div>
+        </div>
+        <div class="profile-stats">
+            <div class="profile-stat"><strong>{{ user_xp.total_xp|default:0 }}</strong><span>XP</span></div>
+            <div class="profile-stat"><strong>{% if user_xp.rank %}{{ user_xp.rank.name }}{% else %}{% trans "Newbie" %}{% endif %}</strong><span>{% trans "Daraja" %}</span></div>
+            <div class="profile-stat"><strong>{{ completed_courses|length }}</strong><span>{% trans "Kurslar" %}</span></div>
+            <div class="profile-stat"><strong>{{ certificates_count }}</strong><span>{% trans "Sertifikatlar" %}</span></div>
+        </div>
+    </div>
+
+    <div class="glass-card mt-2" style="padding:1.2rem;">
+        <div class="flex-between mb-2"><h2 style="font-size:.95rem;margin:0;">{% trans "Profil ma’lumotlari" %}</h2>{% if is_own %}<a href="{% url 'dashboard:settings' %}" class="link-arrow" style="font-size:.68rem;">{% trans "Tahrirlash" %} {% icon "arrow-right" 12 %}</a>{% endif %}</div>
+        <div class="profile-info-grid">
+            <div>
+                {% if profile and profile.show_contact_info %}
+                <div class="profile-info-row"><span class="profile-info-label">Email</span><a href="mailto:{{ profile_user.email }}">{{ profile_user.email }}</a></div>
+                {% if profile.phone %}<div class="profile-info-row"><span class="profile-info-label">{% trans "Telefon" %}</span><a href="tel:{{ profile.phone }}">{{ profile.phone }}</a></div>{% endif %}
+                {% if profile.public_birth_date %}<div class="profile-info-row"><span class="profile-info-label">{% trans "Tug‘ilgan sana" %}</span><span>{{ profile.public_birth_date }}</span></div>{% endif %}
+                {% else %}
+                <p class="small-meta">{% trans "Foydalanuvchi email, telefon va tug‘ilgan sanani ommaviy profilda yashirgan." %}</p>
+                {% endif %}
+                <div class="profile-info-row"><span class="profile-info-label">{% trans "Davlat" %}</span><span>{% if profile and profile.country %}{{ profile.country }}{% else %}—{% endif %}</span></div>
+                <div class="profile-info-row"><span class="profile-info-label">{% trans "Daraja" %}</span><span>{% if user_xp and user_xp.rank %}{{ user_xp.rank.name }}{% else %}{% trans "Newbie" %}{% endif %}</span></div>
+            </div>
+            <div>
+                <div class="small-meta" style="margin-bottom:.4rem;">{% trans "Malaka va ko‘nikmalar" %}</div>
+                {% if profile and profile.skill_list %}
+                <div class="skill-chips">{% for skill in profile.skill_list %}<span class="skill-chip">{{ skill }}</span>{% endfor %}</div>
+                {% else %}<p class="small-meta">{% trans "Hali malaka kiritilmagan." %}</p>{% endif %}
+                {% if profile and profile.bio %}<div class="small-meta" style="margin-top:1rem;">{% trans "O‘zi haqida" %}</div><p class="profile-bio" style="margin:.25rem 0 0;">{{ profile.bio }}</p>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if is_own and not request.user.is_administrator %}
+    <div class="glass-card mt-2" style="padding:1.2rem;">
+        <div class="flex-between" style="flex-wrap:wrap;gap:.8rem;align-items:flex-start;">
+            <div>
+                <span class="eyebrow">{% trans "Ustozlik" %}</span>
+                <h2 style="font-size:.95rem;margin:.25rem 0 .2rem;">{% trans "Ustoz bo‘lish anketasi" %}</h2>
+                {% if request.user.is_teacher %}
+                <p class="small-meta" style="margin:0;">{% trans "Siz ustozlik huquqiga egasiz. Kurslaringizni ustozlar panelidan boshqaring." %}</p>
+                {% elif own_teacher_application %}
+                <p class="small-meta" style="margin:0;">{% trans "Anketangiz holati va tarixini shu yerda kuzatishingiz mumkin." %}</p>
+                {% else %}
+                <p class="small-meta" style="margin:0;">{% trans "Bilimingizni ulashish uchun ustozlik anketasini to‘ldiring." %}</p>
+                {% endif %}
+            </div>
+            {% if request.user.is_teacher %}
+            <span class="badge green">{% trans "Ustoz" %}</span>
+            {% elif own_teacher_application %}
+            <span class="badge {% if own_teacher_application.status == 'accepted' %}green{% elif own_teacher_application.status == 'pending' %}amber{% else %}red{% endif %}">{{ own_teacher_application.get_status_display }}</span>
+            {% endif %}
+        </div>
+        {% if own_teacher_application and own_teacher_application.status == 'rejected' %}
+        <div class="alert warning" style="font-size:.72rem;margin-top:.7rem;">{% icon "info" 14 %}<div>{{ own_teacher_application.rejection_reason|truncatechars:220 }}</div></div>
+        {% endif %}
+        <div class="btn-group mt-2">
+            {% if request.user.is_teacher %}
+            <a href="{% url 'teacher:dashboard' %}" class="btn btn-primary btn-sm">{% icon "book-open" 14 %} {% trans "Ustozlar paneli" %}</a>
+            {% else %}
+            <a href="{% url 'accounts:teacher_apply' %}" class="btn {% if own_teacher_application %}btn-ghost{% else %}btn-primary{% endif %} btn-sm">{% if own_teacher_application %}{% trans "Anketani ko‘rish" %}{% else %}{% trans "Anketa to‘ldirish" %}{% endif %} {% icon "arrow-right" 13 %}</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="glass-card mt-2 heatmap-card">
+        <div class="flex-between heatmap-head">
+            <div>
+                <h2 style="font-size:.95rem;margin:0;">{% trans "Faollik" %}</h2>
+                <p class="small-meta" style="margin:.25rem 0 0;">{% trans "So‘nggi 6 oy davomidagi kunlik faollik" %}</p>
+            </div>
+            <div class="heatmap-summary">
+                <div><strong>{{ activity.total }}</strong><span>{% trans "ta amal" %}</span></div>
+                <div><strong>{{ activity.active_days }}</strong><span>{% trans "faol kun" %}</span></div>
+                <div><strong>{{ activity.total_minutes }}</strong><span>{% trans "daq." %}</span></div>
+            </div>
+        </div>
+        <div class="heatmap-scroll">
+            <div class="heatmap">
+                <div class="heatmap-weekdays" aria-hidden="true">
+                    <span>{% trans "Du" %}</span><span></span><span>{% trans "Cho" %}</span><span></span><span>{% trans "Ju" %}</span><span></span><span></span>
+                </div>
+                <div class="heatmap-body">
+                    <div class="heatmap-months" aria-hidden="true">
+                        {% for week in activity.weeks %}<span class="heatmap-month">{% if week.month_label %}{{ week.month_label }}{% endif %}</span>{% endfor %}
+                    </div>
+                    <div class="heatmap-grid" role="img" aria-label="{% trans 'Kunlik faollik kalendari' %}">
+                        {% for week in activity.weeks %}
+                        <div class="heatmap-week">
+                            {% for day in week.days %}
+                            {% if day.empty %}<span class="heatmap-day level-0 empty"></span>{% else %}<span class="heatmap-day level-{{ day.level }}" title="{{ day.date|date:'d.m.Y' }} — {{ day.count }} {% trans 'ta amal' %}{% if day.minutes %} · {{ day.minutes }} {% trans 'daq.' %}{% endif %}"></span>{% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="heatmap-foot">
+            <span class="small-meta">{% trans "Har bir katak — bir kun. Rang yorqinlashgani sari faollik ortadi." %}</span>
+            <div class="heatmap-legend"><span>{% trans "Kam" %}</span><i class="heatmap-day level-0"></i><i class="heatmap-day level-1"></i><i class="heatmap-day level-2"></i><i class="heatmap-day level-3"></i><i class="heatmap-day level-4"></i><span>{% trans "Ko‘p" %}</span></div>
+        </div>
+    </div>
+
+    <div class="grid-2 mt-2" style="align-items:start;">
+        <div>
+            <div class="glass-card">
+                <h2 style="font-size:.95rem;">{% trans "Achievements" %}</h2>
+                <div class="achievement-grid" style="grid-template-columns:repeat(3,1fr);">
+                    {% for item in achievements %}
+                    <div class="glass-card achievement-card" style="padding:.8rem;--badge-color:{{ item.achievement.color }};">
+                        <div class="achievement-icon" style="width:38px;height:38px;border-radius:10px;">{% icon item.achievement.icon 18 %}</div>
+                        <h3 style="font-size:.64rem;">{{ item.achievement.title|truncatechars:20 }}</h3>
+                    </div>
+                    {% empty %}<p class="small-meta" style="grid-column:1/-1;">{% trans "Hali achievement ochilmagan." %}</p>{% endfor %}
+                </div>
+            </div>
+            <div class="glass-card mt-2">
+                <h2 style="font-size:.95rem;">{% trans "Faol savollar" %}</h2>
+                {% for question in questions %}<a href="{% url 'community:detail' question.slug %}" class="continue-card"><span class="course-icon">{% icon "help-circle" 15 %}</span><div><strong style="font-size:.72rem;">{{ question.title|truncatechars:48 }}</strong><small>{{ question.answer_count }} {% trans "javob" %} · {{ question.vote_count }} {% trans "ovoz" %}</small></div></a>{% empty %}<p class="small-meta">{% trans "Savollar yo‘q." %}</p>{% endfor %}
+            </div>
+        </div>
+        <div>
+            <div class="glass-card">
+                <h2 style="font-size:.95rem;">{% trans "Sertifikatlar" %}</h2>
+                {% for certificate in certificates %}<a href="{% url 'certificates:verify' certificate.certificate_id %}" class="continue-card"><span class="course-icon">{% icon "award" 15 %}</span><div><strong style="font-size:.74rem;">{{ certificate.course_title }}</strong><small>{{ certificate.certificate_code }} · {{ certificate.issued_at|date:"d.m.Y" }}</small></div>{% icon "external-link" 14 %}</a>{% empty %}<p class="small-meta">{% trans "Hali sertifikat olinmagan." %}</p>{% endfor %}
+            </div>
+            <div class="glass-card mt-2">
+                <h2 style="font-size:.95rem;">{% trans "Yakunlangan kurslar" %}</h2>
+                {% for enrollment in completed_courses %}<a href="{% url 'core:course_detail' enrollment.course.slug %}" class="continue-card"><span class="course-icon">{% icon enrollment.course.icon 16 %}</span><div><strong style="font-size:.74rem;">{{ enrollment.course.title }}</strong><small>{{ enrollment.completed_at|date:"d.m.Y" }}</small></div>{% icon "check-circle" 15 %}</a>{% empty %}<p class="small-meta">{% trans "Hali kurs yakunlanmagan." %}</p>{% endfor %}
+            </div>
+            {% if not is_own %}
+            <div class="glass-card mt-2">
+                <h2 style="font-size:.95rem;">{% trans "Aloqa" %}</h2>
+                {% if blocked %}
+                    <div class="alert warning" style="font-size:.74rem;">{% icon "lock" 16 %}<div>{% trans "Siz yoki bu foydalanuvchi bloklangan. Aloqa yopilgan." %}</div></div>
+                    <form method="post" action="{% url 'chat:unblock_user' profile_user.uuid %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% trans "Unblock" %}</button></form>
+                {% elif can_message %}
+                    <p style="font-size:.74rem;color:var(--muted);">{% trans "Shaxsiy suhbat so‘rovi yuboring. Qabul qilinmaguncha xabar yuborilmaydi." %}</p>
+                    <form method="post" action="{% url 'chat:start_request' %}">{% csrf_token %}<input type="hidden" name="username" value="{{ profile_user.username }}"><div class="form-group"><textarea class="glass-input" name="message" rows="2" maxlength="500" placeholder="{% trans 'Qisqa tanishuv xabari…' %}"></textarea></div><button class="btn btn-primary btn-sm" type="submit">{% trans "So‘rov yuborish" %}</button></form>
+                {% else %}
+                    <p class="small-meta">{% trans "Bu foydalanuvchi shaxsiy xabarlar uchun ochiq emas." %}</p>
+                {% endif %}
+                {% if not blocked %}
+                <form method="post" action="{% url 'chat:block_user' profile_user.uuid %}" class="mt-1">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-danger btn-sm" type="submit">{% trans "Bloklash" %}</button></form>
+                {% endif %}
+            </div>
+            {% endif %}
+            <div class="glass-card mt-2"><p class="small-meta">{% trans "Aloqa ma’lumotlari profil egasi ruxsat bergan bo‘lsa ko‘rsatiladi. Maxfiylik sozlamalarini profil egasi boshqaradi." %}</p></div>
+        </div>
+    </div>
+</div></section>
+{% endblock %}

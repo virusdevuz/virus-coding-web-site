@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Xabar so‘rovlari" %} — Chat — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1000px;">
+    <div class="breadcrumbs"><a href="{% url 'chat:index' %}">Chat</a> {% icon "chevron-right" 12 %}<span>{% trans "So‘rovlar" %}</span></div>
+    <div class="flex-between mb-3"><div><span class="eyebrow">{% trans "Private messaging" %}</span><h1 style="font-size:1.8rem;margin:0;">{% trans "Shaxsiy xabar so‘rovlari" %}</h1><p class="text-muted" style="font-size:.8rem;margin:.3rem 0 0;">{% trans "Noma’lum foydalanuvchilar avval so‘rov yuboradi. Siz qabul qilguningizcha suhbat ochilmaydi." %}</p></div></div>
+    <div class="chat-requests-grid">
+        <div class="glass-panel" style="padding:1.1rem;">
+            <h2 style="font-size:1rem;">{% icon "mail" 17 %} {% trans "Kelgan so‘rovlar" %}</h2>
+            {% for item in incoming %}
+            <div class="request-card">
+                <div class="flex-between"><div class="user-cell">{% include "partials/avatar.html" with name=item.other_user.username size="sm" %}<div class="info"><strong>{{ item.other_user.username|default:"Deleted user" }}</strong><small>{{ item.created_at|timesince }} {% trans "oldin" %}</small></div></div><span class="badge {% if item.status == 'pending' %}amber{% elif item.status == 'accepted' %}green{% else %}red{% endif %}">{{ item.get_status_display }}</span></div>
+                {% if item.message %}<p style="font-size:.72rem;color:var(--muted);margin:.6rem 0;">{{ item.message }}</p>{% endif %}
+                {% if item.status == 'pending' %}
+                <form method="post" action="{% url 'chat:respond_request' item.pk %}" class="flex gap-1">
+                    {% csrf_token %}
+                    <button class="btn btn-success btn-sm" name="action" value="accept" type="submit">{% trans "Qabul qilish" %}</button>
+                    <button class="btn btn-danger btn-sm" name="action" value="reject" type="submit">{% trans "Rad etish" %}</button>
+                </form>
+                {% elif item.status == 'accepted' %}
+                <a href="{% url 'chat:index' %}" class="btn btn-ghost btn-sm mt-1">{% trans "Chatga o‘tish" %}</a>
+                {% endif %}
+            </div>
+            {% empty %}<p class="small-meta">{% trans "Kelgan so‘rovlar yo‘q." %}</p>{% endfor %}
+        </div>
+        <div>
+            <div class="glass-panel" style="padding:1.1rem;">
+                <h2 style="font-size:1rem;">{% icon "send" 17 %} {% trans "Yangi so‘rov" %}</h2>
+                <form method="post" action="{% url 'chat:start_request' %}">
+                    {% csrf_token %}
+                    <div class="form-group"><label class="form-label" for="username">Username</label><input class="glass-input" id="username" name="username" placeholder="masalan: ali_coder" required></div>
+                    <div class="form-group"><label class="form-label" for="message">{% trans "Qisqa xabar" %}</label><textarea class="glass-input" id="message" name="message" rows="3" maxlength="500" placeholder="{% trans 'Tanishuv yoki savol…' %}"></textarea></div>
+                    <button class="btn btn-primary w-full" type="submit">{% trans "So‘rov yuborish" %}</button>
+                </form>
+            </div>
+            <div class="glass-panel mt-2" style="padding:1.1rem;">
+                <h2 style="font-size:1rem;">{% trans "Yuborilgan so‘rovlar" %}</h2>
+                {% for item in outgoing %}
+                <div class="request-card"><div class="flex-between"><div class="user-cell">{% include "partials/avatar.html" with name=item.other_user.username size="sm" %}<div class="info"><strong>{{ item.other_user.username|default:"Deleted user" }}</strong><small>{{ item.created_at|timesince }} {% trans "oldin" %}</small></div></div><span class="badge {% if item.status == 'pending' %}amber{% elif item.status == 'accepted' %}green{% else %}red{% endif %}">{{ item.get_status_display }}</span></div></div>
+                {% empty %}<p class="small-meta">{% trans "Hali so‘rov yuborilmagan." %}</p>{% endfor %}
+            </div>
+            <div class="glass-panel mt-2" style="padding:1.1rem;">
+                <h2 style="font-size:1rem;">{% icon "volume-x" 17 %} {% trans "Bloklanganlar" %}</h2>
+                {% for blocked in blocked_users %}
+                <div class="request-card"><div class="flex-between"><strong style="font-size:.75rem;">{{ blocked.username }}</strong><form method="post" action="{% url 'chat:unblock_user' blocked.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-ghost btn-sm" type="submit">{% trans "Unblock" %}</button></form></div></div>
+                {% empty %}<p class="small-meta">{% trans "Bloklangan foydalanuvchi yo‘q." %}</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

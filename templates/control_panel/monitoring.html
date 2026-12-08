@@ -1,0 +1,17 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Monitoring{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Database monitoring" %}</h1><p>{% trans "Strict health, Redis va so‘nggi snapshotlar." %}</p></div><form method="post" action="{% url 'control_panel:health_refresh' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% icon "refresh" 14 %} Refresh</button></form></div>
+<div class="panel-stat-grid">
+    <div class="glass-card panel-stat"><div class="label">TiDB — main</div><div class="value" style="font-size:1.2rem;"><span class="status-pill {{ snapshot.databases.default }}">{{ snapshot.databases.default|upper }}</span></div></div>
+    <div class="glass-card panel-stat"><div class="label">Neon — auth</div><div class="value" style="font-size:1.2rem;"><span class="status-pill {{ snapshot.databases.auth }}">{{ snapshot.databases.auth|upper }}</span></div></div>
+    <div class="glass-card panel-stat"><div class="label">Redis</div><div class="value" style="font-size:1.2rem;"><span class="status-pill {{ redis_status }}">{{ redis_status|upper }}</span></div></div>
+    <div class="glass-card panel-stat"><div class="label">{% trans "Strict mode" %}</div><div class="value" style="font-size:1.2rem;"><span class="status-pill up">ENABLED</span></div><div class="small-meta">503 if either DB fails</div></div>
+</div>
+<div class="panel-grid-2 mt-2">
+    <div class="glass-card panel-card"><h2>{% icon "database" 16 %} {% trans "Health snapshotlar" %}</h2><div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>{% trans "Vaqt" %}</th><th>Main</th><th>Auth</th><th>Redis</th><th>Status</th></tr></thead><tbody>{% for row in snapshots %}<tr><td class="small-meta">{{ row.checked_at|date:"d.m H:i:s" }}</td><td>{{ row.main_db }}</td><td>{{ row.auth_db }}</td><td>{{ row.redis }}</td><td>{% if row.is_operational %}<span class="badge green">OK</span>{% else %}<span class="badge red">DOWN</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="small-meta">{% trans "Snapshotlar yo‘q. Celery beat taskni yoqing." %}</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="glass-card panel-card"><h2>{% icon "alert-triangle" 16 %} {% trans "Error events" %}</h2>{% for error in errors %}<div class="health-row"><span><strong style="font-size:.7rem;">{{ error.exception_type }}</strong><br><span class="small-meta">{{ error.path|truncatechars:55 }}</span></span><span class="small-meta">{{ error.created_at|date:"d.m H:i" }}</span></div>{% empty %}<p class="small-meta">Xatolar yo‘q.</p>{% endfor %}</div>
+</div>
+<div class="glass-card panel-card mt-2"><h2>{% icon "shield" 16 %} {% trans "Health endpointlar" %}</h2><div class="flex gap-2" style="flex-wrap:wrap;"><a href="{% url 'control_panel:database_maintenance' %}" class="btn btn-primary btn-sm">Database Maintenance</a><a href="{% url 'core:health' %}" target="_blank" class="mono small-meta">/health/</a><a href="{% url 'core:health_live' %}" target="_blank" class="mono small-meta">/health/live/</a><a href="{% url 'core:health_ready' %}" target="_blank" class="mono small-meta">/health/ready/</a></div></div>
+{% endblock %}

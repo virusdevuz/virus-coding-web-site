@@ -1,0 +1,8 @@
+{% load i18n virus_ui %}
+<div class="avatar {{ size|default:'md' }}">
+    {% if avatar_url %}
+        <img src="{{ avatar_url }}" alt="{{ name|default:'' }}" loading="lazy" decoding="async">
+    {% else %}
+        {{ name|default:"VC"|initials }}
+    {% endif %}
+</div>

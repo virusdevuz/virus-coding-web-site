@@ -1,0 +1,6 @@
+{% load i18n virus_ui %}
+{% if request.user.role == 'administrator' or request.user.is_superuser %}
+    <span class="badge purple">{% trans "Admin" %}</span>
+{% elif request.user.is_staff %}
+    <span class="badge cyan">{% trans "Staff" %}</span>
+{% endif %}

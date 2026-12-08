@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}403 — Virus-Coding{% endblock %}
+{% block content %}
+<div class="error-shell"><div class="container">
+    <div class="error-code">403</div>
+    <h1>{% trans "Ruxsat yo‘q" %}</h1>
+    <p>{% trans "Bu sahifaga kirish uchun yetarli huquqingiz yo‘q. URL manzilini bilish avtomatik ruxsat bermaydi — barcha tekshiruvlar server tomonda bajariladi." %}</p>
+    <div class="btn-group" style="justify-content:center;"><a href="{% url 'core:home' %}" class="btn btn-primary">{% trans "Bosh sahifa" %}</a><a href="{% url 'accounts:login' %}" class="btn btn-ghost">{% trans "Boshqa hisob bilan kirish" %}</a></div>
+</div></div>
+{% endblock %}

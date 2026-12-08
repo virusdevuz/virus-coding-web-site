@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Sessiyalar" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:900px;">
+    <div class="breadcrumbs"><a href="{% url 'dashboard:settings' %}">{% trans "Sozlamalar" %}</a> {% icon "chevron-right" 12 %}<span>{% trans "Sessiyalar" %}</span></div>
+    <div class="flex-between mb-3"><div><span class="eyebrow">{% trans "Security" %}</span><h1 style="font-size:1.8rem;margin:0;">{% trans "Faol sessiyalar" %}</h1><p class="text-muted" style="font-size:.78rem;margin:.3rem 0 0;">{% trans "Shubhali qurilmalarni yakunlab, hisobni xavfsiz saqlang." %}</p></div><a href="{% url 'dashboard:settings' %}?tab=security" class="btn btn-ghost btn-sm">{% trans "Orqaga" %}</a></div>
+    <div class="glass-panel table-wrap"><table class="data-table"><thead><tr><th>{% trans "Qurilma" %}</th><th>IP</th><th>{% trans "Tugash vaqti" %}</th><th></th></tr></thead><tbody>
+        {% for session in sessions %}
+        <tr><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ session.user_agent|default:"Noma’lum qurilma" }}{% if session.is_current %} <span class="badge green">{% trans "Joriy" %}</span>{% endif %}</td><td class="mono">{{ session.ip|default:"—" }}</td><td>{{ session.expire_date|date:"d.m.Y H:i" }}</td><td>{% if not session.is_current %}<form method="post" action="{% url 'dashboard:revoke_session' session.key %}">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">{% trans "Yakunlash" %}</button></form>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="4"><div class="empty-state"><p>{% trans "Faol sessiya topilmadi." %}</p></div></td></tr>{% endfor %}
+    </tbody></table></div>
+    <p class="small-meta mt-2">{% trans "Joriy sessiyani bu sahifadan o‘chirib bo‘lmaydi. Chiqish tugmasidan foydalaning." %}</p>
+</div>
+{% endblock %}

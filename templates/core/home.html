@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+{% load static i18n virus_ui %}
+
+{% block title %}Virus-Coding — {% trans "Dasturlashni amalda o‘rganing" %}{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-copy">
+                <span class="hero-badge">
+                    <span class="badge-icon">{% icon "sparkles" 13 %}</span>
+                    Code • Build • Innovate — {% trans "amaliy ta’lim" %}
+                </span>
+                <h1>
+                    <span class="display-line">{% trans site.hero_title|default:"Kelajakni kod bilan qur." %}</span>
+                    <span class="display-line text-gradient">{% trans "Nazariyadan productiongacha." %}</span>
+                </h1>
+                <p class="lead">{% trans site.hero_subtitle|default:"Frontend, backend va full stack dasturlashni real testlar, coding vazifalar va mentorlik feedback bilan o‘rganing." %}</p>
+                <div class="hero-actions">
+                    <a href="{% url 'core:courses' %}" class="btn btn-primary btn-lg">{% trans "O‘qishni boshlash" %} {% icon "arrow-right" 18 %}</a>
+                    <a href="{% url 'core:roadmap' 'frontend' %}" class="btn btn-lg btn-ghost">{% icon "map" 18 %} {% trans "Yo‘nalishni ko‘rish" %}</a>
+                </div>
+                <div class="hero-proof">
+                    <div><strong>{{ stats.total_courses }}</strong><span>{% trans "professional kurs" %}</span></div>
+                    <div><strong>{{ stats.total_lessons }}</strong><span>{% trans "amaliy dars" %}</span></div>
+                    <div><strong>{{ stats.active_learners }}</strong><span>{% trans "faol o‘quvchi" %}</span></div>
+                    <div><strong>{{ games|length }}+</strong><span>{% trans "interaktiv o‘yin" %}</span></div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="orbit one" aria-hidden="true"><span class="orbit-dot"></span></div>
+                <div class="orbit two" aria-hidden="true"></div>
+                <div class="hero-logo-float"><picture><source srcset="{% static 'images/logo.webp' %}" type="image/webp"><img src="{% static 'images/logo.png' %}" alt="Virus-Coding"></picture></div>
+                <div class="terminal" role="img" aria-label="Virus-Coding terminal animatsiyasi">
+                    <div class="terminal-head">
+                        <span class="terminal-dot red"></span><span class="terminal-dot yellow"></span><span class="terminal-dot green"></span>
+                        <span class="terminal-title">virus-coding ~ zsh</span>
+                    </div>
+                    <div class="terminal-body">
+                        <div><span class="prompt">➜</span> <span class="cmd">virus init --fullstack</span></div>
+                        <div class="terminal-output">
+                            <div><span class="key">status</span>: <span class="str">"ready"</span></div>
+                            <div><span class="key">frontend</span>: <span class="str">"React + Next.js"</span></div>
+                            <div><span class="key">backend</span>: <span class="str">"Django + DRF"</span></div>
+                            <div><span class="key">database</span>: <span class="str">"PostgreSQL / TiDB"</span></div>
+                        </div>
+                        <div><span class="prompt">➜</span> <span class="cmd">virus learn --path fullstack</span></div>
+                        <div><span class="comment">// lesson loaded</span></div>
+                        <div><span class="key">theory</span> <span class="str">✓</span> <span class="key">quiz</span> <span class="str">4/5</span></div>
+                        <div><span class="key">coding</span> <span class="str">3/3</span> <span class="key">xp</span> <span class="num">+370</span></div>
+                        <div style="margin-top:.6rem;"><span class="prompt">➜</span> <span class="cmd">keep_building</span> <span class="terminal-cursor" aria-hidden="true"></span></div>
+                    </div>
+                </div>
+                <div class="float-chip one">{% icon "shield-check" 15 %} {% trans "Xavfsiz sandbox" %}</div>
+                <div class="float-chip two">{% icon "zap" 15 %} XP: {{ stats.total_xp }}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="glass-card stat-card reveal">
+                <div class="stat-icon">{% icon "users" 20 %}</div>
+                <div class="value" data-counter="{{ stats.total_users }}">{{ stats.total_users }}</div>
+                <div class="label">{% trans "Tasdiqlangan foydalanuvchilar" %}</div>
+            </div>
+            <div class="glass-card stat-card reveal">
+                <div class="stat-icon">{% icon "book-open" 20 %}</div>
+                <div class="value">{{ stats.completed_lessons }}</div>
+                <div class="label">{% trans "Yakunlangan darslar" %}</div>
+            </div>
+            <div class="glass-card stat-card reveal">
+                <div class="stat-icon">{% icon "code" 20 %}</div>
+                <div class="value">{{ stats.code_submissions }}</div>
+                <div class="label">{% trans "Kod topshirishlar" %}</div>
+            </div>
+            <div class="glass-card stat-card reveal">
+                <div class="stat-icon">{% icon "award" 20 %}</div>
+                <div class="value">{{ stats.certificates }}</div>
+                <div class="label">{% trans "Berilgan sertifikatlar" %}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="about-grid">
+            <div class="glass-panel about-panel">
+                <span class="eyebrow">{% trans "Virus-Coding haqida" %}</span>
+                <h2>{% trans "Dasturlashni natija bilan o‘rganadigan platforma." %}</h2>
+                <p>{% trans "Virus-Coding — o‘zbek tilida sifatli IT ta’lim olish uchun yaratilgan platforma. Nazariya, test va real coding vazifalari bitta yo‘lga birlashadi; har bir qadam serverda tekshiriladi va natijangiz profilingizda saqlanadi." %}</p>
+                <p>{% trans "Frontend, backend yoki full stack yo‘nalishini tanlang, o‘z sur’atingizda o‘qing va tayyor ko‘nikmalaringizni sertifikat bilan tasdiqlang." %}</p>
+                <div class="about-checks">
+                    <div class="about-check">{% icon "check-circle" 16 %}<span>{% trans "O‘zbek, ingliz va rus tillarida" %}</span></div>
+                    <div class="about-check">{% icon "check-circle" 16 %}<span>{% trans "Nazariya, test va coding: to‘liq amaliy tsikl" %}</span></div>
+                    <div class="about-check">{% icon "check-circle" 16 %}<span>{% trans "XP, rank, sertifikat va ommaviy profil" %}</span></div>
+                    <div class="about-check">{% icon "check-circle" 16 %}<span>{% trans "Kompyuter va mobil qurilmada qulay" %}</span></div>
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'core:courses' %}" class="btn btn-primary btn-sm">{% trans "Kurslarni ko‘rish" %} {% icon "arrow-right" 14 %}</a>
+                    <a href="{% url 'core:help' %}" class="btn btn-ghost btn-sm">{% trans "Yordam markazi" %}</a>
+                </div>
+            </div>
+            <div class="audience-grid">
+                <div class="glass-card hover audience-card">
+                    <div class="audience-icon">{% icon "graduation-cap" 19 %}</div>
+                    <h3>{% trans "Noldan boshlovchilar" %}</h3>
+                    <p>{% trans "Tushunarli nazariya va bosqichma-bosqich roadmap bilan birinchi kodingizgacha." %}</p>
+                </div>
+                <div class="glass-card hover audience-card">
+                    <div class="audience-icon">{% icon "users" 19 %}</div>
+                    <h3>{% trans "Talabalar va o‘quvchilar" %}</h3>
+                    <p>{% trans "Darslarni o‘z sur’atida, istalgan qurilmada o‘qing va bilimni testlar bilan mustahkamlang." %}</p>
+                </div>
+                <div class="glass-card hover audience-card">
+                    <div class="audience-icon">{% icon "target" 19 %}</div>
+                    <h3>{% trans "Kasbini o‘zgartirmoqchilar" %}</h3>
+                    <p>{% trans "Frontend, backend va full stack yo‘nalishlarida amaliy ko‘nikma yig‘ib, portfolioga tayyorlaning." %}</p>
+                </div>
+                <div class="glass-card hover audience-card">
+                    <div class="audience-icon">{% icon "code" 19 %}</div>
+                    <h3>{% trans "Amaliyot izlovchilar" %}</h3>
+                    <p>{% trans "300+ coding vazifa, 900 test case va real loyiha talablari bilan tajriba orttiring." %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">{% trans "O‘quv yo‘llari" %}</span>
+            <h2>{% trans "O‘zingizga mos yo‘nalishni tanlang" %}</h2>
+            <p>{% trans "Har bir yo‘nalish nazariya, testlar va real kod yozish vazifalari orqali bosqichma-bosqich qurilgan." %}</p>
+        </div>
+        <div class="paths-grid">
+            {% for path in paths %}
+            <article class="glass-card hover path-card reveal" style="--accent: {{ path.accent }};">
+                <div class="path-icon">{% icon path.icon 25 %}</div>
+                <div class="flex-between">
+                    <h3>{{ path.title }}</h3>
+                    <span class="badge">{{ path.count }} {% trans "kurs" %}</span>
+                </div>
+                <p>{{ path.description }}</p>
+                <ul class="path-course-list">
+                    {% for course in path.courses %}
+                    <li><a href="{% url 'core:course_detail' course.slug %}">{{ course.title }}</a></li>
+                    {% empty %}
+                    <li>{% trans "Tez orada yangi kurslar" %}</li>
+                    {% endfor %}
+                </ul>
+                <a href="{% url 'core:roadmap' path.category %}" class="link-arrow">{% trans "Roadmapni ochish" %} {% icon "arrow-right" 14 %}</a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">{% trans "Qanday ishlaydi?" %}</span>
+            <h2>{% trans "To‘rt qadamda birinchi natijagacha" %}</h2>
+            <p>{% trans "Ro‘yxatdan o‘tishdan sertifikatgacha bo‘lgan yo‘l oddiy va shaffof." %}</p>
+        </div>
+        <div class="steps-grid">
+            <article class="glass-card step-card reveal">
+                <div class="step-number">01</div>
+                <h3>{% trans "Hisob yarating" %}</h3>
+                <p>{% trans "Email bilan ro‘yxatdan o‘ting, profilingizni to‘ldiring va o‘zingizga qulay tilni tanlang." %}</p>
+            </article>
+            <article class="glass-card step-card reveal">
+                <div class="step-number">02</div>
+                <h3>{% trans "Yo‘nalishni tanlang" %}</h3>
+                <p>{% trans "Frontend, Backend yoki Full Stack roadmapidan o‘zingizga mosini tanlang." %}</p>
+            </article>
+            <article class="glass-card step-card reveal">
+                <div class="step-number">03</div>
+                <h3>{% trans "O‘qing va mashq qiling" %}</h3>
+                <p>{% trans "Har darsda nazariya, 5 savollik test va 3 ta coding vazifa. Monaco editor, hint va avtomatik test natijalari yordam beradi." %}</p>
+            </article>
+            <article class="glass-card step-card reveal">
+                <div class="step-number">04</div>
+                <h3>{% trans "Natijani mustahkamlang" %}</h3>
+                <p>{% trans "XP yig‘ing, rank va achievementlarni oching, kursni sertifikat bilan yakunlang." %}</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="flex-between mb-4" style="align-items:flex-end;">
+            <div class="section-head" style="text-align:left;margin-bottom:0;">
+                <span class="eyebrow">{% trans "Tanlangan kurslar" %}</span>
+                <h2>{% trans "Amaliyotga yo‘naltirilgan ta’lim" %}</h2>
+            </div>
+            <a href="{% url 'core:courses' %}" class="btn btn-ghost desktop-only">{% trans "Barcha kurslar" %} {% icon "arrow-right" 15 %}</a>
+        </div>
+        <div class="grid-3">
+            {% for course in featured_courses %}
+                {% include "partials/course_card.html" with course=course %}
+            {% empty %}
+                <div class="empty-state glass-card" style="grid-column:1/-1;">
+                    <div class="empty-icon">{% icon "book-open" 28 %}</div>
+                    <h3>{% trans "Kurslar hali qo‘shilmagan" %}</h3>
+                    <p>{% trans "Tez orada yangi kurslar paydo bo‘ladi. Yangiliklarni kuzatib turing." %}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="grid-2" style="align-items:stretch;">
+            <div class="glass-panel" style="padding:1.7rem;">
+                <div class="flex-between mb-3">
+                    <div>
+                        <span class="eyebrow">{% trans "Jonli reyting" %}</span>
+                        <h2 style="font-size:1.7rem;margin-bottom:.3rem;">{% trans "Eng faol o‘quvchilar" %}</h2>
+                    </div>
+                    <a class="icon-button" href="{% url 'leaderboard:index' %}" aria-label="Leaderboard">{% icon "arrow-up-right" 18 %}</a>
+                </div>
+                {% if top_learners %}
+                <div class="leaderboard-list">
+                    {% for learner in top_learners %}
+                    <a href="{% url 'dashboard:profile' learner.username %}" class="continue-card">
+                        <span class="position-badge {% if learner.position <= 3 %}top{% endif %}">{{ learner.position }}</span>
+                        {% include "partials/avatar.html" with avatar_url=learner.avatar_url name=learner.display_name size="sm" %}
+                        <div><strong>{{ learner.display_name }}</strong><small>{% if learner.rank %}{{ learner.rank.name }}{% else %}Newbie{% endif %} • {{ learner.completed_lessons }} {% trans "dars" %}</small></div>
+                        <span class="mono" style="margin-left:auto;color:var(--cyan);font-size:.8rem;">{{ learner.xp }} XP</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'leaderboard:index' %}" class="btn btn-ghost btn-block mt-2">{% trans "To‘liq leaderboard" %}</a>
+                {% else %}
+                <div class="empty-state" style="padding:1.5rem;">
+                    <div class="empty-icon">{% icon "trophy" 28 %}</div>
+                    <h3>{% trans "Birinchi bo‘ling" %}</h3>
+                    <p>{% trans "Hozircha reyting bo‘sh. Birinchi darsni yakunlab, o‘z o‘rningizni egallang." %}</p>
+                    <a href="{% url 'core:courses' %}" class="btn btn-primary btn-sm">{% trans "Boshlash" %}</a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="glass-panel" style="padding:1.7rem;">
+                <span class="eyebrow">{% trans "O‘yin orqali o‘rganish" %}</span>
+                <h2 style="font-size:1.7rem;margin-bottom:1.2rem;">{% trans "Kodlashni o‘yin kabi his qiling" %}</h2>
+                <div class="grid-2" style="gap:.7rem;">
+                    {% for game in games|slice:":4" %}
+                    <a href="{% url 'games:detail' game.slug %}" class="surface-soft" style="padding:.85rem;display:flex;gap:.65rem;align-items:center;">
+                        <span class="feature-icon" style="margin:0;width:36px;height:36px;color:{{ game.accent }};background:color-mix(in srgb, {{ game.accent }} 12%, transparent);">{% icon game.icon 18 %}</span>
+                        <span><strong style="font-size:.75rem;display:block;">{{ game.title }}</strong><small class="text-muted" style="font-size:.6rem;">{{ game.get_difficulty_display }} • +{{ game.xp_reward }} XP</small></span>
+                    </a>
+                    {% empty %}
+                    <p class="text-muted">{% trans "O‘yinlar hali qo‘shilmagan." %}</p>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'games:list' %}" class="btn btn-ghost btn-block mt-2">{% trans "Barcha o‘yinlar" %} {% icon "arrow-right" 15 %}</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">{% trans "Platforma imkoniyatlari" %}</span>
+            <h2>{% trans "O‘rganish uchun kerak bo‘ladigan hamma narsa" %}</h2>
+            <p>{% trans "Kurslardan tortib sertifikat va hamjamiyatgacha — barchasi bitta joyda, o‘zbek tilida." %}</p>
+        </div>
+        <div class="features-grid">
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "book-open" 21 %}</div><h3>{% trans "20+ professional kurs" %}</h3><p>{% trans "Frontend, Backend va Full Stack yo‘nalishlarida 100+ amaliy dars." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "file-text" 21 %}</div><h3>{% trans "500+ test savoli" %}</h3><p>{% trans "Har darsdan so‘ng 5 savollik test; 4/5 natija bilan bilimni tasdiqlang." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "code" 21 %}</div><h3>{% trans "300+ coding vazifa" %}</h3><p>{% trans "900 test case, Monaco editor, hintlar va serverda avtomatik tekshiruv." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "trophy" 21 %}</div><h3>{% trans "XP, rank va achievement" %}</h3><p>{% trans "13 daraja, 15 achievement va haftalik leaderboard bilan o‘sishni kuzating." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "award" 21 %}</div><h3>{% trans "Tasdiqlanadigan sertifikat" %}</h3><p>{% trans "PDF sertifikat, QR kod va unikal ID bilan natijani istalgan joyda tekshirish." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "gamepad" 21 %}</div><h3>{% trans "15 o‘yin, 45 level" %}</h3><p>{% trans "Timer, hint va shaxsiy rekord bilan kodlashni o‘yin kabi mashq qiling." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "message-square" 21 %}</div><h3>{% trans "Jonli hamjamiyat" %}</h3><p>{% trans "Real-time chat, Q&A va xavfsiz shaxsiy xabarlar orqali tajriba almashing." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "activity" 21 %}</div><h3>{% trans "Faollik va ommaviy profil" %}</h3><p>{% trans "Rank, sertifikatlar, tugatgan kurslar va 6 oylik kunlik faollik heatmap’i." %}</p></div>
+            <div class="glass-card feature-card"><div class="feature-icon">{% icon "globe" 21 %}</div><h3>{% trans "Qulay, xavfsiz va ko‘p tilli" %}</h3><p>{% trans "UZ/EN/RU, dark/light rejim, mobil qurilmalar, email tasdiqlash va 2FA." %}</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">{% trans "Natijangiz" %}</span>
+            <h2>{% trans "Bilim ko‘rinadigan natijaga aylanadi" %}</h2>
+            <p>{% trans "Har bir yakunlangan dars, topshirilgan test va yozilgan kod profilingizda va sertifikatingizda aks etadi." %}</p>
+        </div>
+        <div class="result-grid">
+            <div class="glass-panel result-panel">
+                <div class="result-head">
+                    <div class="result-icon">{% icon "award" 22 %}</div>
+                    <div><span class="eyebrow">{% trans "Sertifikat" %}</span><h3>{% trans "Tasdiqlanadigan natija" %}</h3></div>
+                </div>
+                <p>{% trans "Kursni to‘liq yakunlaganingizda PDF sertifikat oling. U QR kod, unikal ID va ommaviy tekshiruv sahifasi bilan himoyalangan." %}</p>
+                <ul class="result-list">
+                    <li>{% icon "check-circle" 15 %} {% trans "PDF formatda yuklab olish" %}</li>
+                    <li>{% icon "check-circle" 15 %} {% trans "QR kod orqali tezkor tekshirish" %}</li>
+                    <li>{% icon "check-circle" 15 %} {% trans "Unikal sertifikat ID va verification havolasi" %}</li>
+                    <li>{% icon "check-circle" 15 %} {% trans "Ommaviy profilda ko‘rsatish" %}</li>
+                </ul>
+                <a href="{% url 'core:courses' %}" class="link-arrow">{% trans "Kursni tanlash" %} {% icon "arrow-right" 13 %}</a>
+            </div>
+            <div class="glass-panel result-panel">
+                <div class="result-head">
+                    <div class="result-icon">{% icon "activity" 22 %}</div>
+                    <div><span class="eyebrow">{% trans "Profil" %}</span><h3>{% trans "Yutuqlaringiz bir joyda" %}</h3></div>
+                </div>
+                <p>{% trans "XP, rank, achievementlar, tugatgan kurslar va sertifikatlar ommaviy profilingizda jamlanadi. 6 oylik faollik kalendari orqali o‘sishingizni kuzatib boring." %}</p>
+                <ul class="result-list">
+                    <li>{% icon "check-circle" 15 %} {% trans "XP va rank darajasi" %}</li>
+                    <li>{% icon "check-circle" 15 %} {% trans "Achievement va sertifikatlar" %}</li>
+                    <li>{% icon "check-circle" 15 %} {% trans "Tugatgan kurslar ro‘yxati" %}</li>
+                    <li>{% icon "check-circle" 15 %} {% trans "Kunlik faollik heatmap’i" %}</li>
+                </ul>
+                <a href="{% url 'leaderboard:index' %}" class="link-arrow">{% trans "Leaderboardni ko‘rish" %} {% icon "arrow-right" 13 %}</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="support-grid">
+            <a href="{% url 'core:help' %}" class="glass-card hover support-card">
+                <div class="feature-icon">{% icon "life-buoy" 20 %}</div>
+                <div><h3>{% trans "Yordam markazi" %}</h3><p>{% trans "Platformadan foydalanish bo‘yicha qadam-baqadam qo‘llanmalar." %}</p></div>
+            </a>
+            <a href="{% url 'community:list' %}" class="glass-card hover support-card">
+                <div class="feature-icon">{% icon "help-circle" 20 %}</div>
+                <div><h3>{% trans "Savol-javob" %}</h3><p>{% trans "Hamjamiyatga savol bering yoki boshqalarning tajribasidan o‘rganing." %}</p></div>
+            </a>
+            <a href="{% url 'core:contact' %}" class="glass-card hover support-card">
+                <div class="feature-icon">{% icon "mail" 20 %}</div>
+                <div><h3>{% trans "Bog‘lanish" %}</h3><p>{% trans "Taklif, xatolik yoki hamkorlik bo‘yicha bevosita yozing." %}</p></div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width:900px;">
+        <div class="section-head">
+            <span class="eyebrow">FAQ</span>
+            <h2>{% trans "Ko‘p so‘raladigan savollar" %}</h2>
+        </div>
+        <div class="faq-list">
+            {% for faq in faqs %}
+            <details class="faq">
+                <summary>{{ faq.question }}</summary>
+                <div class="faq-answer">{{ faq.answer }}</div>
+            </details>
+            {% empty %}
+            <div class="empty-state glass-card"><h3>{% trans "FAQ hali qo‘shilmagan" %}</h3></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="glass-panel" style="padding:clamp(2rem,5vw,3.5rem);text-align:center;overflow:hidden;">
+            <span class="eyebrow" style="justify-content:center;">Code • Build • Innovate</span>
+            <h2 style="margin-bottom:.8rem;">{% trans "Birinchi qator kodingizni bugun yozing." %}</h2>
+            <p style="max-width:560px;margin:0 auto 1.5rem;">{% trans "Bepul ro‘yxatdan o‘ting, o‘z yo‘nalishingizni tanlang va XP yig‘ishni boshlang." %}</p>
+            <div class="btn-group" style="justify-content:center;">
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">{% trans "Hisob yaratish" %} {% icon "arrow-right" 17 %}</a>
+                <a href="{% url 'core:courses' %}" class="btn btn-ghost btn-lg">{% trans "Kurslarni ko‘rish" %}</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

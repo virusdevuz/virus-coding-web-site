@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static i18n virus_ui %}
+{% block title %}{{ room.name }} — Chat — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:1.5rem 0 3rem;">
+    <div class="flex-between mb-2" style="flex-wrap:wrap;gap:.6rem;">
+        <div class="breadcrumbs" style="margin:0;"><a href="{% url 'chat:index' %}">Chat</a> {% icon "chevron-right" 12 %}<span>{{ room.name }}</span></div>
+        <div class="flex gap-1"><a href="{% url 'chat:requests' %}" class="btn btn-ghost btn-sm">{% icon "mail" 14 %} {% trans "So‘rovlar" %}</a><a href="{% url 'chat:index' %}" class="btn btn-ghost btn-sm">{% icon "grid" 14 %} {% trans "Kanallar" %}</a></div>
+    </div>
+    <div class="chat-layout glass-panel">
+        <aside class="chat-sidebar">
+            <div class="chat-side-head"><strong style="font-size:.8rem;">{% icon "hash" 15 %} {{ room.name }}</strong><p class="text-muted" style="font-size:.63rem;margin:.2rem 0 0;">{{ room.description|default:"Community channel" }}</p></div>
+            <div class="chat-room-list">
+                <div class="chat-section-label">{% trans "Navigatsiya" %}</div>
+                <a class="chat-room-link" href="{% url 'chat:index' %}"><span class="hash">←</span><span>{% trans "Barcha kanallar" %}</span></a>
+                <a class="chat-room-link" href="{% url 'community:list' %}"><span class="hash">Q</span><span>Q&A</span></a>
+                <a class="chat-room-link" href="{% url 'leaderboard:index' %}"><span class="hash">#</span><span>{% trans "Leaderboard" %}</span></a>
+            </div>
+            <div style="padding:.75rem;border-top:1px solid var(--line);" class="small-meta">{% if other_member %}<span class="dot {% if other_online %}online{% else %}offline{% endif %}"></span> {% if other_online %}{% trans "Online" %}{% else %}{% trans "Offline" %}{% endif %} · {{ other_member.username }}{% else %}{% trans "Ommaviy kanal" %}{% endif %}</div>
+        </aside>
+        <div class="chat-main">
+            <div class="chat-header">
+                <div><h2>{% if room.kind == 'private' %}@{% else %}#{% endif %} {{ room.name }}</h2><small>{{ room.description|default:"Real-time conversation" }}{% if other_member %} · {{ other_online|yesno:"online,offline" }}{% endif %}</small></div>
+                <form method="get" class="search-inline" style="max-width:220px;margin:0;">{% icon "search" 14 %}<input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Qidirish…' %}" style="padding:.4rem .6rem .4rem 2.2rem;min-height:34px;font-size:.7rem;"></form>
+            </div>
+            <div class="chat-messages" id="chat-messages" aria-live="polite">
+                {% if query %}<div class="chat-day">“{{ query }}” {% trans "bo‘yicha natijalar" %}</div>{% endif %}
+                {% for message in chat_messages %}
+                {% include "chat/partials/message.html" with message=message %}
+                {% empty %}
+                <div class="empty-state" style="padding:2rem 1rem;"><div class="empty-icon">{% icon "message-square" 28 %}</div><h3>{% trans "Suhbat hali boshlanmagan" %}</h3><p>{% trans "Birinchi xabarni yuboring." %}</p></div>
+                {% endfor %}
+            </div>
+            <div class="typing-indicator" id="typing-indicator"></div>
+            {% if can_post_message %}
+            <div class="chat-composer">
+                <form method="post" action="{% url 'chat:send_http' room.pk %}" id="message-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="reply_to" id="reply-to-input" value="">
+                    <input type="hidden" name="message_type" id="message-type-input" value="text">
+                    <input type="hidden" name="code_language" id="code-language-input" value="">
+                    <div id="reply-preview" class="reply-quote" hidden style="margin:0 0 .5rem 0;font-size:.7rem;"></div>
+                    <div id="code-mode-bar" hidden style="margin-bottom:.5rem;display:flex;gap:.5rem;align-items:center;">
+                        <span class="badge cyan">CODE</span>
+                        <select class="glass-input glass-select" id="code-language-select" style="max-width:150px;min-height:32px;padding:.2rem .5rem;font-size:.66rem;"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="sql">SQL</option><option value="html">HTML</option><option value="css">CSS</option><option value="bash">Bash</option></select>
+                    </div>
+                    <div class="chat-composer-row">
+                        <button type="button" class="icon-button" id="code-mode-toggle" title="Code snippet" aria-label="Code snippet">{% icon "code" 18 %}</button>
+                        <textarea name="content" id="message-content" class="glass-input chat-input" placeholder="Xabar yozing… (Enter — yuborish, Shift+Enter — yangi qator)" maxlength="4000" rows="1" data-autogrow></textarea>
+                        <button type="submit" class="btn btn-primary" id="send-btn" aria-label="Yuborish">{% icon "send" 18 %}</button>
+                    </div>
+                    <div class="message-send-error" id="message-error"></div>
+                </form>
+            </div>
+            {% else %}
+            <div class="chat-permission">{% icon "lock" 15 %} {{ post_block_reason|default:"Bu kanalga hozircha yozib bo‘lmaydi." }}</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<div class="modal-overlay" id="report-modal" hidden>
+    <div class="modal-card">
+        <div class="flex-between mb-2"><h3 style="margin:0;">{% trans "Xabarni report qilish" %}</h3><button type="button" class="icon-button" data-close-report>{% icon "x" 18 %}</button></div>
+        <form method="post" id="report-form">
+            {% csrf_token %}
+            <div class="form-group"><label class="form-label">{% trans "Sabab" %}</label><select class="glass-input glass-select" name="reason"><option value="spam">{% trans "Spam" %}</option><option value="harassment">{% trans "Harassment" %}</option><option value="hate">{% trans "Hate speech" %}</option><option value="scam">{% trans "Scam / phishing" %}</option><option value="private_info">{% trans "Personal info" %}</option><option value="other">{% trans "Other" %}</option></select></div>
+            <div class="form-group"><label class="form-label">{% trans "Tafsilot" %}</label><textarea class="glass-input" name="details" rows="3" maxlength="2000"></textarea></div>
+            <button class="btn btn-danger" type="submit">{% trans "Report yuborish" %}</button>
+        </form>
+    </div>
+</div>
+{{ chat_config|json_script:"chat-config" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/chat.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ title }} — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>{{ title }}</span></div>
+        <span class="eyebrow">Learning Path</span>
+        <h1>{{ title }}</h1>
+        <p>{{ subtitle }}</p>
+        <div class="btn-group mt-2">
+            <span class="badge cyan">{% icon "book-open" 13 %} {{ course_count }} {% trans "kurs" %}</span>
+            <span class="badge purple">{% icon "clock" 13 %} {{ total_minutes|minutes }}</span>
+            <span class="badge green">{% icon "target" 13 %} {% trans "Amaliyotga asoslangan" %}</span>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        {% if category == 'fullstack' %}
+        <div class="alert info mb-3">{% icon "info" 17 %}<div><strong>{% trans "Full Stack yo‘li" %}</strong> — {% trans "Frontend va Backend roadmaplarini ketma-ket yoki parallel o‘rganing. Oxirida to‘liq mahsulotni mustaqil yaratishga erishasiz." %}</div></div>
+        {% endif %}
+        <div class="roadmap">
+            {% for level, courses in grouped.items %}
+            <div class="roadmap-step">
+                <div class="roadmap-level">
+                    <span class="badge {% if level == 'beginner' %}green{% elif level == 'intermediate' %}cyan{% else %}purple{% endif %}">{{ level|capfirst }}</span>
+                    <h3>{% if level == 'beginner' %}{% trans "Poydevor" %}{% elif level == 'intermediate' %}{% trans "Professional amaliyot" %}{% else %}{% trans "Advanced va production" %}{% endif %}</h3>
+                </div>
+                {% if courses %}
+                <div class="roadmap-courses">
+                    {% for course in courses %}
+                    <a href="{% url 'core:course_detail' course.slug %}" class="roadmap-course">
+                        <span class="num">{{ forloop.counter }}</span>
+                        <span style="min-width:0;"><strong>{{ course.title }}</strong><small>{{ course.get_category_display }} · {{ course.total_lessons }} {% trans "dars" %} · {{ course.duration_minutes|minutes }}</small></span>
+                        {% icon "arrow-up-right" 14 %}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="inline-note">{% trans "Bu daraja uchun kurslar tayyorlanmoqda." %}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="glass-panel" style="padding:2rem;text-align:center;">
+            <h2 style="font-size:1.6rem;">{% trans "Qaysi yo‘nalishdan boshlashni bilmayapsizmi?" %}</h2>
+            <p style="font-size:.82rem;max-width:500px;margin:0 auto 1.2rem;">{% trans "Frontend — ko‘rinadigan interfeyslar, Backend — mantiq va ma’lumotlar, Full Stack — ikkalasi." %}</p>
+            <div class="btn-group" style="justify-content:center;">
+                <a href="{% url 'core:roadmap' 'frontend' %}" class="btn btn-ghost">Frontend</a>
+                <a href="{% url 'core:roadmap' 'backend' %}" class="btn btn-ghost">Backend</a>
+                <a href="{% url 'core:courses' %}" class="btn btn-primary">{% trans "Kurslarni ko‘rish" %}</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

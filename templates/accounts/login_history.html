@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Kirish tarixi" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2.5rem 0 5rem;">
+    <div class="flex-between mb-3"><div><span class="eyebrow">{% trans "Security" %}</span><h1 style="font-size:1.8rem;margin:0;">{% trans "Kirish tarixi" %}</h1></div><a href="{% url 'dashboard:settings' %}?tab=security" class="btn btn-ghost btn-sm">{% trans "Sozlamalar" %}</a></div>
+    <div class="glass-panel table-wrap">
+        <table class="data-table">
+            <thead><tr><th>{% trans "Vaqt" %}</th><th>IP</th><th>{% trans "Qurilma" %}</th><th>{% trans "Holat" %}</th><th>{% trans "Sabab" %}</th></tr></thead>
+            <tbody>
+            {% for item in history %}
+                <tr><td>{{ item.created_at|date:"d.m.Y H:i" }}</td><td class="mono">{{ item.ip_address|default:"—" }}</td><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ item.user_agent|default:"—" }}</td><td>{% if item.success %}<span class="badge green">{% trans "Muvaffaqiyatli" %}</span>{% else %}<span class="badge red">{% trans "Rad etildi" %}</span>{% endif %}</td><td>{{ item.reason|default:"—" }}</td></tr>
+            {% empty %}<tr><td colspan="5"><div class="empty-state">{% trans "Kirish tarixi bo‘sh." %}</div></td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}Leaderboard — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+    <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>Leaderboard</span></div>
+    <span class="eyebrow">{% trans "Global Ranking" %}</span>
+    <h1>Leaderboard</h1>
+    <p>{% trans "Haqiqiy XP, bajarilgan darslar va yechilgan vazifalar asosida shakllanadigan reyting." %}</p>
+    <div class="filter-bar mt-2">
+        {% for key,label,hint in tabs %}
+            {% if key == 'weekly' or key == 'monthly' %}
+            <a class="filter-chip {% if board == 'global' and period == key %}active{% endif %}" href="{% url 'leaderboard:index' %}?board={{ key }}">{{ label }}</a>
+            {% else %}
+            <a class="filter-chip {% if board == key and period == 'all' %}active{% endif %}" href="{% url 'leaderboard:index' %}?board={{ key }}">{{ label }}</a>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div></section>
+<section class="section-tight"><div class="container">
+    {% if current_entry and not current_entry.is_public %}
+    <div class="alert info">{% icon "eye-off" 17 %}<div>{% trans "Sizning profilingiz ommaviy leaderboardda yashirilgan. O‘z o‘rningizni faqat siz ko‘rasiz. Ko‘rinishni sozlamalarda boshqarishingiz mumkin." %}</div></div>
+    {% endif %}
+
+    {% if entries %}
+    <div class="podium">
+        {% for entry in entries|slice:":3" %}
+        <div class="glass-card podium-card {% if entry.position == 1 %}first{% endif %}">
+            {% if entry.position == 1 %}<div class="crown">{% icon "trophy" 26 %}</div>{% endif %}
+            <div class="podium-position">#{{ entry.position }}</div>
+            <div class="avatar-ring" style="margin:0 auto;">
+                {% include "partials/avatar.html" with avatar_url=entry.avatar_url name=entry.display_name size="lg" %}
+            </div>
+            <div class="podium-name"><a href="{% url 'dashboard:profile' entry.username %}">{{ entry.display_name }}</a></div>
+            <div class="podium-xp">{% if score_kind == 'score' %}{{ entry.score }} {% trans "ball" %}{% elif score_kind == 'solved' %}{{ entry.score }} {% trans "vazifa" %}{% else %}{{ entry.xp }} XP{% endif %}</div>
+            {% if entry.rank %}<span class="badge mt-1" style="color:{{ entry.rank.color }};border-color:{{ entry.rank.color }}33;">{{ entry.rank.name }}</span>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="glass-panel" style="overflow:hidden;">
+        <div class="table-wrap" style="border:0;border-radius:0;background:transparent;">
+            <table class="leaderboard-table">
+                <thead><tr><th>#</th><th>{% trans "Foydalanuvchi" %}</th><th>{% trans "Daraja" %}</th><th>{{ value_label }}</th><th>{% trans "Darslar" %}</th><th>{% trans "Vazifalar" %}</th><th>{% trans "Achievement" %}</th></tr></thead>
+                <tbody>
+                {% for entry in entries %}
+                <tr class="leaderboard-row {% if current_entry and entry.uuid == current_entry.uuid %}current{% endif %}">
+                    <td><span class="position-badge {% if entry.position <= 3 %}top{% endif %}">{{ entry.position }}</span></td>
+                    <td><div class="user-cell">{% include "partials/avatar.html" with avatar_url=entry.avatar_url name=entry.display_name size="sm" %}<div class="info"><strong><a href="{% url 'dashboard:profile' entry.username %}">{{ entry.display_name }}</a></strong><small>@{{ entry.username }}</small></div></div></td>
+                    <td>{% if entry.rank %}<span class="badge" style="color:{{ entry.rank.color }};border-color:{{ entry.rank.color }}33;">{{ entry.rank.name }}</span>{% else %}—{% endif %}</td>
+                    <td class="mono">{% if score_kind == 'score' %}{{ entry.score }}{% elif score_kind == 'solved' %}{{ entry.score }}{% else %}{{ entry.xp }}{% endif %}</td>
+                    <td>{{ entry.completed_lessons }}</td>
+                    <td>{{ entry.completed_tasks }}</td>
+                    <td>{{ entry.achievements }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if current_entry %}
+    <div class="glass-card mt-2" style="border-color:rgba(139,92,246,.35);">
+        <div class="flex-between" style="flex-wrap:wrap;gap:.7rem;">
+            <div class="user-cell">
+                <span class="position-badge top">{{ current_entry.position }}</span>
+                {% include "partials/avatar.html" with avatar_url=current_entry.avatar_url name=current_entry.display_name size="sm" %}
+                <div class="info"><strong>{% trans "Sizning o‘rningiz" %}</strong><small>@{{ current_entry.username }} {% if not current_entry.is_public %}({% trans "private" %}){% endif %}</small></div>
+            </div>
+            <div class="flex gap-2"><span class="mono text-cyan">{{ current_entry.score }}</span><span class="text-muted" style="font-size:.7rem;">{{ value_label }}</span><a href="{% url 'dashboard:settings' %}?tab=preferences" class="btn btn-ghost btn-sm">{% trans "Ko‘rinishni sozlash" %}</a></div>
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state glass-card">
+        <div class="empty-icon">{% icon "trophy" 30 %}</div>
+        <h3>{% trans "Reyting hali bo‘sh" %}</h3>
+        <p>{% trans "Birinchi darsni yakunlab, XP to‘plang. Barcha natijalar backendda hisoblanadi." %}</p>
+        <a href="{% url 'core:courses' %}" class="btn btn-primary">{% trans "O‘qishni boshlash" %}</a>
+    </div>
+    {% endif %}
+</div></section>
+{% endblock %}

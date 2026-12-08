@@ -1,0 +1,48 @@
+{% load static i18n %}{% get_current_language as CURRENT_LANGUAGE %}<!doctype html>
+<html lang="{{ CURRENT_LANGUAGE|default:'uz' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>{% block email_title %}{{ site_name|default:"Virus-Coding" }}{% endblock %}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#050816;color:#f8fafc;font-family:Arial,Helvetica,sans-serif;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{% block preheader %}{% endblock %}</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background-color:#050816;padding:34px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background-color:#0b1020;border:1px solid #1e293b;border-radius:22px;overflow:hidden;">
+          <tr><td style="height:4px;background-color:#8b5cf6;background-image:linear-gradient(90deg,#8b5cf6,#22d3ee,#2563eb);font-size:0;line-height:0;">&nbsp;</td></tr>
+          <tr>
+            <td align="center" style="padding:30px 28px 12px;">
+              <img src="{% if logo_url %}{{ logo_url }}{% else %}{{ protocol }}://{{ domain }}{% static 'images/logo-mark.png' %}{% endif %}" width="66" height="66" alt="{{ site_name|default:'Virus-Coding' }}" style="display:block;width:66px;height:66px;border-radius:17px;border:1px solid #263247;background-color:#0b1020;margin:0 auto 12px;">
+              <div style="font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:#f8fafc;">{{ site_name|default:"Virus-Coding" }}</div>
+              <div style="font-size:10px;line-height:1.4;letter-spacing:2.2px;text-transform:uppercase;color:#22d3ee;margin-top:5px;">{{ slogan|default:"Code • Build • Innovate" }}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 30px 30px;color:#cbd5e1;font-size:14px;line-height:1.75;">
+              {% block content %}{% endblock %}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 30px 28px;border-top:1px solid #1e293b;text-align:center;font-size:11px;line-height:1.7;color:#64748b;">
+              <div style="margin-bottom:7px;"><a href="{% if site_url %}{{ site_url }}{% else %}{{ protocol }}://{{ domain }}{% endif %}" style="color:#22d3ee;text-decoration:none;font-weight:700;">{{ site_name|default:"Virus-Coding" }}</a></div>
+              <div>{% trans "Bu xabar Virus-Coding platformasi tomonidan yuborildi." %}</div>
+              <div style="margin-top:8px;">
+                <a href="{% if site_url %}{{ site_url }}{% else %}{{ protocol }}://{{ domain }}{% endif %}{% url 'core:privacy' %}" style="color:#94a3b8;text-decoration:underline;">{% trans "Maxfiylik" %}</a>
+                <span style="color:#334155;"> · </span>
+                <a href="{% if site_url %}{{ site_url }}{% else %}{{ protocol }}://{{ domain }}{% endif %}{% url 'core:help' %}" style="color:#94a3b8;text-decoration:underline;">{% trans "Yordam" %}</a>
+              </div>
+            </td>
+          </tr>
+        </table>
+        <div style="max-width:600px;margin:14px auto 0;text-align:center;font-size:10px;line-height:1.6;color:#475569;">
+          © {% now "Y" %} {{ site_name|default:"Virus-Coding" }} · {% trans "Code • Build • Innovate" %}
+        </div>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

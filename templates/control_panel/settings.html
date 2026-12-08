@@ -1,0 +1,22 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Site settings{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Sayt sozlamalari" %}</h1><p>{% trans "Homepage, ro‘yxatdan o‘tish va feature flaglar." %}</p></div></div>
+<div class="glass-panel" style="padding:1.5rem;">
+    <form method="post" action="{% url 'control_panel:settings_update' %}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="settings-grid">
+            {% for field in form %}
+            {% if field.field.widget.input_type == 'checkbox' %}
+            <div class="check-row">{{ field }}<div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div></div>
+            {% else %}
+            <div class="form-group"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        <button class="btn btn-primary mt-2" type="submit">{% icon "check" 15 %} {% trans "Saqlash" %}</button>
+    </form>
+</div>
+{% endblock %}

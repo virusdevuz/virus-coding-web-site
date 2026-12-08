@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "OAuth xatoligi" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:640px;padding:3rem 0 5rem;">
+    <div class="glass-panel" style="padding:2rem;text-align:center;">
+        <div class="empty-illustration" style="color:var(--danger);background:var(--danger-soft);">{% icon "alert-triangle" 30 %}</div>
+        <h1 style="font-size:1.6rem;">{% trans "Google orqali kirish amalga oshmadi" %}</h1>
+        <p class="text-muted" style="font-size:.82rem;">{% trans "OAuth jarayoni to‘liq bo‘lmadi yoki bekor qilindi. Qayta urinib ko‘ring." %}</p>
+        <a href="{% url 'accounts:login' %}" class="btn btn-primary mt-2">{% trans "Kirish sahifasiga qaytish" %}</a>
+    </div>
+</div>
+{% endblock %}

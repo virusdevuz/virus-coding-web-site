@@ -1,0 +1,51 @@
+{% extends "control_panel/base.html" %}
+{% load static i18n virus_ui %}
+{% block panel_title %}{% trans "Kursni ko‘rib chiqish" %}{% endblock %}
+{% block panel_content %}
+<div class="panel-head">
+    <div>
+        <a href="{% url 'control_panel:submissions' %}" class="link-arrow" style="font-size:.72rem;">{% icon "arrow-left" 13 %} {% trans "Yangi kurslar" %}</a>
+        <h1 style="margin:.4rem 0 0;">{{ submission.title }}</h1>
+        <p>{{ submission.teacher_username }} · {{ submission.created_at|date:"d.m.Y H:i" }} · <span class="badge {% if submission.status == 'approved' %}green{% elif submission.status == 'pending' %}amber{% else %}red{% endif %}">{{ submission.get_status_display }}</span></p>
+    </div>
+</div>
+
+{% if submission.course %}
+<div class="alert success">{% icon "check-circle" 17 %}<div>{% trans "Kurs tasdiqlangan va saytda mavjud." %} <a href="{% url 'core:course_detail' submission.course.slug %}" style="color:var(--cyan);">{% trans "Kursni ochish" %}</a></div></div>
+{% endif %}
+{% if submission.admin_note %}<div class="alert warning">{% icon "info" 17 %}<div><strong>{% trans "Admin izohi" %}:</strong> {{ submission.admin_note }}</div></div>{% endif %}
+{% if form.non_field_errors %}<div class="alert error">{% icon "alert-triangle" 17 %}<div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div></div>{% endif %}
+
+<form method="post" id="submission-form" class="glass-panel" style="padding:1.4rem;">
+    {% csrf_token %}
+    <input type="hidden" id="submission-payload" name="payload" value="{{ payload_json }}">
+    <div class="grid-2">
+        <div>
+            <div class="form-group"><label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>{{ form.title }}</div>
+            <div class="form-group"><label class="form-label" for="{{ form.total_hours.id_for_label }}">{{ form.total_hours.label }}</label>{{ form.total_hours }}</div>
+            <div class="form-group"><label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>{{ form.category }}</div>
+            <div class="form-group"><label class="form-label" for="{{ form.level.id_for_label }}">{{ form.level.label }}</label>{{ form.level }}</div>
+        </div>
+        <div><div class="form-group"><label class="form-label" for="{{ form.goal.id_for_label }}">{{ form.goal.label }}</label>{{ form.goal }}</div></div>
+    </div>
+    <div class="flex-between mb-2" style="align-items:center;">
+        <h2 style="font-size:1.05rem;margin:0;">{% trans "Mavzular va testlar" %}</h2>
+        <button type="button" id="add-topic" class="btn btn-ghost btn-sm">{% icon "plus" 14 %} {% trans "Mavzu qo‘shish" %}</button>
+    </div>
+    <div id="topics-editor"></div>
+
+    <div class="form-group mt-3"><label class="form-label" for="admin-note">{% trans "Admin izohi (rad etish yoki o‘zgartirish uchun)" %}</label><textarea id="admin-note" name="admin_note" class="glass-input" rows="3">{{ submission.admin_note }}</textarea></div>
+    <div class="btn-group">
+        <button type="submit" name="action" value="save" class="btn btn-ghost">{% icon "save" 15 %} {% trans "Saqlash" %}</button>
+        {% if submission.status != 'approved' %}
+        <button type="submit" name="action" value="approve" class="btn btn-success">{% icon "check-circle" 15 %} {% trans "Tasdiqlash va e’lon qilish" %}</button>
+        <button type="submit" name="action" value="changes" class="btn btn-ghost" data-confirm="Kurs ustozga o‘zgartirish uchun qaytariladi.">{% icon "rotate" 15 %} {% trans "O‘zgartirishga qaytarish" %}</button>
+        <button type="submit" name="action" value="reject" class="btn btn-danger" data-confirm="Kurs butunlay rad etiladi." data-danger="true">{% icon "x" 15 %} {% trans "Rad etish" %}</button>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}
+{% block scripts %}
+{{ block.super }}
+<script src="{% static 'js/course_submission.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}

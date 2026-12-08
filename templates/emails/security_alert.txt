@@ -1,0 +1,20 @@
+{% load i18n %}VIRUS-CODING · CODE • BUILD • INNOVATE
+
+{% trans "Yangi kirish aniqlandi" %}
+========================================
+
+{% blocktrans with name=user.display_name|default:user.username %}Salom, {{ name }}.{% endblocktrans %}
+
+{% trans "Hisobingizga yangi IP yoki qurilmadan kirish qayd etildi." %}
+{% blocktrans %}IP: {{ ip }}
+Qurilma: {{ agent }}
+Vaqt: {{ time }}{% endblocktrans %}
+
+{% trans "Agar bu siz bo‘lsangiz, hech narsa qilishingiz shart emas. Aks holda darhol parolni almashtiring va 2FA ni yoqing." %}
+
+{% trans "Xavfsizlik sozlamalari" %}: {{ site_url }}{% url 'dashboard:settings' %}?tab=security
+
+--
+Virus-Coding
+Code • Build • Innovate
+{% if site_url %}{{ site_url }}{% endif %}

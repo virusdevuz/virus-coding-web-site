@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static i18n virus_ui %}
+{% block content %}
+<div class="container">
+    <div class="auth-wrap">
+        <div class="glass-panel auth-panel">
+            {% block auth_content %}{% endblock %}
+        </div>
+        <aside class="auth-visual" aria-label="Virus-Coding">
+            <div class="orbit one" aria-hidden="true"><span class="orbit-dot"></span></div>
+            <div class="orbit two" aria-hidden="true"></div>
+            <div class="auth-quote">
+                <img src="{% static 'images/logo.png' %}" alt="Virus-Coding" class="certificate-logo" style="height:48px;border-radius:12px;margin-bottom:1.5rem;">
+                <span class="eyebrow">Code • Build • Innovate</span>
+                {% block auth_side %}
+                <h2>{% trans "O‘rganish. Qurish. Innovatsiya qilish." %}</h2>
+                <p>{% trans "Nazariya, 5 savollik testlar va server tomonda tekshiriladigan 3 ta coding vazifa — har bir darsda bir xil tizim." %}</p>
+                <div class="grid-2" style="gap:.7rem;margin-top:1.4rem;">
+                    <div class="surface-soft" style="padding:.8rem;display:flex;gap:.5rem;align-items:center;">{% icon "shield-check" 18 %}<small style="font-size:.68rem;">{% trans "Xavfsiz sandbox" %}</small></div>
+                    <div class="surface-soft" style="padding:.8rem;display:flex;gap:.5rem;align-items:center;">{% icon "trophy" 18 %}<small style="font-size:.68rem;">{% trans "XP va rank" %}</small></div>
+                    <div class="surface-soft" style="padding:.8rem;display:flex;gap:.5rem;align-items:center;">{% icon "message-square" 18 %}<small style="font-size:.68rem;">{% trans "Jonli hamjamiyat" %}</small></div>
+                    <div class="surface-soft" style="padding:.8rem;display:flex;gap:.5rem;align-items:center;">{% icon "award" 18 %}<small style="font-size:.68rem;">{% trans "PDF sertifikat" %}</small></div>
+                </div>
+                {% endblock %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

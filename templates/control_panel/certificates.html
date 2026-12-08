@@ -1,0 +1,12 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Certificates{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Sertifikatlar" %}</h1><p>{% trans "Berilgan sertifikatlar, verifikatsiya va revoke boshqaruvi." %}</p></div></div>
+<div class="glass-panel table-wrap"><table class="data-table"><thead><tr><th>Certificate ID</th><th>{% trans "Foydalanuvchi" %}</th><th>{% trans "Kurs" %}</th><th>{% trans "Berilgan" %}</th><th>{% trans "Holat" %}</th><th>{% trans "Amallar" %}</th></tr></thead><tbody>
+{% for certificate in certificates %}
+<tr><td class="mono small-meta">{{ certificate.certificate_code }}</td><td>{{ certificate.username }}</td><td>{{ certificate.course_title|truncatechars:45 }}</td><td class="small-meta">{{ certificate.issued_at|date:"d.m.Y" }}</td><td>{% if certificate.revoked_at %}<span class="badge red">Revoked</span>{% else %}<span class="badge green">Valid</span>{% endif %}</td><td><div class="table-actions"><a class="icon-button" href="{% url 'certificates:verify' certificate.certificate_id %}" title="Verify">{% icon "external-link" 14 %}</a>{% if certificate.pdf_file %}<a class="icon-button" href="{% url 'certificates:download' certificate.certificate_id %}" title="Download">{% icon "download" 14 %}</a>{% endif %}{% if certificate.revoked_at %}<form method="post" action="{% url 'control_panel:revoke_certificate' certificate.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reinstate"><button class="btn btn-success btn-sm" type="submit">Restore</button></form>{% else %}<form method="post" action="{% url 'control_panel:revoke_certificate' certificate.pk %}" data-confirm="Sertifikat bekor qilinadi. QR verificationda revoked bo‘ladi." data-danger="true">{% csrf_token %}<input type="hidden" name="action" value="revoke"><button class="btn btn-danger btn-sm" type="submit">Revoke</button></form>{% endif %}</div></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty-state">{% trans "Sertifikatlar yo‘q." %}</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

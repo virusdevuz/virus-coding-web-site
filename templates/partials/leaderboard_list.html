@@ -1,0 +1,41 @@
+{% load i18n virus_ui %}
+{% if entries %}
+<div class="glass-panel" style="overflow:hidden;">
+    <div class="table-wrap" style="border:0;border-radius:0;background:transparent;">
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th>{% trans "O‘rin" %}</th>
+                    <th>{% trans "Foydalanuvchi" %}</th>
+                    <th>{% trans "Daraja" %}</th>
+                    <th>{% trans "XP" %}</th>
+                    <th>{% trans "Darslar" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for entry in entries %}
+                <tr class="leaderboard-row">
+                    <td><span class="position-badge {% if entry.position <= 3 %}top{% endif %}">{{ entry.position }}</span></td>
+                    <td>
+                        <div class="user-cell">
+                            {% include "partials/avatar.html" with avatar_url=entry.avatar_url name=entry.display_name size="sm" %}
+                            <div class="info"><strong><a href="{% url 'dashboard:profile' entry.username %}">{{ entry.display_name }}</a></strong><small>@{{ entry.username }}</small></div>
+                        </div>
+                    </td>
+                    <td>{% if entry.rank %}<span class="badge" style="color:{{ entry.rank.color }};border-color:{{ entry.rank.color }}33;">{{ entry.rank.name }}</span>{% else %}—{% endif %}</td>
+                    <td class="mono">{{ entry.xp|default:0 }}</td>
+                    <td>{{ entry.completed_lessons|default:0 }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state glass-card">
+    <div class="empty-icon">{% icon "trophy" 28 %}</div>
+    <h3>{% trans "Reyting hali boshlanmagan" %}</h3>
+    <p>{% trans "Birinchi darsni tamomlab, leaderboardda birinchi o‘rinni egallang." %}</p>
+    <a href="{% url 'core:courses' %}" class="btn btn-primary">{% trans "O‘qishni boshlash" %}</a>
+</div>
+{% endif %}

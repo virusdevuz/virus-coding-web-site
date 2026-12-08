@@ -1,0 +1,46 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n virus_ui socialaccount %}
+{% block title %}{% trans "Kirish" %} — Virus-Coding{% endblock %}
+{% block auth_content %}
+<h1 class="auth-title">{% trans "Xush kelibsiz" %}</h1>
+<p class="auth-sub">{% trans "Hisobingizga kiring va o‘qishni davom ettiring." %}</p>
+
+{% if form.non_field_errors %}
+    <div class="alert error">{% icon "alert-triangle" 18 %}<div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div></div>
+{% endif %}
+
+<form method="post" action="{% url 'accounts:login' %}" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-group">
+        <label class="form-label" for="{{ form.identifier.id_for_label }}">{{ form.identifier.label }}</label>
+        {{ form.identifier }}
+        {% for error in form.identifier.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="form-group">
+        <div class="flex-between"><label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label><a href="{% url 'accounts:password_reset' %}" style="font-size:.7rem;color:var(--cyan);">{% trans "Parolni tiklash" %}</a></div>
+        <div class="password-wrap">
+            {{ form.password }}
+            <button type="button" class="icon-button password-toggle" data-password-toggle aria-label="{% trans 'Parolni ko‘rsatish' %}">{% icon "eye" 17 %}</button>
+        </div>
+        {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="check-row">
+        {{ form.remember_me }}
+        <div><label for="{{ form.remember_me.id_for_label }}">{{ form.remember_me.label }}</label><small>{% trans "30 kun davomida ushbu qurilmada sessiya saqlanadi." %}</small></div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block btn-lg">{% trans "Kirish" %} {% icon "arrow-right" 17 %}</button>
+</form>
+
+<div class="divider-text">{% trans "yoki" %}</div>
+{% if google_oauth_enabled %}
+    <a href="{% provider_login_url 'google' process='login' next=request.path %}" class="btn btn-ghost w-full social-login" style="justify-content:center;">
+        {% icon "google" 19 %} {% trans "Google bilan kirish" %}
+    </a>
+{% else %}
+    <div class="inline-note" style="display:flex;gap:.6rem;align-items:flex-start;">{% icon "info" 17 %}<span>{% trans "Google OAuth hozircha sozlanmagan. Administrator GOOGLE_CLIENT_ID va GOOGLE_CLIENT_SECRET kiritishi kerak." %}</span></div>
+{% endif %}
+
+<p class="auth-footer">{% trans "Hisobingiz yo‘qmi?" %} <a href="{% url 'accounts:register' %}">{% trans "Ro‘yxatdan o‘tish" %}</a></p>
+<p class="text-center text-muted" style="font-size:.63rem;margin-top:1rem;"><a href="{% url 'core:privacy' %}">{% trans "Maxfiylik" %}</a> · <a href="{% url 'core:terms' %}">{% trans "Shartlar" %}</a></p>
+{% endblock %}

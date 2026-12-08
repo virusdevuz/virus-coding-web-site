@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Test natijasi" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px;padding:2rem 0 5rem;">
+    <div class="glass-panel quiz-result-hero">
+        <div class="result-circle" style="--score:{{ result.percent }};">
+            <div><strong>{{ result.score }}/{{ result.total }}</strong><span>{{ result.percent }}%</span></div>
+        </div>
+        {% if result.passed %}
+            <span class="badge green mb-2">{% icon "check-circle" 15 %} {% trans "Test o‘tildi" %}</span>
+            <h1 style="font-size:2rem;margin-bottom:.5rem;">{% trans "Ajoyib natija!" %}</h1>
+            <p style="max-width:520px;margin:0 auto 1.2rem;">{% trans "Siz testdan o‘tdingiz va coding vazifalar ochildi." %}</p>
+            {% if result.score == result.total %}<span class="badge amber">{% icon "star" 13 %} {% trans "Perfect quiz bonus" %}: +25 XP</span>{% endif %}
+        {% else %}
+            <span class="badge red mb-2">{% icon "alert-triangle" 15 %} {% trans "Yana urinish kerak" %}</span>
+            <h1 style="font-size:2rem;margin-bottom:.5rem;">{% trans "Natija yetarli emas" %}</h1>
+            <p style="max-width:520px;margin:0 auto 1.2rem;">{% trans "O‘tish uchun kamida 4 ta to‘g‘ri javob kerak. Tushuntirishlarni o‘qib, qayta urinib ko‘ring." %}</p>
+        {% endif %}
+        <div class="btn-group" style="justify-content:center;">
+            {% if result.passed %}
+                <a href="{% url 'lessons:tasks' lesson.course.slug lesson.slug %}" class="btn btn-primary">{% trans "Coding vazifalarni boshlash" %} {% icon "arrow-right" 16 %}</a>
+                <a href="{% url 'lessons:detail' lesson.course.slug lesson.slug %}" class="btn btn-ghost">{% trans "Darsga qaytish" %}</a>
+            {% else %}
+                <a href="{% url 'quizzes:take' lesson.course.slug lesson.slug %}?retake=1" class="btn btn-primary">{% icon "rotate" 16 %} {% trans "Qayta urinish" %}</a>
+                <a href="{% url 'lessons:detail' lesson.course.slug lesson.slug %}" class="btn btn-ghost">{% trans "Nazariyani takrorlash" %}</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h2 style="font-size:1.3rem;margin:2rem 0 1rem;">{% trans "Javoblar tahlili" %}</h2>
+    <div style="display:grid;gap:.8rem;">
+        {% for item in detail %}
+        <div class="glass-card">
+            <div class="flex-between mb-2" style="flex-wrap:wrap;"><strong style="font-size:.82rem;">{{ forloop.counter }}. {{ item.question.text|striptags|truncatechars:140 }}</strong>{% if item.is_correct %}<span class="badge green">{% trans "To‘g‘ri" %}</span>{% else %}<span class="badge red">{% trans "Noto‘g‘ri" %}</span>{% endif %}</div>
+            <div class="answer-list">
+                {% for answer in item.question.answers.all %}
+                <div class="answer-option {% if answer.pk|stringformat:'s' == item.correct_id %}correct{% elif answer.pk|stringformat:'s' == item.selected_id and not item.is_correct %}incorrect{% endif %}">
+                    {% if answer.pk|stringformat:'s' == item.correct_id %}{% icon "check" 15 %}{% elif answer.pk|stringformat:'s' == item.selected_id %}{% icon "x" 15 %}{% else %}<span style="width:15px;"></span>{% endif %}
+                    <span>{{ answer.text }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="explanation">{% icon "info" 14 %} {{ item.explanation }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

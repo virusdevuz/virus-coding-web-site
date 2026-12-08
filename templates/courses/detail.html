@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ course_localized.title }} — Virus-Coding{% endblock %}
+{% block meta_description %}{{ course.description|truncatechars:150 }}{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <a href="{% url 'core:courses' %}">{% trans "Kurslar" %}</a> {% icon "chevron-right" 12 %} <span>{{ course.title }}</span></div>
+    </div>
+</section>
+<section class="section-tight" style="padding-top:0;">
+    <div class="container">
+        {% if not course_localized.is_translated %}
+        <div class="alert warning">{% icon "info" 17 %}<div><strong>{% trans "Tarjima mavjud emas" %}</strong> — {% trans "Bu kurs tanlangan tilda to‘liq tarjima qilinmagan. Asl (o‘zbek) kontent ko‘rsatilmoqda." %}</div></div>
+        {% endif %}
+        <div class="glass-panel" style="padding:clamp(1.5rem,4vw,2.8rem);overflow:hidden;--accent:{{ course.accent }};">
+            <div style="position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-180px;background:radial-gradient(circle,{{ course.accent }}33,transparent 68%);filter:blur(12px);pointer-events:none;"></div>
+            <div class="split-layout" style="grid-template-columns:minmax(0,1fr) 330px;position:relative;">
+                <div>
+                    <div class="flex gap-1 mb-2" style="flex-wrap:wrap;">
+                        <span class="badge cyan">{{ course.get_category_display }}</span>
+                        <span class="badge purple">{{ course.get_level_display }}</span>
+                        {% if course.is_featured %}<span class="badge amber">{% trans "Featured" %}</span>{% endif %}
+                    </div>
+                    <h1 style="font-size:clamp(2rem,4.7vw,3.4rem);margin-bottom:.85rem;">{{ course_localized.title }}</h1>
+                    <p style="font-size:1rem;max-width:720px;">{{ course_localized.description }}</p>
+                    <div class="course-meta" style="border:0;padding-top:.6rem;">
+                        <span>{% icon "book-open" 14 %} {{ lesson_count }} {% trans "dars" %}</span>
+                        <span>{% icon "clock" 14 %} {{ course.duration_minutes|minutes }}</span>
+                        <span>{% icon "award" 14 %} +{{ course.xp_reward }} XP</span>
+                        <span>{% icon "user" 14 %} {{ course.instructor_name }}</span>
+                    </div>
+                </div>
+                <aside class="glass-card" style="align-self:start;">
+                    <div class="flex-between mb-2"><span class="badge">{% trans "Kurs tarkibi" %}</span><span class="mono text-muted" style="font-size:.66rem;">{{ lesson_count }} {% trans "dars" %}</span></div>
+                    {% if enrollment %}
+                        <div class="progress-meta"><span>{% trans "Progress" %}</span><span>{{ enrollment.percent }}%</span></div>
+                        <div class="progress-bar"><span style="width:{{ enrollment.percent }}%;"></span></div>
+                        {% if enrollment.is_completed %}
+                            <a href="{% url 'certificates:list' %}" class="btn btn-success btn-block mt-3">{% icon "award" 16 %} {% trans "Sertifikatni olish" %}</a>
+                        {% elif first_lesson %}
+                            <a href="{% url 'lessons:detail' course.slug first_lesson.slug %}" class="btn btn-primary btn-block mt-3">{% trans "Davom ettirish" %} {% icon "play" 15 %}</a>
+                        {% endif %}
+                    {% else %}
+                        {% if first_lesson %}
+                            <a href="{% url 'lessons:detail' course.slug first_lesson.slug %}" class="btn btn-primary btn-block mt-2">{% trans "Boshlash" %} {% icon "arrow-right" 16 %}</a>
+                        {% endif %}
+                        <div class="form-help text-center mt-1">{% trans "Birinchi darsni boshlash uchun akkaunt shart emas; progress saqlash uchun kiring." %}</div>
+                    {% endif %}
+                    <hr class="glass-divider">
+                    <div class="status-line"><span>{% icon "shield-check" 14 %} {% trans "Server-side progress" %}</span><span>{% icon "check-circle" 14 %} {% trans "Testlar bilan" %}</span></div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-tight">
+    <div class="container">
+        <div class="split-layout">
+            <div>
+                <h2 style="font-size:1.55rem;margin-bottom:1rem;">{% trans "O‘quv dasturi" %}</h2>
+                {% for block in curriculum %}
+                <div class="glass-panel" style="padding:1.2rem;margin-bottom:1rem;">
+                    {% if block.module %}
+                    <div class="flex-between mb-2"><h3 style="font-size:1rem;margin:0;">{{ block.module.title }}</h3><span class="text-muted" style="font-size:.65rem;">{{ block.lessons|length }} {% trans "dars" %}</span></div>
+                    {% endif %}
+                    <div class="lesson-nav-list">
+                        {% for row in block.lessons %}
+                        <div class="lesson-nav-item {% if row.progress.completed_at %}lesson-complete{% endif %}" style="padding:.75rem;">
+                            <span class="status {% if row.progress.completed_at %}done{% endif %}">{% if row.progress.completed_at %}{% icon "check" 11 %}{% else %}{{ row.lesson.order }}{% endif %}</span>
+                            <div style="min-width:0;flex:1;">
+                                {% if row.locked and request.user.is_authenticated %}
+                                    <span style="font-size:.8rem;color:var(--muted);">{{ row.lesson.title }} {% icon "lock" 12 %}</span>
+                                    <small style="display:block;color:var(--muted);font-size:.63rem;">{% trans "Oldingi darsni yakunlang" %}</small>
+                                {% else %}
+                                    <a href="{% url 'lessons:detail' course.slug row.lesson.slug %}" style="font-size:.8rem;color:var(--text-soft);">{{ row.lesson.title }}</a>
+                                    <small style="display:block;color:var(--muted);font-size:.63rem;">{{ row.lesson.estimated_minutes }} {% trans "daq." %} · +{{ row.lesson.xp_reward }} XP</small>
+                                {% endif %}
+                            </div>
+                            {% if row.progress.quiz_passed %}<span class="badge green" style="font-size:.55rem;">Quiz ✓</span>{% endif %}
+                            {% if row.progress.coding_completed %}<span class="badge purple" style="font-size:.55rem;">Code ✓</span>{% endif %}
+                            {% icon "chevron-right" 14 %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state glass-card"><div class="empty-icon">{% icon "book-open" 28 %}</div><h3>{% trans "Darslar hali qo‘shilmagan" %}</h3></div>
+                {% endfor %}
+            </div>
+            <aside class="sticky-sidebar">
+                <div class="glass-card">
+                    <h3 style="font-size:.9rem;">{% trans "Sertifikat" %}</h3>
+                    <p style="font-size:.75rem;color:var(--muted);">{% trans "Barcha darslarni yakunlang va QR bilan tekshiriluvchi PDF sertifikat oling." %}</p>
+                    <div class="lesson-status-strip"><span class="lesson-status">{% icon "check-circle" 13 %} {{ lesson_count }} {% trans "dars" %}</span><span class="lesson-status">{% icon "award" 13 %} {{ course.xp_reward }} XP</span></div>
+                </div>
+                {% if related %}
+                <div class="glass-card mt-2">
+                    <h3 style="font-size:.9rem;">{% trans "O‘xshash kurslar" %}</h3>
+                    {% for item in related %}
+                    <a href="{% url 'core:course_detail' item.slug %}" class="continue-card" style="padding:.65rem;">
+                        <span class="course-icon" style="color:{{ item.accent }};background:color-mix(in srgb, {{ item.accent }} 12%, transparent);width:32px;height:32px;">{% icon item.icon 16 %}</span>
+                        <div><strong style="font-size:.72rem;">{{ item.title }}</strong><small>{{ item.get_level_display }}</small></div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

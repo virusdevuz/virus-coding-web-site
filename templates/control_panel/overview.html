@@ -1,0 +1,66 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Overview{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>Control Panel</h1><p>{% trans "Platforma, xavfsizlik va infratuzilma holati" %}</p></div><div class="flex gap-1"><span class="badge {{ request.user.get_role_display|yesno:'purple,purple' }}">{{ request.user.get_role_display }}</span><a href="{% url 'core:home' %}" class="btn btn-ghost btn-sm">{% icon "external-link" 14 %} Site</a></div></div>
+
+<div class="panel-stat-grid">
+    <div class="glass-card panel-stat"><div class="icon">{% icon "users" 17 %}</div><div class="value">{{ total_users }}</div><div class="label">{% trans "Jami foydalanuvchilar" %} · {{ verified_users }} verified</div></div>
+    <div class="glass-card panel-stat"><div class="icon">{% icon "activity" 17 %}</div><div class="value">{{ active_users }}</div><div class="label">{% trans "7 kunda faol" %} · +{{ new_registrations }} new</div></div>
+    <div class="glass-card panel-stat"><div class="icon">{% icon "book-open" 17 %}</div><div class="value">{{ total_courses }}</div><div class="label">{% trans "Kurslar" %} · {{ completed_lessons }} {% trans "dars" %} completed</div></div>
+    <div class="glass-card panel-stat"><div class="icon">{% icon "target" 17 %}</div><div class="value">{{ quiz_success }}%</div><div class="label">{% trans "Quiz success rate" %} · {{ coding_submissions }} submissions</div></div>
+</div>
+
+<div class="panel-grid-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "bar-chart" 16 %} {% trans "Yangi registratsiyalar — 7 kun" %}</h2>
+        <div class="panel-chart">
+            {% for point in registration_chart %}
+            <div class="col"><div class="bar" style="height:{{ point.height }}%;" title="{{ point.value }}"></div><span class="lbl">{{ point.label|slice:"5:" }}</span></div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "zap" 16 %} {% trans "XP aktivligi — 7 kun" %}</h2>
+        <div class="panel-chart">
+            {% for point in xp_chart %}
+            <div class="col"><div class="bar" style="height:{{ point.height }}%;background:linear-gradient(180deg,#34d399,#8b5cf6);" title="{{ point.value }}"></div><span class="lbl">{{ point.label|slice:"5:" }}</span></div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="panel-grid-2 mt-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "database" 16 %} {% trans "System health" %}</h2>
+        <div class="health-row"><span>TiDB — main database</span><span class="status-pill {{ snapshot.databases.default }}">{{ snapshot.databases.default|upper }}</span></div>
+        <div class="health-row"><span>Neon — auth database</span><span class="status-pill {{ snapshot.databases.auth }}">{{ snapshot.databases.auth|upper }}</span></div>
+        <div class="health-row"><span>Redis cache / channel layer</span><span class="status-pill {{ redis_status }}">{{ redis_status|upper }}</span></div>
+        <div class="health-row"><span>{% trans "System errors — 24h" %}</span><span class="badge {% if system_errors %}red{% else %}green{% endif %}">{{ system_errors }}</span></div>
+        <div class="health-row"><span>{% trans "Checked at" %}</span><span class="small-meta">{{ snapshot.checked_at|slice:":19" }}</span></div>
+        <a href="{% url 'control_panel:monitoring' %}" class="btn btn-ghost btn-sm mt-2">{% trans "Batafsil monitoring" %}</a>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "flag" 16 %} {% trans "Moderatsiya navbati" %}</h2>
+        <div class="health-row"><span>{% trans "Pending reports" %}</span><a href="{% url 'control_panel:reports' %}" class="badge {% if pending_reports %}red{% else %}green{% endif %}">{{ pending_reports }}</a></div>
+        <div class="health-row"><span>{% trans "New support messages" %}</span><a href="{% url 'control_panel:support' %}" class="badge {% if new_contacts %}amber{% else %}green{% endif %}">{{ new_contacts }}</a></div>
+        <div class="health-row"><span>{% trans "Chat activity" %}</span><span>{{ chat_activity }} messages</span></div>
+        <div class="health-row"><span>{% trans "Q&A activity" %}</span><span>{{ qa_activity }} questions</span></div>
+        <div class="health-row"><span>{% trans "Game activity" %}</span><span>{{ game_activity }} sessions</span></div>
+        <div class="health-row"><span>{% trans "Certificates issued" %}</span><span>{{ certificates_issued }}</span></div>
+    </div>
+</div>
+
+<div class="panel-grid-2 mt-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "shield" 16 %} {% trans "So‘nggi audit loglar" %}</h2>
+        <div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>{% trans "Vaqt" %}</th><th>{% trans "Actor" %}</th><th>{% trans "Action" %}</th><th>{% trans "Tavsif" %}</th></tr></thead><tbody>{% for log in recent_audit %}<tr><td class="small-meta">{{ log.created_at|date:"d.m H:i" }}</td><td>{{ log.actor_username|default:"system" }}</td><td><span class="badge">{{ log.get_action_display }}</span></td><td class="small-meta">{{ log.description|truncatechars:55 }}</td></tr>{% empty %}<tr><td colspan="4" class="small-meta">{% trans "Loglar yo‘q." %}</td></tr>{% endfor %}</tbody></table></div>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "alert-triangle" 16 %} {% trans "Recent errors" %}</h2>
+        {% for error in recent_errors %}<div class="health-row"><span><strong style="font-size:.7rem;">{{ error.exception_type }}</strong><br><span class="small-meta">{{ error.path|truncatechars:45 }}</span></span><span class="small-meta">{{ error.created_at|date:"d.m H:i" }}</span></div>{% empty %}<p class="small-meta">{% trans "Xatoliklar yo‘q." %}</p>{% endfor %}
+        <h2 class="mt-3">{% icon "pie-chart" 16 %} {% trans "Role distribution" %}</h2>
+        {% for row in role_distribution %}<div class="health-row"><span class="badge">{{ row.role }}</span><span>{{ row.total }}</span></div>{% endfor %}
+    </div>
+</div>
+{% endblock %}

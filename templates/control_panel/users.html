@@ -1,0 +1,39 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{% trans "Foydalanuvchilar" %}{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Foydalanuvchilar" %}</h1><p>{{ page_obj.paginator.count }} {% trans "hisob" %} · {% trans "rol va faollikni boshqarish" %}</p></div></div>
+<div class="panel-toolbar">
+    <form method="get" class="flex gap-1" style="flex-wrap:wrap;">
+        <input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="username yoki email…" style="max-width:260px;">
+        <select name="role" class="glass-input glass-select" style="max-width:190px;"><option value="">{% trans "Barcha huquqlar" %}</option>{% for value,label in roles %}<option value="{{ value }}" {% if selected_role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button class="btn btn-primary btn-sm" type="submit">{% icon "search" 14 %}</button>
+    </form>
+    <div class="small-meta">{% trans "Faqat saytga ro‘yxatdan o‘tgan foydalanuvchilar ko‘rsatiladi." %}</div>
+</div>
+<div class="glass-panel table-wrap">
+    <table class="data-table">
+        <thead><tr><th>{% trans "Foydalanuvchi" %}</th><th>{% trans "Tug‘ilgan sana" %}</th><th>Email</th><th>{% trans "Jins" %}</th><th>{% trans "Huquq" %}</th><th>{% trans "Holat" %}</th><th>{% trans "Amallar" %}</th></tr></thead>
+        <tbody>
+        {% for account in users %}
+        <tr>
+            <td><div class="user-cell">{% include "partials/avatar.html" with avatar_url=account.avatar_url name=account.username size="sm" %}<div class="info"><strong><a href="{% url 'dashboard:profile' account.username %}">{{ account.get_full_name|default:account.username }}</a></strong><small>@{{ account.username }}</small></div></div></td>
+            <td class="small-meta">{{ account.profile.date_of_birth|date:"d.m.Y"|default:"—" }}</td>
+            <td class="small-meta">{{ account.email }}</td>
+            <td class="small-meta">{{ account.profile.get_gender_display|default:"—" }}</td>
+            <td>{% if can_manage_users and not account.is_superuser %}
+                <form method="post" action="{% url 'control_panel:update_user_role' account.pk %}" class="flex gap-1">{% csrf_token %}<select name="role" class="glass-input glass-select" style="min-height:30px;padding:.25rem .4rem;font-size:.65rem;max-width:130px;">{% for value,label in roles %}<option value="{{ value }}" {% if account.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="icon-button" type="submit" title="Save">{% icon "check" 14 %}</button></form>
+            {% else %}<span class="badge">{{ account.get_role_display }}</span>{% endif %}</td>
+            <td>{% if account.is_active %}<span class="badge green">Active</span>{% else %}<span class="badge red">Blocked</span>{% endif %}{% if account.is_email_verified %}<span class="badge green">Verified</span>{% endif %}{% if account.is_superuser %}<span class="badge amber">Superuser</span>{% endif %}</td>
+            <td><div class="flex gap-1" style="flex-wrap:wrap;">{% if can_manage_users and not account.is_superuser %}
+                <form method="post" action="{% url 'control_panel:toggle_user_active' account.pk %}" data-confirm="{% if account.is_active %}Bu foydalanuvchi bloklanadi.{% else %}Hisob qayta faollashtiriladi.{% endif %}" data-danger="{% if account.is_active %}true{% else %}false{% endif %}">{% csrf_token %}<button class="btn btn-sm {% if account.is_active %}btn-danger{% else %}btn-success{% endif %}" type="submit">{% if account.is_active %}{% trans "Bloklash" %}{% else %}{% trans "Faollashtirish" %}{% endif %}</button></form>
+                <form method="post" action="{% url 'control_panel:delete_user' account.pk %}" data-confirm="{{ account.username }} hisobini butunlay o‘chirasizmi? Bu amalni ortga qaytarib bo‘lmaydi." data-danger="true">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">{% trans "O‘chirish" %}</button></form>
+            {% else %}<span class="small-meta">—</span>{% endif %}</div></td>
+        </tr>
+        {% empty %}<tr><td colspan="7"><div class="empty-state">{% trans "Foydalanuvchi topilmadi." %}</div></td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/pagination.html" %}
+{% if not can_manage_users %}<p class="small-meta mt-2">{% trans "Siz faqat ko‘rish huquqiga egasiz. Rol o‘zgartirish uchun administrator bo‘ling." %}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,218 @@
+# Virus-Coding — Project Status
+
+**Last updated:** 2026-12-08
+**Overall:** Local full-stack implementation is operational with real Neon + TiDB and Redis. Production email, Google OAuth and Judge0 require external credentials and are tracked as blockers below.
+
+---
+
+## 1. Completed features
+
+### Architecture & data
+
+- [x] Django 6 project at repository root.
+- [x] Custom UUID `accounts.User` created before first migration.
+- [x] Neon PostgreSQL auth alias and TiDB PostgreSQL-wire main alias.
+- [x] `config.db_router.VirusDatabaseRouter` with no cross-database FK.
+- [x] UUID service-layer references in all TiDB tables.
+- [x] Separate auth/main migrations; actual table placement verified.
+- [x] psycopg connection pool, `DISABLE_SERVER_SIDE_CURSORS` for TiDB gateway.
+- [x] Real `SELECT 1`/`version()` wire check on both databases.
+- [x] Strict fail-closed 503 middleware + auto recovery.
+- [x] `/health/`, `/health/live/`, `/health/ready/`.
+
+### Authentication
+
+- [x] Register/login/logout.
+- [x] Signup password requirements checklist with live strike-through for satisfied rules.
+- [x] Responsive hero, navigation and small-screen typography fixed from 320px upward; no horizontal page overflow.
+- [x] Password-reset email links honor `SITE_URL` and the request host, including localhost ports.
+- [x] Branded HTML emails for password reset, verification codes, security alerts and SMTP tests, with site logo, wordmark, CTA and text alternatives.
+- [x] Email/username login, case-insensitive.
+- [x] 6-digit hashed email code: 5 min expiry, 60 s resend cooldown, 5 attempts, one-time use.
+- [x] Login rate limiting and suspicious-login security alert.
+- [x] Remember me, secure show/hide password, strength meter.
+- [x] Optional TOTP 2FA + hashed backup codes.
+- [x] Password reset / reset confirm.
+- [x] Login history and session management.
+- [x] Google Allauth adapters/provider ready (blocked on credentials).
+- [x] Account export and self-delete/anonymisation service.
+
+### Education
+
+- [x] 20 courses (10 frontend, 10 backend).
+- [x] 100 lessons with authored content/examples/key points/mistakes.
+- [x] 500 quiz questions, 2000 answer options.
+- [x] 300 coding tasks (Easy/Medium/Hard) with 900 test cases.
+- [x] Idempotent `seed_platform`.
+- [x] Progression: theory → quiz (4/5) → coding tasks → lesson/course completion.
+- [x] Collision-safe XP transactions.
+- [x] 13 ranks (Newbie → Virus Emperor).
+- [x] 15 achievements.
+- [x] Monaco editor, multiple tabs, preview, fullscreen, autosave, terminal, execution metrics, hints.
+- [x] Passing coding submissions show a success overlay and automatically return to the lesson task list.
+- [x] Python/JavaScript execution in separate processes; SQL in-memory SELECT sandbox.
+- [x] Production local-execution guard (requires Judge0).
+
+### Community & engagement
+
+- [x] 15 games / 45 levels with backend validation, timer, hints, personal best, game leaderboard.
+- [x] Leaderboard: global, weekly, monthly, frontend, backend, fullstack, games, coding.
+- [x] Leaderboard podium, current position and privacy opt-out.
+- [x] Q&A with tags/categories/search/votes/accepted answer/report/related questions.
+- [x] Global chat channels + private requests + accept/reject.
+- [x] WebSocket chat with typing, replies, reactions, edit/delete, read receipts, search.
+- [x] Real-time notification socket, notification list/mark-read.
+- [x] Stable XSS-safe rendering and link/personal-info flagging.
+- [x] Minor-safe private messaging defaults.
+- [x] Configuration/account deletion and privacy settings.
+- [x] Certificate PDF with logo/QR, certificate code and public verification/revocation.
+
+### UI/UX
+
+- [x] Liquid Glass design system: animated aurora/particles, glass panels, blur/refraction layers, neon glow, responsive nav, custom scrollbars.
+- [x] Dark/light/system theme with persistence.
+- [x] HTMX filters + Alpine.js menus/dropdowns.
+- [x] 3-language switcher (Uzbek, English, Russian), browser-language suggestion and Uzbek default.
+- [x] Complete 3-language UI catalogs (Uzbek, English, Russian) covering navigation, auth, dashboard, chat, games, leaderboard, legal/help pages and the 503 maintenance page.
+- [x] Browser-language detection, persisted settings language form with native language names, and localized JS timestamps.
+- [x] Responsive header for long English/Russian translations.
+- [x] Auth pages, dashboard, public profile, forms, empty states, skeleton primitives, toasts, modals, paginated tables.
+- [x] Public profile details: contact visibility toggle, phone, skills, country, birth date/month-year, rank, certificates, completed courses and bio.
+- [x] User-focused homepage overview: who the platform is for, four-step learning journey, complete feature set, certificate/profile results and support links, with no admin/control-panel references.
+- [x] Practice and community navigation is hidden from guests and appears after login.
+- [x] Six-month daily activity heatmap on profiles with automatic retention cleanup.
+- [x] Teacher applications: user form with identity documents, skills, experience, subject and motivation; admin “Ustozlikka nomzodlar” review with accept/reject reasons; automatic teacher access on approval; 3-month DB retention and private passport storage.
+- [x] Custom 403/404/500 and 503 maintenance pages; the premium localized 404 includes animated 404 art, search, quick links and a terminal card, and replaces Django's technical page even with `DEBUG=True`.
+- [x] `/control-panel/` complete custom admin surface with RBAC.
+- [x] Scheduled maintenance mode in the admin panel: enable/disable, start/end datetimes or duration in minutes, custom message, automatic return when the end time passes, and admin/health exemptions.
+- [x] Dedicated admin **Tarjima** section for editing English/Russian translations of every course, module, lesson, quiz, question, answer and coding task, with automatic Uzbek-source fallback.
+- [x] `/database-maintenance/` (monitoring permission) and DB health page.
+- [x] Dark and mobile breakpoints; reduced-motion support.
+
+### Security
+
+- [x] Argon2 password hashing.
+- [x] CSRF + CSP nonces + HSTS/secure-cookie production settings.
+- [x] Server-side permissions and IDOR checks.
+- [x] Rate limiting: login, verification, code execution, chat, contact.
+- [x] Upload validation, sanitised Markdown, output limits.
+- [x] Secrets only in `.env`/environment.
+- [x] Audit and security logs, sanitized error responses.
+- [x] No SQLite fallback for application storage.
+
+### Operations
+
+- [x] Dockerfile, Compose, Nginx HTTPS/WebSocket config, Celery worker/beat, CI workflow.
+- [x] PowerShell setup/run/backup scripts, Linux backup script.
+- [x] Health snapshot Celery task and DB keepalive (worker + beat verified with Redis 8.12.1).
+- [x] `check_connections.py` and `audit_content.py` commands.
+- [x] `.env.example`, `.gitignore`, docs and README.
+
+## 2. Seed inventory (production DB)
+
+| Content | Count |
+|---|---:|
+| Courses | 20 |
+| Lessons | 100 |
+| Quiz questions | 500 |
+| Answer options | 2000 |
+| Coding tasks | 300 |
+| Test cases | 900 |
+| Games | 15 |
+| Game levels | 45 |
+| Ranks | 13 |
+| Achievements | 15 |
+| Languages | 3 |
+| FAQs | 8 |
+
+Seed command is idempotent and does not create fake users or fake statistics.
+
+## 3. Test and content validation status
+
+Final full-suite run: **61 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 907.2 s on the live Neon/TiDB test databases). The added tests cover the admin course-translation editor, its permissions, and scheduled maintenance mode. After adding the owner/contact fields and site-contact blocks, the **25 platform tests** were re-run successfully. After restricting the site to Uzbek, English and Russian, the **10 language/translation/responsive tests** were also re-run successfully. An intermediate run caught a regression in the new quiz-page localization (`attempt_questions()` returns dicts, not model objects); it was fixed and the full suite was rerun to 55/55. The earlier 4 cloud-connection health errors were fixed by isolating health checks with explicit mocks and disabling the request-level health middleware inside tests.
+
+Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures**. Exact seed counts were re-verified as 20 courses (10 frontend + 10 backend), 100 lessons, 100 quizzes, 500 questions, 300 coding tasks, 900 test cases, 15 games/45 levels, 13 ranks, 15 achievements and 3 languages. Distribution checks confirmed every lesson has exactly 5 quiz questions and exactly 3 coding tasks, every task exactly 3 test cases, and every game exactly 3 levels.
+
+Content translation validation: `python manage.py translate_content --language en --language ru` produced **5,769 translated fields per language** across courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements, with **0 missing entries** in a full coverage comparison. All 100 lesson Markdown contents preserved their fenced code blocks (0 fence-count mismatches), and English/Russian pages for the home, course list/detail, lesson, coding challenges, games, help/FAQ, leaderboard, achievements, dashboard and certificates returned HTTP 200 with translated database content.
+
+Final browser QA passed for:
+
+- login + dashboard;
+- preferences POST (daily goal 45 and online-status saved to the database);
+- game level submission (`h1` accepted, 100/100, progress 1/3);
+- global chat WebSocket message delivery;
+- Monaco load, JavaScript run (`Salom, Virus-Coding!`), and HTML preview inline-script execution under the CSP nonce;
+- all `/control-panel/` sections plus `/database-maintenance/` as a superuser;
+- owner login as `admin` and `/control-panel/` access;
+- owner contact details rendered on `/`, `/contact/` and `/about/`;
+- `/control-panel/settings/` includes editable owner email, phone, GitHub and website fields;
+- site-settings POST persisted and was restored to the original value;
+- notifications WebSocket handshakes accepted by Uvicorn;
+- Gmail SMTP test email and a real verification-code email delivered to the `4school.uz@gmail.com` inbox.
+
+The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their learning/chat/game artifacts were removed. A real owner administrator now exists: **`admin` / `virusdev.uz@gmail.com`**, superuser and email-verified. On 2026-12-08 a full user-data reset was executed with `reset_platform --confirm`: all other users, sessions, activity, messages, certificates, notifications, reports and logs were deleted, while all courses, modules, lessons, quizzes, coding tasks, test cases, games and translations were preserved. Only `admin` remains; existing admin sessions were cleared, so a fresh login is required. generated initial password is in the git-ignored `logs/initial_admin_password.txt`; change it immediately after the first login. Owner contact details are shown in the footer, `/contact/` and `/about/`, and are editable in `/control-panel/settings/`.
+
+**Test data safety:** all automated tests use `test_virus_coding_main` and `test_virus_coding_auth`, never production tables. External services are mocked/isolated.
+
+## 4. In progress / partial
+
+- [x] Gmail SMTP configured with `4school.uz@gmail.com` and a working App Password. A control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox via IMAP.
+- [ ] Live Google OAuth exchange (missing Client ID/Secret).
+- [ ] Production Judge0 execution (local developer runner only).
+- [x] Database curriculum translation. All 5,769 translatable fields per language (courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements) are translated into English and Russian and stored in `TranslationEntry`. New admin-created content must be followed by `python manage.py translate_content --language en --language ru`; native-speaker review of machine output is recommended.
+- [ ] Cloud DB cold-start UX can show a brief 503 while pooled connections wake suspended compute. Auto-recovery is enabled; a keepalive command/beat is provided.
+
+## 5. Required external configuration / blockers
+
+| Blocker | Impact | Resolution |
+|---|---|---|
+| Google OAuth Client ID/Secret absent | Google Sign-in/Sign-up disabled by design | Create OAuth Web Client and set callback `/auth/social/google/login/callback/`; fill env |
+| Judge0 URL/key absent | Production code editor refuses untrusted execution | Deploy Judge0 or compatible isolated service; set `CODE_EXECUTION_MODE=judge0` and URL/key |
+| Redis must be running | Chat, presence, cache, Celery unavailable while down | Start local portable Redis or Compose Redis service |
+| Owner admin password rotation | Initial generated password is in a local ignored file | Log in as `admin` (`virusdev.uz@gmail.com`), change the password, then delete `logs/initial_admin_password.txt` |
+
+## 6. Known issues / limitations
+
+1. **Local code sandbox ≠ production Judge0.** It has timeout/memory/output/process controls and filtered env, but no OS network namespace or container rootfs. Use Judge0 in production.
+2. **Remote cloud database latency.** Each warm SQL query still costs roughly 170–500 ms because the app runs locally while TiDB and Neon are in US-East / EU-Central. Neon can take 30+ seconds to wake from suspend. Mitigations now include: `cached_db` sessions, 30-minute signal-invalidated user/profile caching, 1-hour public caches for home/courses/games/leaderboard with a 40-minute background refresh, and a 30-second dashboard context cache. First cold loads after a cache reset and heavy control-panel aggregates can still be slower. For a snappy local development experience, point both database URLs at a local PostgreSQL instance, or host the app close to the databases.
+3. **Content translation quality.** Courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements now have English and Russian machine translations stored in `TranslationEntry`. Native-speaker review is still recommended, and new admin-created content requires re-running `python manage.py translate_content --language en --language ru`.
+4. **UI catalogs and emails are machine-assisted translations.** Navigation, forms, system pages, long-form UI copy and verification/password-reset/security-alert emails are covered in all 3 languages. User-generated chat messages, community Q&A and usernames are intentionally not machine-translated. In-app notifications keep the language that was active when they were generated; historical notification rows are not retroactively re-translated.
+5. **Alpine.js requires `'unsafe-eval'` in CSP due its expression compiler.** Documented; a CSP-hardened build should use non-eval Alpine or custom JS.
+6. **Monaco is CDN-loaded** and allow-listed in CSP. Offline/vendor deployment can self-host it.
+7. **No payment system**, not requested.
+8. **Public profile contact fields are opt-in.** Email, phone and birth date are visible only when the owner enables contact visibility; passport documents never appear publicly and are served through an owner/admin-only view.
+9. **Some admin long-running operations are synchronous** (e.g. course announcement loops) for the small initial user base.
+
+## 7. Verification checklist
+
+- [x] `python manage.py check`
+- [x] Migrations generated and applied on both aliases.
+- [x] Live Neon connection.
+- [x] Live TiDB PostgreSQL-wire connection.
+- [x] `scripts/check_connections.py` PostgreSQL wire check.
+- [x] Exact seed inventory counts.
+- [x] All 300 reference solutions vs 900 hidden test cases.
+- [x] Full automated suite: 61/61 passed.
+- [x] Browser check: homepage, login, dashboard, chat, editor, game page.
+- [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
+- [x] Native language names in the settings form; language POST persists cookie/profile.
+- [x] Long English/Russian header breakpoint behavior.
+- [x] Both `.po` catalogs (English and Russian) compiled with 920 entries and no empty msgstr.
+- [x] Monaco code render + JavaScript execution.
+- [x] HTML preview inline script under sandbox + CSP nonce.
+- [x] Settings POST persisted to the database.
+- [x] Control-panel GET coverage across all sections.
+- [x] Control-panel site-settings POST persisted and restored.
+- [x] WebSocket notification handshake.
+- [x] Global chat WebSocket message.
+- [x] Certificate PDF/verification tests.
+- [x] CSRF/security header tests.
+- [x] 503 maintenance/strict health mock tests.
+- [x] Full auth/login/2FA/email/password reset tests.
+- [x] Python/JS/SQL sandbox tests.
+- [x] Leaderboard/game/admin/RBAC/translation tests.
+- [x] Unauthenticated WebSocket rejection test.
+- [x] Temporary QA accounts and artifacts removed.
+- [ ] Live Google OAuth / Judge0 (blocked; Gmail SMTP is configured).
+- [x] Celery worker + beat integration with Redis 8.12.1 (task + periodic snapshot verified).
+- [ ] First administrator via `python manage.py createsuperuser` (intentionally not seeded).

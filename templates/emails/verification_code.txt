@@ -1,0 +1,18 @@
+{% load i18n %}VIRUS-CODING · CODE • BUILD • INNOVATE
+
+{% trans "Emailingizni tasdiqlang" %}
+========================================
+
+{% blocktrans with name=user.display_name|default:user.username %}Salom, {{ name }}!{% endblocktrans %}
+
+{% trans "Emailingizni tasdiqlash uchun quyidagi 6 xonali kodni kiriting:" %}
+
+    {{ code }}
+
+{% blocktrans with minutes=ttl_minutes %}Kod {{ minutes }} daqiqa amal qiladi va faqat bir marta ishlatiladi.{% endblocktrans %}
+{% trans "Agar siz ro‘yxatdan o‘tmasdan turib bu xatni olgan bo‘lsangiz, uni e’tiborsiz qoldiring." %}
+
+--
+Virus-Coding
+Code • Build • Innovate
+{% if site_url %}{{ site_url }}{% endif %}

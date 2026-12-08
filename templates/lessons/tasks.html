@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Coding vazifalar" %} — {{ lesson.title }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width:980px;padding:2rem 0 5rem;">
+    <div class="breadcrumbs"><a href="{% url 'core:course_detail' course.slug %}">{{ course.title }}</a> {% icon "chevron-right" 12 %} <a href="{% url 'lessons:detail' course.slug lesson.slug %}">{{ lesson.title }}</a> {% icon "chevron-right" 12 %} <span>{% trans "Coding" %}</span></div>
+    <div class="flex-between mb-3" style="flex-wrap:wrap;">
+        <div><span class="eyebrow">{% trans "Practice" %}</span><h1 style="font-size:1.9rem;margin:0;">{% trans "Coding vazifalar" %}</h1><p class="text-muted" style="font-size:.8rem;margin:.3rem 0 0;">{{ lesson.title }} · {% trans "3 ta majburiy vazifa" %}</p></div>
+        <div class="lesson-status-strip" style="margin:0;"><span class="lesson-status done">{% icon "check-circle" 13 %} {% trans "Quiz" %}</span><a class="lesson-status" href="{% url 'lessons:detail' course.slug lesson.slug %}">{% icon "book-open" 13 %} {% trans "Nazariya" %}</a></div>
+    </div>
+    <div class="alert {% if all_passed %}success{% else %}info{% endif %}">
+        {% icon "info" 17 %}
+        <div>{% if all_passed %}{% trans "Barcha majburiy vazifalar bajarilgan. Darsni yakunlash uchun progress yangilanadi." %}{% else %}{% trans "Har bir vazifada Easy, Medium va Hard testlari bor. Barcha majburiy vazifalar bajarilgach keyingi dars ochiladi." %}{% endif %}</div>
+    </div>
+    <div style="display:grid;gap:.8rem;">
+        {% for task in tasks %}
+        {% with submission=submissions|get_item:task.pk %}
+        <div class="glass-card hover" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <div class="course-glyph" style="--accent:{% if task.difficulty == 'easy' %}#22C55E{% elif task.difficulty == 'medium' %}#F59E0B{% else %}#EF4444{% endif %};">
+                {% if submission.status == 'passed' %}{% icon "check" 20 %}{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %}
+            </div>
+            <div style="flex:1;min-width:200px;">
+                <div class="flex gap-1" style="align-items:center;"><span class="badge {% if task.difficulty == 'easy' %}green{% elif task.difficulty == 'medium' %}amber{% else %}red{% endif %}">{{ task.get_difficulty_display }}</span><span class="badge">{{ task.get_language_display }}</span><span class="text-muted" style="font-size:.62rem;">+{{ task.xp_reward }} XP</span></div>
+                <h3 style="font-size:.92rem;margin:.35rem 0 .2rem;">{{ task.title }}</h3>
+                <p style="font-size:.7rem;color:var(--muted);margin:0;">{{ task.test_count }} {% trans "test case" %} · {% trans "server tomonida tekshiriladi" %}</p>
+            </div>
+            {% if submission %}
+                <span class="badge {% if submission.status == 'passed' %}green{% else %}red{% endif %}">{{ submission.passed_count }}/{{ submission.total_count }}</span>
+                {% if submission.status == 'passed' %}<a href="{% url 'coding:editor' task.pk %}" class="btn btn-ghost btn-sm">{% trans "Qayta ko‘rish" %}</a>{% else %}<a href="{% url 'coding:editor' task.pk %}" class="btn btn-primary btn-sm">{% trans "Davom etish" %}</a>{% endif %}
+            {% else %}
+                <a href="{% url 'coding:editor' task.pk %}" class="btn btn-primary btn-sm">{% trans "Boshlash" %} {% icon "arrow-right" 14 %}</a>
+            {% endif %}
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="empty-state glass-card"><div class="empty-icon">{% icon "code" 28 %}</div><h3>{% trans "Vazifalar hali qo‘shilmagan" %}</h3></div>
+        {% endfor %}
+    </div>
+    <div class="flex-between mt-4" style="flex-wrap:wrap;gap:.8rem;">
+        <a href="{% url 'lessons:detail' course.slug lesson.slug %}" class="btn btn-ghost">{% icon "arrow-left" 15 %} {% trans "Darsga qaytish" %}</a>
+        {% if progress.is_complete and lesson.next_lesson %}
+            <a href="{% url 'lessons:detail' course.slug lesson.next_lesson.slug %}" class="btn btn-primary">{% trans "Keyingi dars" %} {% icon "arrow-right" 16 %}</a>
+        {% elif all_passed %}
+            <a href="{% url 'lessons:detail' course.slug lesson.slug %}" class="btn btn-success">{% icon "check-circle" 16 %} {% trans "Darsni yakunlash" %}</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

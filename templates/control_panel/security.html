@@ -1,0 +1,11 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Security{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Xavfsizlik loglari" %}</h1><p>{% trans "Auth events va audit loglar. Maxfiy qiymatlar redacted." %}</p></div></div>
+<form method="get" class="panel-toolbar"><input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="event yoki actor…" style="max-width:260px;"><select name="severity" class="glass-input glass-select" style="max-width:160px;"><option value="">{% trans "Barcha severity" %}</option>{% for value,label in severities %}<option value="{{ value }}" {% if severity == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-ghost btn-sm" type="submit">{% icon "filter" 14 %}</button></form>
+<div class="panel-grid-2">
+    <div class="glass-card panel-card"><h2>{% icon "shield" 16 %} Auth security</h2><div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>{% trans "Vaqt" %}</th><th>Event</th><th>Severity</th><th>IP</th></tr></thead><tbody>{% for log in auth_logs %}<tr><td class="small-meta">{{ log.created_at|date:"d.m H:i" }}</td><td>{{ log.event }}</td><td><span class="severity {{ log.severity }}">{{ log.severity }}</span></td><td class="mono small-meta">{{ log.ip_address|default:"—" }}</td></tr>{% empty %}<tr><td colspan="4" class="small-meta">{% trans "Loglar yo‘q." %}</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="glass-card panel-card"><h2>{% icon "file-text" 16 %} Audit log</h2><div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>{% trans "Vaqt" %}</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead><tbody>{% for log in audit_logs %}<tr><td class="small-meta">{{ log.created_at|date:"d.m H:i" }}</td><td>{{ log.actor_username|default:"system" }}</td><td><span class="badge">{{ log.get_action_display }}</span></td><td class="small-meta">{{ log.target_type }} {{ log.description|truncatechars:40 }}</td></tr>{% empty %}<tr><td colspan="4" class="small-meta">{% trans "Loglar yo‘q." %}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Support{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Qo‘llab-quvvatlash" %}</h1><p>{% trans "Contact formadan kelgan real murojaatlar." %}</p></div></div>
+<div class="filter-bar"><a class="filter-chip {% if not status_filter %}active{% endif %}" href="{% url 'control_panel:support' %}">{% trans "Barchasi" %}</a>{% for value,label in statuses %}<a class="filter-chip {% if status_filter == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}</div>
+<div style="display:grid;gap:.8rem;">
+    {% for contact in contacts %}
+    <div class="glass-card">
+        <div class="flex-between" style="flex-wrap:wrap;gap:.6rem;"><div><div class="flex gap-1" style="align-items:center;"><span class="badge {% if contact.status == 'new' %}amber{% elif contact.status == 'resolved' %}green{% else %}purple{% endif %}">{{ contact.get_status_display }}</span><span class="small-meta">{{ contact.created_at|date:"d.m.Y H:i" }}</span></div><h3 style="font-size:.9rem;margin:.4rem 0 .15rem;">{{ contact.subject }}</h3><div class="small-meta">{{ contact.name }} &lt;{{ contact.email }}&gt;</div></div><span class="small-meta">{{ contact.ip_address|default:"—" }}</span></div>
+        <p style="font-size:.78rem;color:var(--text-soft);margin:.7rem 0;white-space:pre-line;">{{ contact.message|truncatechars:600 }}</p>
+        <form method="post" action="{% url 'control_panel:update_contact' contact.pk %}">
+            {% csrf_token %}
+            <div class="flex gap-1" style="flex-wrap:wrap;align-items:flex-end;">
+                <div class="form-group" style="margin:0;"><label class="form-label">{% trans "Holat" %}</label><select name="status" class="glass-input glass-select" style="min-height:34px;padding:.3rem .5rem;">{% for value,label in statuses %}<option value="{{ value }}" {% if contact.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="form-group" style="margin:0;flex:1;min-width:200px;"><label class="form-label">{% trans "Ichki izoh" %}</label><input class="glass-input" name="note" value="{{ contact.internal_note }}" maxlength="2000"></div>
+                <button class="btn btn-primary btn-sm" type="submit">{% trans "Saqlash" %}</button>
+            </div>
+        </form>
+    </div>
+    {% empty %}<div class="empty-state glass-card"><div class="empty-icon">{% icon "life-buoy" 28 %}</div><h3>{% trans "Murojaatlar yo‘q" %}</h3></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

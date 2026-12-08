@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ quiz.title }} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:940px;padding:2rem 0 5rem;">
+    <div class="breadcrumbs"><a href="{% url 'core:course_detail' lesson.course.slug %}">{{ lesson.course.title }}</a> {% icon "chevron-right" 12 %} <a href="{% url 'lessons:detail' lesson.course.slug lesson.slug %}">{{ lesson.title }}</a> {% icon "chevron-right" 12 %} <span>Quiz</span></div>
+    <div class="flex-between mb-3" style="flex-wrap:wrap;">
+        <div><span class="eyebrow">{% trans "Quiz" %}</span><h1 style="font-size:1.9rem;margin:0;">{{ quiz.title }}</h1><p class="text-muted" style="font-size:.78rem;margin:.3rem 0 0;">{% trans "5 ta savol · kamida 4 ta to‘g‘ri javob · aralashtirilgan variantlar" %}</p></div>
+        <div class="timer-pill">{% icon "clock" 14 %} <span id="quiz-timer">00:00</span></div>
+    </div>
+    <div class="quiz-progress"><span id="quiz-progress-bar" style="width:0%;"></span></div>
+    <form method="post" id="quiz-form">
+        {% csrf_token %}
+        <input type="hidden" name="attempt_id" value="{{ attempt.pk }}">
+        {% for row in questions %}
+        <article class="glass-card question-card" data-question>
+            <div class="flex-between mb-2"><span class="question-no">{{ forloop.counter }}</span><span class="text-muted" style="font-size:.62rem;">{% trans "1 ball" %}</span></div>
+            <div class="markdown-body" style="color:var(--text);font-size:.93rem;margin-bottom:1rem;">{{ row.question.text|markdownify }}</div>
+            <div class="answer-list">
+                {% for answer in row.answers %}
+                <label class="answer-option">
+                    <input type="radio" name="q_{{ row.question.pk }}" value="{{ answer.pk }}">
+                    <span>{{ answer.text }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state glass-card"><h3>{% trans "Savollar topilmadi" %}</h3><p>{% trans "Test sozlanmagan. Administrator bilan bog‘laning." %}</p></div>
+        {% endfor %}
+        <div class="glass-panel" style="padding:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;">
+            <span class="text-muted" style="font-size:.72rem;"><span id="answered-count">0</span>/5 {% trans "javob berildi" %}</span>
+            <button type="submit" class="btn btn-primary" {% if not questions %}disabled{% endif %}>{% trans "Javoblarni yuborish" %} {% icon "arrow-right" 16 %}</button>
+        </div>
+    </form>
+    <p class="text-center text-muted mt-3" style="font-size:.67rem;">{% trans "Javoblar serverda tekshiriladi. To‘g‘ri javoblar yuborishdan oldin frontendga berilmaydi." %}</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+(() => {
+    const form = document.getElementById('quiz-form');
+    const total = document.querySelectorAll('[data-question]').length;
+    const bar = document.getElementById('quiz-progress-bar');
+    const count = document.getElementById('answered-count');
+    const start = Date.now();
+    const timer = document.getElementById('quiz-timer');
+    const update = () => {
+        const answered = new Set([...form.querySelectorAll('input[type=radio]:checked')].map(i => i.name)).size;
+        count.textContent = answered;
+        bar.style.width = `${total ? (answered / total) * 100 : 0}%`;
+    };
+    form?.addEventListener('change', update);
+    update();
+    window.setInterval(() => {
+        const seconds = Math.floor((Date.now() - start) / 1000);
+        timer.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }, 1000);
+    form?.addEventListener('submit', async (event) => {
+        const unanswered = total - new Set([...form.querySelectorAll('input[type=radio]:checked')].map(i => i.name)).size;
+        if (unanswered > 0) {
+            event.preventDefault();
+            const ok = await window.Virus.confirm('Ba’zi savollar javobsiz', `${unanswered} ta savolga javob bermadingiz. Baribir yuborilsinmi?`);
+            if (!ok) return;
+            form.submit();
+            return;
+        }
+        form.querySelector('button[type=submit]').disabled = true;
+    });
+})();
+</script>
+{% endblock %}

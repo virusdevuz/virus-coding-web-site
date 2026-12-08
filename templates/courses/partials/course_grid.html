@@ -1,0 +1,15 @@
+{% load i18n virus_ui %}
+{% if courses %}
+<div class="grid-3">
+    {% for course in courses %}
+        {% include "partials/course_card.html" with course=course %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state glass-card">
+    <div class="empty-icon">{% icon "search" 28 %}</div>
+    <h3>{% trans "Kurs topilmadi" %}</h3>
+    <p>{% trans "Filtrlarni o‘zgartirib qayta urinib ko‘ring." %}</p>
+    <a href="{% url 'core:courses' %}" class="btn btn-ghost btn-sm">{% trans "Filtrlarni tozalash" %}</a>
+</div>
+{% endif %}

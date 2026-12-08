@@ -1,0 +1,87 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{% trans "Ustozlikka nomzodlar" %}{% endblock %}
+{% block panel_content %}
+<div class="panel-head">
+    <div>
+        <h1>{% trans "Ustozlikka nomzodlar" %}</h1>
+        <p>{% trans "Foydalanuvchilarning ustozlik anketalarini ko‘rib chiqing, qabul qiling yoki sabab bilan rad eting." %}</p>
+    </div>
+    <div class="small-meta">{{ total_count }} {% trans "ta anketa" %}</div>
+</div>
+<div class="filter-bar">
+    <a class="filter-chip {% if selected_status == 'pending' %}active{% endif %}" href="?status=pending">{% trans "Ko‘rib chiqilmoqda" %} ({{ counts.pending }})</a>
+    <a class="filter-chip {% if selected_status == 'accepted' %}active{% endif %}" href="?status=accepted">{% trans "Qabul qilingan" %} ({{ counts.accepted }})</a>
+    <a class="filter-chip {% if selected_status == 'rejected' %}active{% endif %}" href="?status=rejected">{% trans "Rad etilgan" %} ({{ counts.rejected }})</a>
+    <a class="filter-chip {% if selected_status == 'all' %}active{% endif %}" href="?status=all">{% trans "Barchasi" %} ({{ total_count }})</a>
+</div>
+<div style="display:grid;gap:.9rem;">
+    {% for application in applications %}
+    <article class="glass-card">
+        <div class="flex-between" style="flex-wrap:wrap;gap:.8rem;align-items:flex-start;">
+            <div>
+                <div class="flex gap-1" style="align-items:center;flex-wrap:wrap;">
+                    <span class="badge {% if application.status == 'accepted' %}green{% elif application.status == 'pending' %}amber{% else %}red{% endif %}">{{ application.get_status_display }}</span>
+                    <span class="small-meta">{{ application.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <h3 style="font-size:1rem;margin:.55rem 0 .2rem;">{{ application.first_name }} {{ application.last_name }}</h3>
+                <div class="small-meta">@{{ application.user.username }} · {{ application.user.email }}</div>
+            </div>
+            <div class="small-meta" style="text-align:right;">
+                <div><strong>{{ application.display_subject }}</strong></div>
+                <div>{{ application.experience_years }} {% trans "yil tajriba" %}</div>
+            </div>
+        </div>
+
+        <div class="profile-info-grid" style="margin-top:.8rem;">
+            <div>
+                <div class="profile-info-row"><span class="profile-info-label">{% trans "Tug‘ilgan sana" %}</span><span>{{ application.birth_date|date:"d.m.Y" }}</span></div>
+                <div class="profile-info-row"><span class="profile-info-label">{% trans "Fan" %}</span><span>{{ application.display_subject }}</span></div>
+                <div class="profile-info-row"><span class="profile-info-label">{% trans "Tajriba" %}</span><span>{{ application.experience_years }} {% trans "yil" %}</span></div>
+            </div>
+            <div>
+                <div class="profile-info-row"><span class="profile-info-label">{% trans "Pasport" %}</span><span><a href="{% url 'accounts:teacher_application_document' application.pk 'front' %}" target="_blank" rel="noopener">{% trans "Old tomoni" %} {% icon "external-link" 12 %}</a> · <a href="{% url 'accounts:teacher_application_document' application.pk 'back' %}" target="_blank" rel="noopener">{% trans "Orqa tomoni" %} {% icon "external-link" 12 %}</a></span></div>
+                <div class="profile-info-row"><span class="profile-info-label">{% trans "Bazada saqlanadi" %}</span><span>{{ application.delete_after|date:"d.m.Y" }}</span></div>
+                <div class="profile-info-row"><span class="profile-info-label">{% trans "Yuborilgan" %}</span><span>{{ application.created_at|date:"d.m.Y H:i" }}</span></div>
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:.9rem;gap:1rem;">
+            <div><div class="small-meta">{% trans "Malaka va ko‘nikmalar" %}</div><p style="font-size:.74rem;color:var(--text-soft);white-space:pre-line;margin:.25rem 0 0;">{{ application.qualification }}</p></div>
+            <div><div class="small-meta">{% trans "Nima uchun ustoz bo‘lishni xohlaydi?" %}</div><p style="font-size:.74rem;color:var(--text-soft);white-space:pre-line;margin:.25rem 0 0;">{{ application.motivation }}</p></div>
+        </div>
+
+        {% if application.status == 'pending' %}
+        <div class="application-actions">
+            <form method="post" action="{% url 'control_panel:accept_teacher_application' application.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-primary w-full" type="submit">{% icon "check-circle" 15 %} {% trans "Qabul qilish" %}</button>
+                <p class="small-meta" style="margin:.35rem 0 0;">{% trans "Tasdiqlansa, foydalanuvchiga ustozlik huquqi avtomatik beriladi." %}</p>
+            </form>
+            <form method="post" action="{% url 'control_panel:reject_teacher_application' application.pk %}">
+                {% csrf_token %}
+                <label class="form-label" for="reject-reason-{{ application.pk }}">{% trans "Rad etish sababi" %}</label>
+                <textarea id="reject-reason-{{ application.pk }}" name="reason" class="glass-input" rows="2" maxlength="1500" required placeholder="{% trans 'Sababni foydalanuvchiga yozib yuboring…' %}"></textarea>
+                <button class="btn btn-danger btn-sm mt-1" type="submit">{% icon "x" 14 %} {% trans "Rad etish" %}</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="alert {% if application.status == 'rejected' %}warning{% endif %}" style="font-size:.74rem;margin-top:.9rem;">
+            {% icon "info" 15 %}
+            <div>
+                {% if application.reviewed_at %}<strong>{% trans "Ko‘rib chiqilgan" %}:</strong> {{ application.reviewed_at|date:"d.m.Y H:i" }}{% endif %}
+                {% if application.rejection_reason %}<div style="margin-top:.25rem;"><strong>{% trans "Sabab" %}:</strong> {{ application.rejection_reason }}</div>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </article>
+    {% empty %}
+    <div class="empty-state glass-card">
+        <div class="empty-icon">{% icon "graduation-cap" 28 %}</div>
+        <h3>{% trans "Anketalar yo‘q" %}</h3>
+        <p>{% trans "Tanlangan holat bo‘yicha ustozlik anketalari topilmadi." %}</p>
+    </div>
+    {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

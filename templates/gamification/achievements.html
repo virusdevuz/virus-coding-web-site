@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}Achievements — Virus-Coding{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+    <div class="breadcrumbs"><a href="{% url 'dashboard:home' %}">{% trans "Dashboard" %}</a> {% icon "chevron-right" 12 %} <span>{% trans "Achievements" %}</span></div>
+    <span class="eyebrow">{% trans "Gamification" %}</span>
+    <h1>{% trans "Achievements va Ranks" %}</h1>
+    <p>{% trans "Har bir natija backendda tekshiriladi. Achievement XP’si bir marta beriladi va takroran yig‘ib bo‘lmaydi." %}</p>
+</div></section>
+<section class="section-tight"><div class="container">
+    <div class="glass-panel" style="padding:1.5rem;">
+        <div class="flex-between" style="flex-wrap:wrap;gap:1rem;">
+            <div><h2 style="font-size:1.4rem;margin-bottom:.2rem;">{{ user_xp.total_xp }} XP</h2><p class="text-muted" style="font-size:.78rem;margin:0;">{% if user_xp.rank %}{{ user_xp.rank.name }}{% else %}Newbie{% endif %} · {{ unlocked_count }}/{{ achievements|length }} achievement</p></div>
+            {% if next_rank %}<div style="min-width:220px;text-align:right;"><div class="progress-meta"><span>{{ user_xp.rank.name|default:"Newbie" }}</span><span>{{ next_rank.name }} — {{ next_rank.min_xp }} XP</span></div><div class="progress-bar"><span style="width:{{ user_xp.progress_percent }}%;"></span></div></div>{% else %}<span class="badge green">{% icon "trophy" 13 %} {% trans "Maksimal daraja" %}</span>{% endif %}
+        </div>
+        <div class="rank-track mt-3">
+            {% for rank in ranks %}
+            <div class="rank-item {% if user_xp.rank and rank.pk == user_xp.rank.pk %}current{% endif %}" style="--rank-color:{{ rank.color }};">
+                <strong><span>{% icon rank.icon 15 %}</span>{{ rank.name }}</strong>
+                <small>{{ rank.min_xp }}+ XP</small>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <h2 style="font-size:1.3rem;margin:2rem 0 1rem;">{% trans "Achievementlar" %}</h2>
+    <div class="achievement-grid">
+        {% for achievement in achievements %}
+        <div class="glass-card achievement-card {% if not achievement.unlock_row %}locked{% endif %}" style="--badge-color:{{ achievement.color }};">
+            {% if achievement.unlock_row %}<span class="achievement-date" style="position:absolute;right:.8rem;top:.6rem;color:var(--success);">✓</span>{% endif %}
+            <div class="achievement-icon">{% icon achievement.icon 28 %}</div>
+            <h3>{{ achievement.title }}</h3>
+            <p>{{ achievement.description }}</p>
+            <div class="flex-between"><span class="achievement-date">{% if achievement.unlock_row %}{{ achievement.unlock_row.unlocked_at|date:"d.m.Y" }}{% else %}<span class="badge">{{ achievement.get_condition_type_display }}</span>{% endif %}</span>{% if achievement.xp_reward %}<span class="mono text-cyan" style="font-size:.62rem;">+{{ achievement.xp_reward }} XP</span>{% endif %}</div>
+        </div>
+        {% empty %}
+        <div class="empty-state glass-card" style="grid-column:1/-1;"><h3>{% trans "Achievementlar hali yo‘q" %}</h3></div>
+        {% endfor %}
+    </div>
+</div></section>
+{% endblock %}

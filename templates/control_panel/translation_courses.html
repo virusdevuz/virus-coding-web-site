@@ -1,0 +1,66 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{% trans "Tarjima" %}{% endblock %}
+{% block panel_content %}
+<div class="panel-head">
+    <div>
+        <h1>{% trans "Kurs tarjimalari" %}</h1>
+        <p>{% trans "Kurs, modul, dars, test va coding vazifalari tarjimalarini tahrirlang." %}</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'control_panel:language_content_list' 'translation-entries' %}">{% icon "settings" 14 %} {% trans "UI / qo‘shimcha tarjimalar" %}</a>
+</div>
+
+<div class="alert info" style="margin-bottom:1rem;">
+    {% icon "info" 17 %}
+    <div>{% trans "Kursni tanlang va English yoki Русский tugmasini bosing. Tarjima maydonlari bo‘sh qolsa, sayt avtomatik o‘zbekcha asl matnni ko‘rsatadi." %}</div>
+</div>
+
+<div class="panel-toolbar">
+    <form method="get" class="search-inline">
+        <input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Kurs qidirish…' %}">
+        <button class="btn btn-ghost btn-sm" type="submit">{% icon "search" 14 %}</button>
+    </form>
+    <span class="small-meta">{{ page_obj.paginator.count }} {% trans "ta kurs" %}</span>
+</div>
+
+<div class="glass-panel table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>{% trans "Kurs" %}</th>
+                <th>{% trans "Darslar" %}</th>
+                <th>{% trans "Holat" %}</th>
+                <th>{% trans "Tarjimalar" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td>
+                    <strong style="font-size:.78rem;">{{ course.title }}</strong>
+                    <div class="small-meta">{{ course.slug }} · {{ course.get_category_display }} · {{ course.get_level_display }}</div>
+                </td>
+                <td>{{ course.lessons.all|length }}</td>
+                <td>
+                    {% if course.is_published %}
+                    <span class="badge green">{% trans "E’lon qilingan" %}</span>
+                    {% else %}
+                    <span class="badge amber">{% trans "Qoralama" %}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="table-actions">
+                        {% for code, label in languages %}
+                        <a class="btn btn-ghost btn-sm" href="{% url 'control_panel:translation_editor' course.pk %}?lang={{ code }}">{{ label }}</a>
+                        {% endfor %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4"><div class="empty-state">{% trans "Kurslar topilmadi." %}</div></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

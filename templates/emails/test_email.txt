@@ -1,0 +1,13 @@
+{% load i18n %}VIRUS-CODING · CODE • BUILD • INNOVATE
+
+{% trans "Email sozlamalari ishlayapti" %}
+========================================
+
+{% trans "Bu Virus-Coding boshqaruv panelidan yuborilgan test xabar. Agar siz uni ko‘rayotgan bo‘lsangiz, SMTP ulanishi to‘g‘ri sozlangan." %}
+
+{% trans "Yetkazib berish tekshiruvi muvaffaqiyatli." %}
+
+--
+Virus-Coding
+Code • Build • Innovate
+{% if site_url %}{{ site_url }}{% endif %}

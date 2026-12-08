@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Sozlamalar" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1000px;">
+    <div class="flex-between mb-3"><div><span class="eyebrow">{% trans "Account" %}</span><h1 style="font-size:1.8rem;margin:0;">{% trans "Sozlamalar" %}</h1><p class="text-muted" style="font-size:.78rem;margin:.3rem 0 0;">{% trans "Profil, xavfsizlik va bildirishnoma sozlamalarini boshqaring." %}</p></div><a href="{% url 'dashboard:profile' request.user.username %}" class="btn btn-ghost btn-sm">{% icon "user" 14 %} {% trans "Profilni ko‘rish" %}</a></div>
+    <div class="settings-tabs">
+        <a class="settings-tab {% if active_tab == 'profile' %}active{% endif %}" href="?tab=profile">{% icon "user" 14 %} {% trans "Profil" %}</a>
+        <a class="settings-tab {% if active_tab == 'preferences' %}active{% endif %}" href="?tab=preferences">{% icon "settings" 14 %} {% trans "Afzalliklar" %}</a>
+        <a class="settings-tab {% if active_tab == 'security' %}active{% endif %}" href="?tab=security">{% icon "shield" 14 %} {% trans "Xavfsizlik" %}</a>
+        <a class="settings-tab" href="{% url 'dashboard:sessions' %}">{% icon "monitor" 14 %} {% trans "Sessiyalar" %}</a>
+    </div>
+
+    {% if active_tab == 'profile' %}
+    <form method="post" enctype="multipart/form-data" class="glass-panel" style="padding:clamp(1.3rem,3vw,2rem);">
+        {% csrf_token %}
+        <input type="hidden" name="form_name" value="profile">
+        <h2 style="font-size:1.05rem;">{% trans "Profil ma’lumotlari" %}</h2>
+        <div class="settings-grid">
+            <div>
+                <div class="flex gap-2 mb-2" style="align-items:center;">
+                    <span class="avatar lg">{% if request.user.avatar_url %}<img src="{{ request.user.avatar_url }}" alt="">{% else %}{{ request.user.initials }}{% endif %}</span>
+                    <div><strong style="font-size:.8rem;">{% trans "Avatar" %}</strong><div class="small-meta">JPG, PNG, WEBP · max 2 MB</div></div>
+                </div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.avatar.id_for_label }}">{{ profile_form.avatar.label }}</label>{{ profile_form.avatar }}{% for e in profile_form.avatar.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label" for="{{ details_form.first_name.id_for_label }}">{% trans "Ism" %}</label>{{ details_form.first_name }}{% for e in details_form.first_name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                    <div class="form-group"><label class="form-label" for="{{ details_form.last_name.id_for_label }}">{% trans "Familiya" %}</label>{{ details_form.last_name }}{% for e in details_form.last_name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                </div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.email.id_for_label }}">Email <span class="badge green">{% trans "Tasdiqlangan" %}</span></label>{{ profile_form.email }}<div class="form-help">{% trans "Email o‘zgartirish uchun qo‘llab-quvvatlashga murojaat qiling." %}</div></div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.phone.id_for_label }}">{{ profile_form.phone.label }}</label>{{ profile_form.phone }}{% for e in profile_form.phone.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.country.id_for_label }}">{% trans "Davlat" %}</label>{{ profile_form.country }}{% for e in profile_form.country.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.gender.id_for_label }}">{% trans "Jins" %}</label>{{ profile_form.gender }}{% for e in profile_form.gender.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="check-row">{{ profile_form.show_contact_info }}<div><label for="{{ profile_form.show_contact_info.id_for_label }}">{{ profile_form.show_contact_info.label }}</label><small>{% trans "O‘chirilsa, email, telefon va tug‘ilgan sana ommaviy profilda ko‘rinmaydi." %}</small></div></div>
+            </div>
+            <div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.bio.id_for_label }}">{% trans "Bio" %}</label>{{ profile_form.bio }}{% for e in profile_form.bio.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.skills.id_for_label }}">{{ profile_form.skills.label }}</label>{{ profile_form.skills }}<div class="form-help">{{ profile_form.skills.help_text }}</div>{% for e in profile_form.skills.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.date_of_birth.id_for_label }}">{% trans "Tug‘ilgan sana (ixtiyoriy)" %}</label>{{ profile_form.date_of_birth }}<div class="form-help">{% trans "Aloqa ko‘rinishi yoqilgan bo‘lsa, kattalar uchun to‘liq sana, voyaga yetmaganlar uchun faqat oy/yil ko‘rsatiladi." %}</div>{% for e in profile_form.date_of_birth.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.website.id_for_label }}">{% trans "Website" %}</label>{{ profile_form.website }}{% for e in profile_form.website.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ profile_form.github.id_for_label }}">GitHub</label>{{ profile_form.github }}{% for e in profile_form.github.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">{% icon "check" 15 %} {% trans "Profilni saqlash" %}</button>
+    </form>
+    {% elif active_tab == 'preferences' %}
+    <form method="post" class="glass-panel" style="padding:clamp(1.3rem,3vw,2rem);">
+        {% csrf_token %}<input type="hidden" name="form_name" value="preferences">
+        <h2 style="font-size:1.05rem;">{% trans "Ko‘rinish va bildirishnomalar" %}</h2>
+        <div class="settings-grid">
+            <div>
+                <div class="form-group"><label class="form-label" for="{{ preferences_form.language.id_for_label }}">{% trans "Til" %}</label>{{ preferences_form.language }}{% for e in preferences_form.language.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ preferences_form.theme.id_for_label }}">{% trans "Mavzu" %}</label>{{ preferences_form.theme }}{% for e in preferences_form.theme.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ preferences_form.daily_goal_minutes.id_for_label }}">{% trans "Kunlik maqsad (daqiqa)" %}</label>{{ preferences_form.daily_goal_minutes }}{% for e in preferences_form.daily_goal_minutes.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            </div>
+            <div>
+                <div class="check-row">{{ preferences_form.email_notifications }}<div><label for="{{ preferences_form.email_notifications.id_for_label }}">{% trans "Muhim email bildirishnomalari" %}</label><small>{% trans "Xavfsizlik va sertifikat haqida email." %}</small></div></div>
+                <div class="check-row">{{ preferences_form.public_leaderboard }}<div><label for="{{ preferences_form.public_leaderboard.id_for_label }}">{% trans "Leaderboardda ko‘rinish" %}</label><small>{% trans "O‘chirilsa, profilingiz ommaviy reytingdan yashiriladi." %}</small></div></div>
+                <div class="check-row">{{ preferences_form.allow_private_messages }}<div><label for="{{ preferences_form.allow_private_messages.id_for_label }}">{% trans "Shaxsiy xabar so‘rovlarini qabul qilish" %}</label><small>{% trans "Standart holatda o‘chirilgan. Voyaga yetmaganlar uchun qo‘shimcha cheklovlar amal qiladi." %}</small></div></div>
+                <div class="check-row">{{ preferences_form.show_online_status }}<div><label for="{{ preferences_form.show_online_status.id_for_label }}">{% trans "Online holatni ko‘rsatish" %}</label><small>{% trans "Faol bo‘lganingizda online indikator ko‘rinadi." %}</small></div></div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">{% icon "check" 15 %} {% trans "Sozlamalarni saqlash" %}</button>
+    </form>
+    {% else %}
+    <div class="settings-grid">
+        <div class="glass-panel" style="padding:1.5rem;">
+            <h2 style="font-size:1rem;">{% trans "Parolni almashtirish" %}</h2>
+            <form method="post">
+                {% csrf_token %}<input type="hidden" name="form_name" value="password">
+                <div class="form-group"><label class="form-label" for="{{ password_form.old_password.id_for_label }}">{% trans "Joriy parol" %}</label>{{ password_form.old_password }}{% for e in password_form.old_password.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ password_form.new_password1.id_for_label }}">{% trans "Yangi parol" %}</label>{{ password_form.new_password1 }}{% for e in password_form.new_password1.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <div class="form-group"><label class="form-label" for="{{ password_form.new_password2.id_for_label }}">{% trans "Yangi parolni tasdiqlang" %}</label>{{ password_form.new_password2 }}{% for e in password_form.new_password2.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+                <button class="btn btn-primary btn-sm" type="submit">{% trans "Parolni yangilash" %}</button>
+            </form>
+        </div>
+        <div>
+            <div class="glass-panel" style="padding:1.5rem;">
+                <h2 style="font-size:1rem;">{% trans "Ikki faktorli autentifikatsiya" %}</h2>
+                <div class="flex-between"><span class="small-meta">{% if two_factor_enabled %}{% trans "Authenticator ulangan" %}{% else %}{% trans "Himoya yoqilmagan" %}{% endif %}</span><span class="badge {% if two_factor_enabled %}green{% else %}amber{% endif %}">{% if two_factor_enabled %}{% icon "shield-check" 12 %} {% trans "ON" %}{% else %}{% icon "lock" 12 %} {% trans "OFF" %}{% endif %}</span></div>
+                <p style="font-size:.72rem;color:var(--muted);margin:.7rem 0;">{% trans "Authenticator ilovasi bilan hisobingizni qo‘shimcha himoya qiling." %}</p>
+                {% if two_factor_enabled %}<a href="{% url 'accounts:two_factor_setup' %}" class="btn btn-ghost btn-sm">{% trans "Boshqarish" %}</a>{% else %}<a href="{% url 'accounts:two_factor_setup' %}" class="btn btn-primary btn-sm">{% trans "2FA yoqish" %}</a>{% endif %}
+            </div>
+            <div class="glass-panel mt-2" style="padding:1.5rem;">
+                <h2 style="font-size:1rem;">{% trans "Ma’lumotlar" %}</h2>
+                <div class="flex-between" style="margin-bottom:.6rem;"><span class="small-meta">{% trans "Ma’lumotlar eksporti" %}</span><a href="{% url 'accounts:export' %}" class="btn btn-ghost btn-sm">{% icon "download" 14 %} JSON</a></div>
+                <div class="flex-between"><span class="small-meta">{% trans "Kirish tarixi" %}</span><a href="{% url 'accounts:login_history' %}" class="btn btn-ghost btn-sm">{% trans "Ko‘rish" %}</a></div>
+                <div class="flex-between mt-2"><span class="small-meta">{% trans "Sessiyalar" %}</span><a href="{% url 'dashboard:sessions' %}" class="btn btn-ghost btn-sm">{% trans "Boshqarish" %}</a></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel mt-2" style="padding:1.5rem;">
+        <h2 style="font-size:1rem;">{% trans "Kirish tarixi" %}</h2>
+        <div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>{% trans "Vaqt" %}</th><th>IP</th><th>{% trans "Qurilma" %}</th><th>{% trans "Holat" %}</th></tr></thead><tbody>
+            {% for item in login_history %}<tr><td>{{ item.created_at|date:"d.m.Y H:i" }}</td><td class="mono">{{ item.ip_address|default:"—" }}</td><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ item.user_agent|truncatechars:60|default:"—" }}</td><td>{% if item.success %}<span class="badge green">OK</span>{% else %}<span class="badge red">Fail</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="small-meta">{% trans "Tarix bo‘sh." %}</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+
+    <div class="danger-zone mt-2">
+        <h3 style="font-size:.95rem;">{% trans "Hisobni o‘chirish" %}</h3>
+        <p style="font-size:.75rem;color:var(--muted);">{% trans "Bu amalni ortga qaytarib bo‘lmaydi. Shaxsiy ma’lumotlar o‘chiriladi yoki anonimlashtiriladi." %}</p>
+        <a href="{% url 'accounts:delete' %}" class="btn btn-danger btn-sm">{% trans "Hisobni o‘chirish" %}</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

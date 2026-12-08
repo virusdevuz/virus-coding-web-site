@@ -1,0 +1,8 @@
+-r requirements.txt
+
+# Translation catalog compilation (scripts/build_locales.py)
+polib==1.2.0
+
+# Development quality tools
+coverage==7.7.0
+ruff==0.17.6

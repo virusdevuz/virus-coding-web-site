@@ -1,0 +1,70 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n virus_ui socialaccount %}
+{% block title %}{% trans "Ro‘yxatdan o‘tish" %} — Virus-Coding{% endblock %}
+{% block auth_content %}
+<h1 class="auth-title">{% trans "Hisob yarating" %}</h1>
+<p class="auth-sub">{% trans "Amaliy dasturlash sayohatini bugun boshlang." %}</p>
+
+{% if form.non_field_errors %}
+    <div class="alert error">{% icon "alert-triangle" 18 %}<div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div></div>
+{% endif %}
+
+<form method="post" action="{% url 'accounts:register' %}" novalidate>
+    {% csrf_token %}
+    <div class="form-group">
+        <label class="form-label" for="{{ form.username.id_for_label }}">{% trans "Foydalanuvchi nomi" %}</label>
+        {{ form.username }}
+        <div class="form-help">{{ form.username.help_text }}</div>
+        {% for error in form.username.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="{{ form.email.id_for_label }}">{% trans "Email" %}</label>
+        {{ form.email }}
+        {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="{{ form.password1.id_for_label }}">{% trans "Parol" %}</label>
+        <div class="password-wrap">
+            {{ form.password1 }}
+            <button type="button" class="icon-button password-toggle" data-password-toggle aria-label="{% trans 'Parolni ko‘rsatish' %}">{% icon "eye" 17 %}</button>
+        </div>
+        <div class="strength-meter"><span></span></div>
+        <span class="strength-label">{% trans "Parol mustahkamligi" %}</span>
+        <div class="password-rules-title">{% trans "Parol talablari" %}</div>
+        <ul class="password-rules" data-password-rules aria-label="{% trans 'Parol talablari' %}">
+            <li class="password-rule" data-password-rule="length">{% trans "Kamida 10 ta belgi" %}</li>
+            <li class="password-rule" data-password-rule="upper">{% trans "Kamida bitta katta harf" %}</li>
+            <li class="password-rule" data-password-rule="lower">{% trans "Kamida bitta kichik harf" %}</li>
+            <li class="password-rule" data-password-rule="number">{% trans "Kamida bitta raqam" %}</li>
+            <li class="password-rule" data-password-rule="symbol">{% trans "Kamida bitta maxsus belgi" %}</li>
+            <li class="password-rule" data-password-rule="not_numeric">{% trans "Faqat raqamlardan iborat emas" %}</li>
+            <li class="password-rule" data-password-rule="not_similar">{% trans "Username yoki emailga o‘xshamaydi" %}</li>
+        </ul>
+        {% for error in form.password1.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    <div class="form-group">
+        <label class="form-label" for="{{ form.password2.id_for_label }}">{% trans "Parolni tasdiqlang" %}</label>
+        <div class="password-wrap">
+            {{ form.password2 }}
+            <button type="button" class="icon-button password-toggle" data-password-toggle aria-label="{% trans 'Parolni ko‘rsatish' %}">{% icon "eye" 17 %}</button>
+        </div>
+        {% for error in form.password2.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    </div>
+    {{ form.website }}
+    <div class="check-row">
+        {{ form.terms }}
+        <div><label for="{{ form.terms.id_for_label }}">{{ form.terms.label }}</label><small><a href="{% url 'core:terms' %}" style="color:var(--cyan);">{% trans "Shartlar" %}</a> · <a href="{% url 'core:privacy' %}" style="color:var(--cyan);">{% trans "Maxfiylik" %}</a></small></div>
+    </div>
+    {% for error in form.terms.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+    <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">{% trans "Hisob yaratish" %} {% icon "arrow-right" 17 %}</button>
+</form>
+
+<div class="divider-text">{% trans "yoki" %}</div>
+{% if google_oauth_enabled %}
+    <a href="{% provider_login_url 'google' process='login' next=request.path %}" class="btn btn-ghost w-full" style="justify-content:center;">{% icon "google" 19 %} {% trans "Google bilan davom etish" %}</a>
+{% else %}
+    <div class="inline-note" style="display:flex;gap:.6rem;align-items:flex-start;">{% icon "info" 17 %}<span>{% trans "Google OAuth konfiguratsiyasi kutilmoqda." %}</span></div>
+{% endif %}
+
+<p class="auth-footer">{% trans "Hisobingiz bormi?" %} <a href="{% url 'accounts:login' %}">{% trans "Kirish" %}</a></p>
+{% endblock %}

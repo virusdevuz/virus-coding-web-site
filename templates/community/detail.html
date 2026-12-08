@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static i18n virus_ui %}
+{% block title %}{{ question.title }} — Q&A — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:980px;padding:2rem 0 5rem;">
+    <div class="breadcrumbs"><a href="{% url 'community:list' %}">Q&A</a> {% icon "chevron-right" 12 %}<span>{{ question.title|truncatechars:80 }}</span></div>
+    <div class="glass-panel" style="padding:clamp(1.3rem,3vw,2rem);">
+        <div class="flex-between" style="align-items:flex-start;flex-wrap:wrap;gap:.8rem;">
+            <div style="flex:1;min-width:0;">
+                <div class="flex gap-1 mb-1" style="flex-wrap:wrap;"><span class="badge">{{ question.get_category_display }}</span>{% if question.is_solved %}<span class="badge green">{% icon "check-circle" 12 %} {% trans "Solved" %}</span>{% endif %}{% if question.is_locked %}<span class="badge red">{% icon "lock" 12 %} {% trans "Locked" %}</span>{% endif %}</div>
+                <h1 style="font-size:clamp(1.5rem,3.5vw,2.2rem);">{{ question.title }}</h1>
+                <div class="question-foot"><span>{{ question.author_username }}</span><span>·</span><span>{{ question.created_at|timesince }} {% trans "oldin" %}</span><span>·</span><span>{{ question.view_count }} {% trans "ko‘rish" %}</span></div>
+            </div>
+            <div class="vote-box" style="flex-direction:column;">
+                <button type="button" class="vote-btn {% if my_votes|get_item:question.pk == 1 %}active{% endif %}" data-vote data-target-type="question" data-target-id="{{ question.pk }}" data-value="1" aria-label="Upvote">↑</button>
+                <strong class="mono" style="font-size:.8rem;" data-vote-count="{{ question.pk }}">{{ question.vote_count }}</strong>
+                <button type="button" class="vote-btn {% if my_votes|get_item:question.pk == -1 %}active{% endif %}" data-vote data-target-type="question" data-target-id="{{ question.pk }}" data-value="-1" aria-label="Downvote">↓</button>
+            </div>
+        </div>
+        <div class="markdown-body mt-3">{{ question.body|markdownify }}</div>
+        <div class="flex gap-1 mt-2" style="flex-wrap:wrap;align-items:center;">{% for tag in question.tags %}<span class="tag">{{ tag }}</span>{% endfor %}<span style="margin-left:auto;"></span>
+            <details style="margin-left:auto;"><summary class="message-action" style="list-style:none;cursor:pointer;">{% icon "flag" 13 %} {% trans "Report" %}</summary>
+                <form method="post" action="{% url 'community:report' %}" class="surface-soft mt-1" style="padding:.7rem;">{% csrf_token %}<input type="hidden" name="target_type" value="question"><input type="hidden" name="target_id" value="{{ question.pk }}"><select class="glass-input glass-select" name="reason" style="margin-bottom:.4rem;font-size:.7rem;"><option value="spam">{% trans "Spam" %}</option><option value="harassment">{% trans "Harassment" %}</option><option value="hate">{% trans "Hate" %}</option><option value="private_info">{% trans "Personal info" %}</option><option value="other">{% trans "Other" %}</option></select><button class="btn btn-danger btn-sm" type="submit">{% trans "Yuborish" %}</button></form>
+            </details>
+        </div>
+    </div>
+
+    <div class="flex-between mt-3 mb-2"><h2 style="font-size:1.2rem;margin:0;">{{ answers|length }} {% trans "javob" %}</h2></div>
+    {% for answer in answers %}
+    <div class="answer-item {% if answer.is_accepted %}accepted{% endif %}">
+        <div class="answer-score">
+            <button type="button" class="vote-btn {% if my_votes|get_item:answer.pk == 1 %}active{% endif %}" data-vote data-target-type="answer" data-target-id="{{ answer.pk }}" data-value="1" aria-label="Upvote">↑</button>
+            <strong class="mono" data-vote-count="{{ answer.pk }}">{{ answer.vote_count }}</strong>
+            <button type="button" class="vote-btn {% if my_votes|get_item:answer.pk == -1 %}active{% endif %}" data-vote data-target-type="answer" data-target-id="{{ answer.pk }}" data-value="-1" aria-label="Downvote">↓</button>
+        </div>
+        {% if answer.is_accepted %}<div class="accepted-badge mb-1" style="font-size:.7rem;">{% icon "check-circle" 14 %} {% trans "Accepted answer" %}</div>{% endif %}
+        <div style="font-size:.68rem;color:var(--muted);margin-bottom:.5rem;">{{ answer.author_username }} · {{ answer.created_at|timesince }} {% trans "oldin" %}</div>
+        <div class="markdown-body">{{ answer.body|markdownify }}</div>
+        <div class="flex gap-1 mt-2" style="flex-wrap:wrap;align-items:center;">
+            {% if request.user.uuid == question.author_uuid and not answer.is_accepted %}
+            <form method="post" action="{% url 'community:accept_answer' question.slug answer.pk %}">{% csrf_token %}<button class="btn btn-success btn-sm" type="submit">{% icon "check" 13 %} {% trans "Qabul qilish" %}</button></form>
+            {% endif %}
+            <details style="margin-left:auto;"><summary class="message-action" style="list-style:none;cursor:pointer;">{% icon "flag" 13 %} {% trans "Report" %}</summary><form method="post" action="{% url 'community:report' %}" class="surface-soft mt-1" style="padding:.6rem;">{% csrf_token %}<input type="hidden" name="target_type" value="answer"><input type="hidden" name="target_id" value="{{ answer.pk }}"><select class="glass-input glass-select" name="reason" style="margin-bottom:.4rem;font-size:.7rem;"><option value="spam">{% trans "Spam" %}</option><option value="harassment">{% trans "Harassment" %}</option><option value="private_info">{% trans "Personal info" %}</option><option value="other">{% trans "Other" %}</option></select><button class="btn btn-danger btn-sm" type="submit">{% trans "Yuborish" %}</button></form></details>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state glass-card"><div class="empty-icon">{% icon "message-circle" 28 %}</div><h3>{% trans "Hali javob yo‘q" %}</h3><p>{% trans "Birinchi bo‘lib yordam bering." %}</p></div>
+    {% endfor %}
+
+    {% if request.user.is_authenticated and not question.is_locked %}
+    <div class="glass-panel mt-3" style="padding:1.2rem;">
+        <h3 style="font-size:1rem;">{% trans "Javobingiz" %}</h3>
+        <form method="post" action="{% url 'community:add_answer' question.slug %}">
+            {% csrf_token %}
+            <div class="form-group"><textarea class="glass-input" name="body" rows="7" required minlength="20" placeholder="Aniq yechim, kod va izoh yozing…">{{ answer_form.body.value|default:'' }}</textarea>{% for e in answer_form.body.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+            <button class="btn btn-primary" type="submit">{% icon "send" 15 %} {% trans "Javob yuborish" %}</button>
+        </form>
+    </div>
+    {% elif not request.user.is_authenticated %}
+    <div class="glass-panel mt-3" style="padding:1.2rem;text-align:center;"><p style="font-size:.82rem;">{% trans "Javob yozish uchun tizimga kiring." %}</p><a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">{% trans "Kirish" %}</a></div>
+    {% endif %}
+
+    {% if related %}
+    <h2 style="font-size:1.1rem;margin:2rem 0 .8rem;">{% trans "O‘xshash savollar" %}</h2>
+    <div class="glass-panel" style="padding:.5rem 1rem;">{% for q in related %}<a href="{% url 'community:detail' q.slug %}" class="continue-card" style="border:0;background:none;border-bottom:1px solid var(--line);border-radius:0;"><span class="course-icon">{% icon "help-circle" 15 %}</span><div><strong style="font-size:.75rem;">{{ q.title }}</strong><small>{{ q.answer_count }} {% trans "javob" %} · {{ q.vote_count }} {% trans "ovoz" %}</small></div></a>{% endfor %}</div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/community.js' %}?v={{ asset_version }}" defer></script>{% endblock %}

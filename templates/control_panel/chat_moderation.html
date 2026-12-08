@@ -1,0 +1,36 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Chat moderation{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{% trans "Chat moderatsiyasi" %}</h1><p>{% trans "Flag qilingan xabarlar, so‘nggi xabarlar va mute boshqaruvi." %}</p></div></div>
+<form method="get" class="panel-toolbar"><input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="Xabarlarni qidirish…" style="max-width:300px;"><button class="btn btn-ghost btn-sm" type="submit">{% icon "search" 14 %}</button></form>
+<div class="panel-grid-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "flag" 16 %} {% trans "Flag qilingan xabarlar" %}</h2>
+        {% for message in flagged %}
+        <div class="surface-soft" style="padding:.75rem;margin-bottom:.6rem;">
+            <div class="flex-between"><div class="flex gap-1" style="align-items:center;"><span class="badge red">{{ message.flag_reason|default:"flagged" }}</span><span class="badge">{{ message.room.name }}</span></div><span class="small-meta">{{ message.created_at|date:"d.m H:i" }}</span></div>
+            <div style="font-size:.75rem;margin:.5rem 0;">{{ message.sender_username }}: {{ message.content|truncatechars:220 }}</div>
+            <div class="table-actions"><form method="post" action="{% url 'control_panel:moderate_delete_message' message.pk %}" data-confirm="Xabar o‘chiriladi." data-danger="true">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">{% icon "trash" 13 %} {% trans "O‘chirish" %}</button></form><a class="btn btn-ghost btn-sm" href="{% url 'chat:room' message.room_id %}">{% icon "external-link" 13 %} Room</a></div>
+        </div>
+        {% empty %}<p class="small-meta">{% trans "Flag qilingan xabar yo‘q." %}</p>{% endfor %}
+    </div>
+    <div>
+        <div class="glass-card panel-card">
+            <h2>{% icon "volume-x" 16 %} {% trans "Foydalanuvchini mute qilish" %}</h2>
+            <form method="post" action="{% url 'control_panel:mute_user' %}">
+                {% csrf_token %}
+                <div class="form-group"><label class="form-label" for="{{ mute_form.room.id_for_label }}">{% trans "Kanal" %}</label>{{ mute_form.room }}</div>
+                <div class="form-group"><label class="form-label" for="{{ mute_form.username.id_for_label }}">Username</label>{{ mute_form.username }}</div>
+                <div class="form-group"><label class="form-label" for="{{ mute_form.minutes.id_for_label }}">{% trans "Daqiqa" %}</label>{{ mute_form.minutes }}</div>
+                <div class="form-group"><label class="form-label" for="{{ mute_form.reason.id_for_label }}">{% trans "Sabab" %}</label>{{ mute_form.reason }}</div>
+                <button class="btn btn-primary btn-sm" type="submit">{% trans "Mute qilish" %}</button>
+            </form>
+        </div>
+        <div class="glass-card panel-card mt-2">
+            <h2>{% icon "message-square" 16 %} {% trans "So‘nggi xabarlar" %}</h2>
+            {% for message in recent %}<div class="health-row"><span style="min-width:0;"><strong style="font-size:.66rem;">{{ message.sender_username }}</strong> <span class="small-meta">{{ message.content|truncatechars:60 }}</span></span><span class="small-meta">{{ message.created_at|date:"H:i" }}</span></div>{% empty %}<p class="small-meta">{% trans "Xabarlar yo‘q." %}</p>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

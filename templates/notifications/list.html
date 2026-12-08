@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Bildirishnomalar" %} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:900px;">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:.7rem;">
+        <div><span class="eyebrow">{% trans "Inbox" %}</span><h1 style="font-size:1.8rem;margin:0;">{% trans "Bildirishnomalar" %}</h1></div>
+        <div class="btn-group">
+            <a href="{% url 'notifications:list' %}" class="btn btn-sm {% if filter_by == 'all' %}btn-primary{% else %}btn-ghost{% endif %}">{% trans "Barchasi" %}</a>
+            <a href="{% url 'notifications:list' %}?filter=unread" class="btn btn-sm {% if filter_by == 'unread' %}btn-primary{% else %}btn-ghost{% endif %}">{% trans "O‘qilmagan" %}</a>
+            <form method="post" action="{% url 'notifications:mark_all' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-ghost" type="submit">{% icon "check" 14 %} {% trans "Barchasini o‘qildi" %}</button></form>
+        </div>
+    </div>
+    <div class="glass-panel" style="overflow:hidden;">
+        {% for notification in notifications %}
+        <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+            <div class="notification-icon">{% if notification.kind == 'achievement' or notification.kind == 'rank' %}{% icon "trophy" 18 %}{% elif notification.kind == 'message' %}{% icon "message-square" 18 %}{% elif notification.kind == 'certificate' %}{% icon "award" 18 %}{% elif notification.kind == 'security' %}{% icon "shield" 18 %}{% else %}{% icon "bell" 18 %}{% endif %}</div>
+            <div style="flex:1;min-width:0;">
+                <div class="flex-between" style="gap:.7rem;align-items:flex-start;"><a href="{% url 'notifications:open' notification.pk %}"><h3>{{ notification.title }}</h3></a>{% if not notification.is_read %}<span class="dot online" style="margin-top:.3rem;"></span>{% endif %}</div>
+                <p>{{ notification.body }}</p>
+                <div class="notification-meta">{{ notification.created_at|timesince }} {% trans "oldin" %} · {{ notification.get_kind_display }}</div>
+            </div>
+            {% if not notification.is_read %}
+            <form method="post" action="{% url 'notifications:mark_read' notification.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="icon-button" aria-label="{% trans 'O‘qildi' %}">{% icon "check" 16 %}</button></form>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state"><div class="empty-icon">{% icon "bell" 28 %}</div><h3>{% trans "Bildirishnoma yo‘q" %}</h3><p>{% trans "Yangi achievement, XP yoki xabar paydo bo‘lganda shu yerda ko‘rinadi." %}</p></div>
+        {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+</div>
+{% endblock %}
