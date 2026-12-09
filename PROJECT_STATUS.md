@@ -132,7 +132,7 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Final full-suite run: **75 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 1140.2 s on the live Neon/TiDB test databases). Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, certificates, chat/Q&A/WebSocket, teacher applications, admin/control-panel RBAC and all panel/content forms, scheduled maintenance, health/503 behavior, security/CSRF/XSS, and public/member/admin page smoke tests.
+Final full-suite run: **75 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 1494.7 s on the live Neon/TiDB test databases). Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, teacher applications, admin/control-panel RBAC and all panel/content forms, scheduled maintenance, health/503 behavior, security/CSRF/XSS, and public/member/admin page smoke tests.
 
 Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures**. Exact seed counts were re-verified as 20 courses (10 frontend + 10 backend), 100 lessons, 100 quizzes, 500 questions, 300 coding tasks, 900 test cases, 15 games/45 levels, 13 ranks, 15 achievements and 3 languages. Distribution checks confirmed every lesson has exactly 5 quiz questions and exactly 3 coding tasks, every task exactly 3 test cases, and every game exactly 3 levels.
 

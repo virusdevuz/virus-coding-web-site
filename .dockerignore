@@ -4,6 +4,10 @@ __pycache__/
 .env
 .env.*
 !.env.example
+google.txt
+client_secret*.json
+*.pem
+*.key
 .git/
 .github/
 .gitignore

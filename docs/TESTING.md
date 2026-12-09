@@ -13,7 +13,7 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest full-suite result: **75 tests passed, 0 failures, 0 errors** in 1140.2 seconds against the live Neon/TiDB cloud test databases. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest full-suite result: **75 tests passed, 0 failures, 0 errors** in 1494.7 seconds against the live Neon/TiDB cloud test databases. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
 
 Reference-solution audit:
 
