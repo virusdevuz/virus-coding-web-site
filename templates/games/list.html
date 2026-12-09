@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load i18n virus_ui %}
 {% block title %}{% trans "Programming Games" %} — Virus-Coding{% endblock %}
+{% block meta_description %}Virus-Coding programming games: HTML, CSS, JavaScript, Python, SQL va backend bo‘yicha interaktiv o‘yinlar orqali kodlashni mashq qiling.{% endblock %}
+{% block og_title %}{% trans "Programming Games" %} — Virus-Coding{% endblock %}
+{% block og_description %}15 ta interaktiv o‘yin va 45 level orqali dasturlashni o‘yin kabi o‘rganing.{% endblock %}
 {% block content %}
 <section class="page-head"><div class="container">
     <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>{% trans "Games" %}</span></div>

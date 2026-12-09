@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import seo, views
 
 app_name = "core"
 
@@ -15,6 +15,8 @@ urlpatterns = [
     path("privacy/", views.privacy, name="privacy"),
     path("terms/", views.terms, name="terms"),
     path("search/", views.search, name="search"),
+    path("robots.txt", seo.robots_txt, name="robots_txt"),
+    path("sitemap.xml", seo.sitemap_xml, name="sitemap"),
     path("i18n/switch/", views.set_language, name="set_language"),
     path("theme/", views.set_theme, name="set_theme"),
     path("health/", views.health_overall, name="health"),

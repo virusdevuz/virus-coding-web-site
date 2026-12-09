@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n virus_ui %}
 {% block title %}404 — Virus-Coding{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
 {% block content %}
 <section class="error-404-shell">
     <span class="error-404-glow one" aria-hidden="true"></span>

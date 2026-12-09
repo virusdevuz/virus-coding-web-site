@@ -75,6 +75,7 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 - practice/community navigation visibility for guests and members
 - teacher application submission, admin accept/reject and private passport access
 - signup password requirements checklist and live validation
+- sitemap/robots, canonical/Open Graph/JSON-LD, Google verification and private-page noindex
 - password-reset email link domain and single-use flow
 - branded HTML email templates and text alternatives
 - daily activity heatmap and six-month retention

@@ -7,14 +7,29 @@
     <meta name="color-scheme" content="dark light">
     <meta name="theme-color" content="#050816">
     <meta name="csrf-token" content="{{ csrf_token }}">
-    <meta name="description" content="{% block meta_description %}{% if site_settings %}{% trans site_settings.meta_description %}{% else %}{% trans 'Virus-Coding — zamonaviy dasturlash ta’lim platformasi.' %}{% endif %}{% endblock %}">
-    <meta property="og:title" content="{% block og_title %}{{ site_settings.site_name|default:'Virus-Coding' }}{% endblock %}">
-    <meta property="og:description" content="{% trans site_settings.meta_description|default:'' %}">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="{% static 'images/logo.png' %}">
-    <title>{% block title %}{{ site_settings.site_name|default:'Virus-Coding' }} — Code • Build • Innovate{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ seo_description }}{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}dasturlash, Python, JavaScript, SQL, web dasturlash, onlayn kurslar, Virus-Coding{% endblock %}">
+    <meta name="author" content="Virus-Coding">
+    <meta name="robots" content="{% block robots_meta %}{{ seo_robots }}{% endblock %}">
+    {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
+    <title>{% block title %}{{ seo_title }}{% endblock %}</title>
+    <link rel="canonical" href="{% block canonical_url %}{{ seo_canonical }}{% endblock %}">
+    <meta property="og:site_name" content="{{ seo_site_name }}">
+    <meta property="og:title" content="{% block og_title %}{{ seo_title }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ seo_description }}{% endblock %}">
+    <meta property="og:url" content="{{ seo_canonical }}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:image" content="{{ seo_og_image }}">
+    <meta property="og:image:width" content="900">
+    <meta property="og:image:height" content="600">
+    <meta property="og:image:alt" content="Virus-Coding logo">
+    <meta property="og:locale" content="{{ seo_locale }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ seo_title }}{% endblock %}">
+    <meta name="twitter:description" content="{{ seo_description }}">
+    <meta name="twitter:image" content="{{ seo_og_image }}">
+    <script type="application/ld+json" nonce="{{ csp_nonce }}">{% block json_ld %}{{ seo_json_ld|safe }}{% endblock %}</script>
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
-    <link rel="canonical" href="{{ request.build_absolute_uri }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">

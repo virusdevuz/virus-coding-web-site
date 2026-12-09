@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load i18n virus_ui %}
 {% block title %}{% trans "Yordam markazi" %} — Virus-Coding{% endblock %}
+{% block meta_description %}Virus-Coding yordam markazi: kurslar, testlar, coding vazifalar, sertifikatlar, xavfsizlik va hisob sozlamalari bo‘yicha javoblar.{% endblock %}
+{% block og_title %}{% trans "Yordam markazi" %} — Virus-Coding{% endblock %}
+{% block og_description %}Platforma, o‘quv jarayoni, xavfsizlik va sertifikatlar bo‘yicha tez-tez so‘raladigan savollar.{% endblock %}
 {% block content %}
 <section class="page-head"><div class="container"><div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>Help Center</span></div><span class="eyebrow">Help Center</span><h1>{% trans "Qanday yordam bera olamiz?" %}</h1><p>{% trans "Platforma, o‘quv jarayoni, xavfsizlik va sertifikatlar bo‘yicha javoblar." %}</p></div></section>
 <section class="section-tight">

@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load i18n virus_ui %}
 {% block title %}Leaderboard — Virus-Coding{% endblock %}
+{% block meta_description %}Virus-Coding leaderboard: global, haftalik va oylik XP reytingi, frontend, backend va full stack yo‘nalishlari hamda coding challenge natijalari.{% endblock %}
+{% block og_title %}Leaderboard — Virus-Coding{% endblock %}
+{% block og_description %}Global va haftalik XP reytingi, frontend, backend, full stack va coding challenge natijalari.{% endblock %}
 {% block content %}
 <section class="page-head"><div class="container">
     <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>Leaderboard</span></div>

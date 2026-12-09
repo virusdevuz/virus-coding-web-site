@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% load i18n virus_ui %}
 {% block title %}{{ course_localized.title }} — Virus-Coding{% endblock %}
-{% block meta_description %}{{ course.description|truncatechars:150 }}{% endblock %}
+{% block meta_description %}{{ seo_description }}{% endblock %}
+{% block og_title %}{{ course_localized.title }} — Virus-Coding{% endblock %}
+{% block og_description %}{{ seo_description }}{% endblock %}
+{% block og_type %}article{% endblock %}
 {% block content %}
 <section class="page-head">
     <div class="container">

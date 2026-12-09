@@ -83,6 +83,7 @@
 - [x] Public profile details: contact visibility toggle, phone, skills, country, birth date/month-year, rank, certificates, completed courses and bio.
 - [x] User-focused homepage overview: who the platform is for, four-step learning journey, complete feature set, certificate/profile results and support links, with no admin/control-panel references.
 - [x] Practice and community navigation is hidden from guests and appears after login.
+- [x] SEO: dynamic `sitemap.xml` and `robots.txt`, canonical URLs, Open Graph/Twitter metadata, JSON-LD (WebSite, EducationalOrganization, Course, LearningResource, FAQPage), Google Search Console verification, Uzbek SEO copy, and noindex protection for private/admin/chat/API pages.
 - [x] Six-month daily activity heatmap on profiles with automatic retention cleanup.
 - [x] Teacher applications: user form with identity documents, skills, experience, subject and motivation; admin “Ustozlikka nomzodlar” review with accept/reject reasons; automatic teacher access on approval; 3-month DB retention and private passport storage.
 - [x] Custom 403/404/500 and 503 maintenance pages; the premium localized 404 includes animated 404 art, search, quick links and a terminal card, and replaces Django's technical page even with `DEBUG=True`.

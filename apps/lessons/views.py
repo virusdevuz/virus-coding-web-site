@@ -4,10 +4,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.html import strip_tags
 from django.views.decorators.http import require_POST
 from django.utils.translation import gettext as _
 
 from apps.coding.models import CodeSubmission, CodingTask
+from apps.core.seo import lesson_json_ld
 from apps.courses.models import Course
 from apps.quizzes.models import QuizAttempt
 from apps.translations.content import apply_many, apply_translations
@@ -69,6 +71,7 @@ def lesson_detail(request, course_slug: str, lesson_slug: str):
         ).order_by("-created_at").first()
     previous_lesson = lesson.previous_lesson
     next_lesson = lesson.next_lesson
+    lesson_description = " ".join(strip_tags(lesson.summary or lesson.title).split())
     return render(
         request,
         "lessons/detail.html",
@@ -84,6 +87,9 @@ def lesson_detail(request, course_slug: str, lesson_slug: str):
             "next_lesson": next_lesson,
             "quiz_attempt": quiz_attempt,
             "has_quiz": hasattr(lesson, "quiz"),
+            "seo_title": f"{lesson.title} — {lesson.course.title} — Virus-Coding",
+            "seo_description": lesson_description[:160],
+            "seo_json_ld": lesson_json_ld(lesson, lesson.course, lesson_description, request.path),
         },
     )
 

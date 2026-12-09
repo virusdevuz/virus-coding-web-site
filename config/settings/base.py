@@ -346,10 +346,12 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / "locale"]
 FORMAT_MODULE_PATH = None
 
-ASSET_VERSION = "2026.12.08.20"
+ASSET_VERSION = "2026.12.09.1"
 SITE_NAME = "Virus-Coding"
 SITE_SLOGAN = "Code • Build • Innovate"
 SITE_URL = env("SITE_URL", "http://127.0.0.1:8000")
+SEO_BASE_URL = env("SEO_BASE_URL", "https://coding.virusdev.uz").rstrip("/")
+GOOGLE_SITE_VERIFICATION = os.getenv("GOOGLE_SITE_VERIFICATION", "").strip()
 SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "support@virus-coding.uz")
 STRICT_DATABASE_MODE = env_bool("STRICT_DATABASE_MODE", True)
 DATABASE_HEALTH_CHECK_INTERVAL = env_int("DATABASE_HEALTH_CHECK_INTERVAL", 10)

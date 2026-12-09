@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n virus_ui %}
 {% block title %}{{ quiz.title }} — Virus-Coding{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
 {% block content %}
 <div class="container" style="max-width:940px;padding:2rem 0 5rem;">
     <div class="breadcrumbs"><a href="{% url 'core:course_detail' lesson.course.slug %}">{{ lesson.course.title }}</a> {% icon "chevron-right" 12 %} <a href="{% url 'lessons:detail' lesson.course.slug lesson.slug %}">{{ lesson.title }}</a> {% icon "chevron-right" 12 %} <span>Quiz</span></div>

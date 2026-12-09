@@ -5,6 +5,8 @@ import secrets
 
 from django.conf import settings
 
+from .seo import is_noindex_path
+
 logger = logging.getLogger("apps.core.security")
 
 
@@ -49,6 +51,8 @@ class SecurityHeadersMiddleware:
         response.headers["X-Content-Type-Options"] = "nosniff"
         if not response.has_header("Referrer-Policy"):
             response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        if response.status_code >= 400 or is_noindex_path(request.path):
+            response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
         return response
 
 
@@ -60,6 +64,8 @@ class ManualMaintenanceMiddleware:
         "/static/",
         "/media/",
         "/favicon.",
+        "/robots.txt",
+        "/sitemap.xml",
         "/control-panel/",
         "/django-admin/",
         "/auth/",

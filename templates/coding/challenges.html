@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load i18n virus_ui %}
 {% block title %}{% trans "Coding Challenges" %} — Virus-Coding{% endblock %}
+{% block meta_description %}Python, JavaScript va SQL coding challenge vazifalari: test case’lar, Monaco editor, server-side tekshiruv va XP orqali amaliy ko‘nikmalarni oshiring.{% endblock %}
+{% block og_title %}{% trans "Coding Challenges" %} — Virus-Coding{% endblock %}
+{% block og_description %}300+ coding vazifa va 900 test case bilan dasturlashni amalda mashq qiling.{% endblock %}
 {% block content %}
 <section class="page-head"><div class="container">
     <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <span>{% trans "Challenges" %}</span></div>

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static i18n virus_ui %}
 {% block title %}{{ game.title }} — Virus-Coding{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
 {% block content %}
 <div class="container" style="padding:1.5rem 0 4rem;">
     <div class="breadcrumbs"><a href="{% url 'core:home' %}">{% trans "Bosh sahifa" %}</a> {% icon "chevron-right" 12 %} <a href="{% url 'games:list' %}">{% trans "Games" %}</a> {% icon "chevron-right" 12 %} <span>{{ game.title }}</span></div>

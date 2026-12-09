@@ -13,6 +13,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import translation
+from django.utils.html import strip_tags
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext
 from django.views.decorators.http import require_GET, require_POST
@@ -27,6 +28,7 @@ from apps.translations.services import localize_course
 
 from .forms import ContactForm
 from .models import FAQ, ContactMessage, SiteSettings
+from .seo import course_json_ld, faq_json_ld
 
 logger = logging.getLogger("apps.core.views")
 
@@ -333,6 +335,7 @@ def course_detail(request, slug):
     apply_many(ordered_lessons, ["title", "summary"], language_code)
     apply_many(related, ["title", "subtitle", "description"], language_code)
     first_lesson = ordered_lessons[0] if ordered_lessons else None
+    course_description = " ".join(strip_tags(course.description or course.subtitle or course.title).split())
     return render(
         request,
         "courses/detail.html",
@@ -344,6 +347,9 @@ def course_detail(request, slug):
             "lesson_count": len(ordered_lessons),
             "related": related,
             "first_lesson": first_lesson,
+            "seo_title": f"{course_localized.title} — Virus-Coding",
+            "seo_description": course_description[:160],
+            "seo_json_ld": course_json_ld(course, course_description, request.path),
         },
     )
 
@@ -354,7 +360,17 @@ def help_center(request):
     if query:
         faqs = [faq for faq in faqs if query.lower() in faq.question.lower() or query.lower() in faq.answer.lower()]
     localize_faqs(faqs, request.LANGUAGE_CODE)
-    return render(request, "core/help.html", {"faqs": faqs, "query": query})
+    return render(
+        request,
+        "core/help.html",
+        {
+            "faqs": faqs,
+            "query": query,
+            "seo_title": "Yordam markazi — Virus-Coding",
+            "seo_description": "Virus-Coding platformasi, kurslar, testlar, coding vazifalar, sertifikatlar va xavfsizlik bo‘yicha yordam.",
+            "seo_json_ld": faq_json_ld(faqs),
+        },
+    )
 
 
 def contact(request):

@@ -6,6 +6,9 @@
 - [ ] `DEBUG=False`
 - [ ] Explicit `ALLOWED_HOSTS`
 - [ ] HTTPS domain in `CSRF_TRUSTED_ORIGINS`
+- [ ] `SEO_BASE_URL` matches the canonical public domain
+- [ ] Google Search Console verification token and sitemap submitted
+- [ ] `/robots.txt` and `/sitemap.xml` return 200 in production
 - [ ] Neon URL with `sslmode=require` / channel binding
 - [ ] TiDB PostgreSQL-compatible URL with `sslmode=require`
 - [ ] Redis service (private network)
@@ -34,6 +37,8 @@ DEBUG=False
 ALLOWED_HOSTS=coding.virusdev.uz
 CSRF_TRUSTED_ORIGINS=https://coding.virusdev.uz
 SITE_URL=https://coding.virusdev.uz
+SEO_BASE_URL=https://coding.virusdev.uz
+GOOGLE_SITE_VERIFICATION=
 STRICT_DATABASE_MODE=True
 DATABASE_HEALTH_CHECK_INTERVAL=10
 CODE_EXECUTION_MODE=judge0

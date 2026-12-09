@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.templatetags.static import static
 from django.utils import translation
+
+from . import seo
 
 
 def site_context(request):
@@ -65,6 +68,19 @@ def site_context(request):
         "user_xp": user_xp,
         "unread_notifications": unread_notifications,
         "google_oauth_enabled": settings.GOOGLE_OAUTH_ENABLED,
+        "google_site_verification": settings.GOOGLE_SITE_VERIFICATION,
+        "seo_base_url": seo.base_url(),
+        "seo_canonical": seo.canonical_from_request(request),
+        "seo_og_image": seo.absolute_url(static("images/logo.png")),
+        "seo_robots": seo.seo_robots_for_path(request.path),
+        "seo_title": f"{site.site_name if site else 'Virus-Coding'} — Dasturlashni amalda o‘rganing",
+        "seo_description": (
+            site.meta_description if site and site.meta_description else
+            "Virus-Coding — O‘zbekistonda Python, JavaScript, SQL va web dasturlashni amaliy testlar, coding vazifalar va sertifikatlar bilan o‘rganish platformasi."
+        ),
+        "seo_site_name": site.site_name if site else "Virus-Coding",
+        "seo_locale": {"uz": "uz_UZ", "en": "en_US", "ru": "ru_RU"}.get(current_language, "uz_UZ"),
+        "seo_json_ld": seo.default_json_ld(),
         "available_languages": settings.LANGUAGES,
         "current_language": current_language,
         "language_suggestion": language_suggestion,

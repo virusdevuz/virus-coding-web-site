@@ -159,6 +159,8 @@ To‘liq namuna `.env.example` ichida. Asosiy qiymatlar:
 | `CODE_EXECUTION_MAX_OUTPUT` | Output limit (default 20000) |
 | `CODE_EXECUTION_RATE_LIMIT` | Submit rate limit (default 30/min) |
 | `SITE_URL` | Public canonical URL; email va QR havolalari |
+| `SEO_BASE_URL` | Canonical SEO domeni (`https://coding.virusdev.uz`) |
+| `GOOGLE_SITE_VERIFICATION` | Search Console meta tokeni |
 | `PRIVATE_MEDIA_ROOT` | Teacher passport private storage |
 | `STRICT_DATABASE_MODE` | Baza uzilishida fail-closed |
 | `DATABASE_HEALTH_CHECK_INTERVAL` | Health interval |
@@ -457,11 +459,30 @@ python manage.py reset_platform --confirm
 
 `reset_platform` faqat `admin` hisobini qoldiradi va foydalanuvchi aktivligi, xabarlar, sertifikatlar, sessiyalar, reportlar va loglarni tozalaydi. Kurslar, testlar, coding vazifalar, o‘yinlar, ranklar, achievementlar va tarjimalar tegilmaydi. Avval `--dry-run` bilan tekshiring; haqiqiy tozalash uchun `--confirm` qo‘shing.
 
-## 17. Litsenziya / egalik
+## 17. SEO va indeksatsiya
+
+- Canonical domen: `https://coding.virusdev.uz` (`SEO_BASE_URL`).
+- Dinamik sitemap: `https://coding.virusdev.uz/sitemap.xml` — home, kurslar, roadmap’lar, coding challenges, games katalogi, barcha published kurs va darslar.
+- `robots.txt`: `https://coding.virusdev.uz/robots.txt` — admin, auth, dashboard, profil, chat, API, sertifikat, editor, qidiruv, health va boshqa shaxsiy yo‘llar yopilgan.
+- Barcha public sahifalarda canonical, meta description, Open Graph, Twitter card va JSON-LD (WebSite, EducationalOrganization, Course, LearningResource, FAQPage) mavjud.
+- `admin`, `control-panel`, API, chat, dashboard va shaxsiy sahifalarda `X-Robots-Tag: noindex, nofollow, noarchive` va meta robots noindex.
+- Google Search Console tasdiqlash uchun `.env`:
+
+```dotenv
+SEO_BASE_URL=https://coding.virusdev.uz
+GOOGLE_SITE_VERIFICATION=google-search-console-token
+```
+
+Keyin `https://coding.virusdev.uz/sitemap.xml` ni Search Console → Sitemaps bo‘limiga qo‘shing. Domain mulkini DNS yoki HTML meta token orqali tasdiqlash mumkin. Maxfiy token source kodga yozilmaydi.
+
+- Mobil moslashuvchanlik va tezlik uchun mavjud responsive CSS, statik assetlar, lazy media va CDN preconnect’lar saqlangan; SEO matni sahifaning ko‘rinadigan qismida, foydalanuvchiga foydali ko‘rinishda joylashtirilgan.
+- SEO testlari: `python manage.py test tests.test_seo`.
+
+## 18. Litsenziya / egalik
 
 Virus-Coding nomi, logotipi va ushbu loyiha fayllari foydalanuvchining loyihasi doirasida taqdim etiladi.
 
-## 18. Muallif / sayt egasi
+## 19. Muallif / sayt egasi
 
 - **VirusDev** — [virusdev.uz](https://virusdev.uz/)
 - Email: [virusdev.uz@gmail.com](mailto:virusdev.uz@gmail.com)
