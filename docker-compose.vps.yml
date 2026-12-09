@@ -1,0 +1,30 @@
+services:
+  redis:
+    mem_limit: 256m
+    cpus: 0.10
+    pids_limit: 64
+
+  web:
+    ports: !override
+      - "127.0.0.1:8001:8000"
+    environment:
+      WEB_CONCURRENCY: "1"
+      CODE_EXECUTION_MODE: judge0
+    mem_limit: 1024m
+    cpus: 0.30
+    pids_limit: 128
+
+  worker:
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency=1"]
+    environment:
+      CODE_EXECUTION_MODE: judge0
+    mem_limit: 768m
+    cpus: 0.15
+    pids_limit: 128
+
+  beat:
+    environment:
+      CODE_EXECUTION_MODE: judge0
+    mem_limit: 256m
+    cpus: 0.05
+    pids_limit: 64

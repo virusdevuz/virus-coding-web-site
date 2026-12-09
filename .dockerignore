@@ -5,11 +5,16 @@ __pycache__/
 .env.*
 !.env.example
 .git/
+.github/
 .gitignore
 .venv/
 venv/
+node_modules/
 staticfiles/
 media/
+private_media/
+certificates_local/
+backups/
 logs/
 tests/
 docs/
@@ -18,4 +23,7 @@ README.md
 PROJECT_STATUS.md
 docker-compose*.yml
 Dockerfile
-node_modules/
+deploy/certs/*.pem
+deploy/certs/*.key
+*.pem
+*.key

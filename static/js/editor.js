@@ -397,35 +397,229 @@
   };
 
   /* --------------------------------------------------------------------- Run */
+
+  let browserRunning = false;
+
+  const browserRun = (language, code, input) => new Promise((resolve, reject) => {
+    const frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.hidden = true;
+
+    let timer;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener("message", receive);
+      frame.remove();
+    };
+
+    const receive = event => {
+      if (event.source !== frame.contentWindow) return;
+      if (event.origin !== "null") return;
+
+      const data = event.data;
+
+      if (data?.type === "worker-error") {
+        cleanup();
+        reject(new Error(String(data.message).slice(0, 2000)));
+        return;
+      }
+
+      if (data?.type !== "result") return;
+
+      if (
+        typeof data.stdout !== "string" ||
+        typeof data.stderr !== "string" ||
+        ![0, 1].includes(data.exit_code) ||
+        !Number.isFinite(data.duration_ms) ||
+        data.duration_ms < 0
+      ) {
+        cleanup();
+        reject(new Error("Runner natijasi noto'g'ri."));
+        return;
+      }
+
+      cleanup();
+
+      resolve({
+        stdout: data.stdout.slice(0, 20000),
+        stderr: data.stderr.slice(0, 20000),
+        exit_code: data.exit_code,
+        duration_ms: data.duration_ms
+      });
+    };
+
+    timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Timeout"));
+    }, 75000);
+
+    window.addEventListener("message", receive);
+
+    frame.onload = () => {
+      frame.contentWindow.postMessage({
+        type: "run",
+        language,
+        code,
+        input,
+        fixture: language === "sql"
+          ? (config.sqlFixture || "")
+          : ""
+      }, "*");
+    };
+
+    frame.src = "https://runner.virusdev.uz/sandbox.html?v=sql1";
+    document.body.appendChild(frame);
+  });
+
+  const normalizeOutput = value =>
+    value.replace(/\r\n/g, "\n")
+      .trim()
+      .split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/)
+      .map(line => line.trimEnd())
+      .join("\n");
+
+  const matchesOutput = (expected, actual, type) => {
+    if (type === "exact") {
+      return actual.trimEnd() === expected.trimEnd();
+    }
+    if (type === "contains") {
+      return actual.includes(expected.trim());
+    }
+    return normalizeOutput(expected) === normalizeOutput(actual);
+  };
+
+  const runBrowserTests = async (language, code) => {
+    const tests = config.browserTests || [];
+    const results = [];
+
+    clearOutput();
+
+    for (const test of tests) {
+      line(`Test: ${test.name}`, "muted");
+
+      try {
+        const result = await browserRun(
+          language, code, test.input
+        );
+
+        const passed =
+          result.exit_code === 0 &&
+          result.stdout.length < 20000 &&
+          matchesOutput(
+            test.expected,
+            result.stdout,
+            test.matchType
+          );
+
+        results.push({
+          name: test.name,
+          status: passed ? "passed" : "failed",
+          message: passed
+            ? "Namuna test o'tdi."
+            : "Natija mos emas yoki kodda xatolik bor.",
+          duration_ms: result.duration_ms
+        });
+
+        line(`Expected: ${test.expected}`);
+        line(`Actual: ${result.stdout}`);
+
+        if (result.stderr) {
+          line(result.stderr, "err");
+        }
+
+      } catch (error) {
+        results.push({
+          name: test.name,
+          status: "error",
+          message: error.message,
+          duration_ms: 0
+        });
+      }
+
+      renderTests(results);
+    }
+
+    const passed = results.filter(
+      test => test.status === "passed"
+    ).length;
+
+    meta.textContent =
+      `${passed}/${results.length} | Browser practice`;
+
+    line(
+      `Namuna testlari: ${passed}/${results.length}`,
+      passed === results.length ? "ok" : "err"
+    );
+
+    line("Bu sinov XP bermaydi.", "muted");
+  };
+
   const runCode = async () => {
     const tab = currentTab();
-    if (!tab) return;
-    if (tab.language === "html" || tab.language === "css") {
+    if (!tab || browserRunning) return;
+
+    if (["html", "css"].includes(tab.language)) {
+      syncActiveCode();
       updatePreview();
       clearOutput();
-      line("Preview yangilandi. Serverda bajarish HTML/CSS uchun talab qilinmaydi.", "ok");
+      line("Preview yangilandi.", "ok");
       return;
     }
+
+    if (!["python", "javascript", "sql"].includes(tab.language)) {
+      clearOutput();
+      line("Bu til vaqtincha mavjud emas.", "err");
+      return;
+    }
+
+    const input = stdinInput?.value || "";
+
+    if (new TextEncoder().encode(input).length > 8000) {
+      clearOutput();
+      line("stdin hajmi limitdan oshdi.", "err");
+      return;
+    }
+
+    const code = getCode();
+
+    if (new TextEncoder().encode(code).length > 50000) {
+      clearOutput();
+      line("Kod hajmi limitdan oshdi.", "err");
+      return;
+    }
+
+    testPanel.hidden = true;
+    browserRunning = true;
     setBusy(true);
     clearOutput();
+    line("Working...", "muted");
+
     try {
-      const payload = { code: getCode(), language: tab.language, input: stdinInput?.value || "" };
-      if (config.mode === "task") payload.task_id = config.taskId;
-      const response = await fetch(config.runUrl, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
-        body: JSON.stringify(payload),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.ok) throw new Error(data.error || "Ishga tushirilmadi.");
-      writeResult(data.result);
-      if (tab.language === "javascript") updatePreview();
+      if (
+        config.mode === "task" &&
+        config.language === tab.language &&
+        ["python", "javascript", "sql"].includes(tab.language) &&
+        !input &&
+        config.browserTests?.length
+      ) {
+        await runBrowserTests(tab.language, code);
+        return;
+      }
+
+      const result = await browserRun(tab.language, code, input);
+
+      writeResult(result);
+
+      meta.textContent =
+        `${result.duration_ms} ms | Browser | Exit: ${result.exit_code}`;
+
     } catch (error) {
       clearOutput();
       line(`Xatolik: ${error.message}`, "err");
-      window.Virus.toast(error.message, "error");
+      meta.textContent = "Browser execution failed";
     } finally {
+      browserRunning = false;
       setBusy(false);
     }
   };
@@ -486,11 +680,20 @@
     }, 1500);
   };
 
+  let submitPending = false;
+
   const submitCode = async () => {
-    if (config.mode !== "task" || !config.taskId || taskFinishing) return;
-    setBusy(true, submitButton);
-    clearOutput();
+    if (config.mode !== "task" || !config.taskId || taskFinishing || submitPending) return;
+    submitPending = true;
     try {
+      const confirmed = await window.Virus.confirm(
+        "Kodni topshirish",
+        "Kodingiz OnlineCompiler.io xizmatiga yuboriladi va 365 kungacha saqlanishi mumkin. Davom etasizmi?"
+      );
+      if (!confirmed) return;
+
+      setBusy(true, submitButton);
+      clearOutput();
       const response = await fetch(config.submitUrl, {
         method: "POST",
         credentials: "same-origin",
@@ -519,7 +722,9 @@
       line(`Xatolik: ${error.message}`, "err");
       window.Virus.toast(error.message, "error");
     } finally {
+      submitPending = false;
       setBusy(false, submitButton);
+      if (taskFinishing && submitButton) submitButton.disabled = true;
     }
   };
 

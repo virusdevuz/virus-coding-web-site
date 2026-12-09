@@ -1,7 +1,7 @@
 # Virus-Coding — Project Status
 
-**Last updated:** 2026-12-08
-**Overall:** Local full-stack implementation is operational with real Neon + TiDB and Redis. Production email, Google OAuth and Judge0 require external credentials and are tracked as blockers below.
+**Last updated:** 2026-12-09
+**Overall:** Local and VPS full-stack implementations are operational with real Neon + TiDB and Redis. Production uses a browser Run sandbox and OnlineCompiler.io Submit. Google OAuth credentials remain a blocker below.
 
 ---
 
@@ -18,6 +18,7 @@
 - [x] psycopg connection pool, `DISABLE_SERVER_SIDE_CURSORS` for TiDB gateway.
 - [x] Real `SELECT 1`/`version()` wire check on both databases.
 - [x] Strict fail-closed 503 middleware + auto recovery.
+- [x] VPS deployment reference: Compose image/storage/vps overlays, app + runner Nginx vhosts, Let's Encrypt reload hooks, read-only avatar bind mount.
 - [x] `/health/`, `/health/live/`, `/health/ready/`.
 
 ### Authentication
@@ -51,7 +52,9 @@
 - [x] Monaco editor, multiple tabs, preview, fullscreen, autosave, terminal, execution metrics, hints.
 - [x] Passing coding submissions show a success overlay and automatically return to the lesson task list.
 - [x] Python/JavaScript execution in separate processes; SQL in-memory SELECT sandbox.
-- [x] Production local-execution guard (requires Judge0).
+- [x] VPS browser runner: Pyodide, JavaScript Web Worker, SQL.js WASM, sandboxed iframe + CSP.
+- [x] OnlineCompiler.io Submit with hidden tests, Redis rate/slot limits, output limits and 365-day external retention disclosure.
+- [x] Coding XP idempotency across difficulty changes; Run practice never grants XP.
 
 ### Community & engagement
 
@@ -158,7 +161,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 
 - [x] Gmail SMTP configured with `4school.uz@gmail.com` and a working App Password. A control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox via IMAP.
 - [ ] Live Google OAuth exchange (missing Client ID/Secret).
-- [ ] Production Judge0 execution (local developer runner only).
+- [x] Browser runner (Pyodide/Worker/SQL.js) and OnlineCompiler Submit integration present on VPS.
 - [x] Database curriculum translation. All 5,769 translatable fields per language (courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements) are translated into English and Russian and stored in `TranslationEntry`. New admin-created content must be followed by `python manage.py translate_content --language en --language ru`; native-speaker review of machine output is recommended.
 - [ ] Cloud DB cold-start UX can show a brief 503 while pooled connections wake suspended compute. Auto-recovery is enabled; a keepalive command/beat is provided.
 
@@ -167,13 +170,13 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 | Blocker | Impact | Resolution |
 |---|---|---|
 | Google OAuth Client ID/Secret absent | Google Sign-in/Sign-up disabled by design | Create OAuth Web Client and set callback `/auth/social/google/login/callback/`; fill env |
-| Judge0 URL/key absent | Production code editor refuses untrusted execution | Deploy Judge0 or compatible isolated service; set `CODE_EXECUTION_MODE=judge0` and URL/key |
+| OnlineCompiler API unavailable | Submit (hidden tests) and XP award unavailable; browser Run still works | Configure `CODE_EXECUTION_MODE=judge0`, API URL/key on VPS |
 | Redis must be running | Chat, presence, cache, Celery unavailable while down | Start local portable Redis or Compose Redis service |
 | Owner admin password rotation | Initial generated password is in a local ignored file | Log in as `admin` (`virusdev.uz@gmail.com`), change the password, then delete `logs/initial_admin_password.txt` |
 
 ## 6. Known issues / limitations
 
-1. **Local code sandbox ≠ production Judge0.** It has timeout/memory/output/process controls and filtered env, but no OS network namespace or container rootfs. Use Judge0 in production.
+1. **Browser Run is not OS-level isolation.** It runs Pyodide, JavaScript workers and SQL.js WASM inside a sandboxed iframe with CSP and runner Nginx limits. Submit evaluation is delegated to OnlineCompiler.io. Never put secrets or personal data into submitted code; external retention can be up to 365 days.
 2. **Remote cloud database latency.** Each warm SQL query still costs roughly 170–500 ms because the app runs locally while TiDB and Neon are in US-East / EU-Central. Neon can take 30+ seconds to wake from suspend. Mitigations now include: `cached_db` sessions, 30-minute signal-invalidated user/profile caching, 1-hour public caches for home/courses/games/leaderboard with a 40-minute background refresh, and a 30-second dashboard context cache. First cold loads after a cache reset and heavy control-panel aggregates can still be slower. For a snappy local development experience, point both database URLs at a local PostgreSQL instance, or host the app close to the databases.
 3. **Content translation quality.** Courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements now have English and Russian machine translations stored in `TranslationEntry`. Native-speaker review is still recommended, and new admin-created content requires re-running `python manage.py translate_content --language en --language ru`.
 4. **UI catalogs and emails are machine-assisted translations.** Navigation, forms, system pages, long-form UI copy and verification/password-reset/security-alert emails are covered in all 3 languages. User-generated chat messages, community Q&A and usernames are intentionally not machine-translated. In-app notifications keep the language that was active when they were generated; historical notification rows are not retroactively re-translated.
@@ -213,6 +216,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] Leaderboard/game/admin/RBAC/translation tests.
 - [x] Unauthenticated WebSocket rejection test.
 - [x] Temporary QA accounts and artifacts removed.
-- [ ] Live Google OAuth / Judge0 (blocked; Gmail SMTP is configured).
+- [x] Browser Run (Pyodide/Worker/SQL.js) and OnlineCompiler Submit integration synced from VPS.
+- [ ] Live Google OAuth (blocked; Gmail SMTP is configured).
 - [x] Celery worker + beat integration with Redis 8.12.1 (task + periodic snapshot verified).
 - [ ] First administrator via `python manage.py createsuperuser` (intentionally not seeded).

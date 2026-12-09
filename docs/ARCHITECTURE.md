@@ -19,7 +19,8 @@ Browser / WebSocket
         ├── PostgreSQL wire ──► Neon   (auth alias)
         ├── PostgreSQL wire ──► TiDB   (default alias)
         ├── Redis           ──► cache + channels + Celery broker
-        └── Judge0 / local sandbox ──► untrusted code execution
+        ├── Browser runner  ──► Pyodide / JS Worker / SQL.js WASM at runner.virusdev.uz
+        └── OnlineCompiler  ──► server-side hidden-test Submit
 ```
 
 ## 2. Django app boundaries
@@ -126,14 +127,16 @@ All decisions are server-side. Correct quiz answer flags and hidden coding test 
 
 The editor never calls `exec()` or `eval()` in Django.
 
-| Language | Development path | Production path |
+| Language | Browser Run | Server Submit |
 |---|---|---|
-| Python | separate `python -I` process | Judge0 |
-| JavaScript | separate Node process | Judge0 |
-| SQL | in-memory SQLite, SELECT-only, authorizer + timeout | same local SQL sandbox |
-| HTML/CSS | sandboxed iframe preview | sandboxed iframe preview |
+| Python | Pyodide Web Worker | OnlineCompiler Judge0-compatible |
+| JavaScript | dedicated Web Worker | OnlineCompiler Judge0-compatible |
+| SQL | SQL.js WASM, in-memory | temporary SQLite `SELECT`/`WITH` via OnlineCompiler |
+| HTML/CSS | preview-only iframe | not submitted for XP |
 
-Local execution is explicitly rejected when `DEBUG=False`. The local runner strips environment secrets, uses temporary working directories, enforces wall timeout, memory monitoring, output limit and process-tree kill. It is a development safeguard, not a replacement for a hardened external sandbox.
+Browser Run loads assets from `static/runner` through `runner.virusdev.uz`; the iframe is `sandbox="allow-scripts"` and the runner has a restrictive CSP. Submit is the only path that can award XP, after all hidden tests pass and idempotent server-side `award_xp()` validation. Local `CODE_EXECUTION_MODE=local` is a DEBUG-only legacy fallback and is rejected when `DEBUG=False`. The local runner strips environment secrets, uses temporary working directories, enforces wall timeout, memory monitoring, output limit and process-tree kill; it is a development safeguard, not a replacement for OS-level isolation.
+
+SQL Run never touches production databases. SQL Submit is limited to `SELECT`/`WITH` in an ephemeral SQLite database; mutation/attach/pragma operations are rejected.
 
 ## 8. Real-time layer
 

@@ -1,0 +1,13 @@
+services:
+  web:
+    image: virus-coding-web:latest
+
+  worker:
+    healthcheck:
+      disable: true
+    image: virus-coding-web:latest
+
+  beat:
+    image: virus-coding-web:latest
+    healthcheck:
+      disable: true

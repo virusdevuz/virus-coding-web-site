@@ -198,10 +198,29 @@ def _run_process(command: list[str], cwd: Path, stdin_data: str, timeout: int, m
 def _judge0_execute(language: str, code: str, stdin_data: str, timeout: int, memory_mb: int) -> RawExecution:
     if not settings.CODE_EXECUTION_API_URL:
         raise ExecutionUnavailable("CODE_EXECUTION_API_URL sozlanmagan.")
-    language_ids = {"python": 71, "javascript": 63}
+    language_ids = {"python": 113, "javascript": 102}
     if language not in language_ids:
         raise ExecutionUnavailable("Bu til Judge0 orqali qo‘llab-quvvatlanmaydi.")
     import requests
+
+    if language == "javascript":
+        import json
+
+        prefix = (
+            "const stdin = " + json.dumps(stdin_data) + ";\n"
+            "const lines = stdin.replace(/\\r\\n/g, '\\n').split('\\n');\n"
+            "if (!stdin || stdin.endsWith('\\n')) lines.pop();\n"
+            "let inputIndex = 0;\n"
+            "const readline = () => lines[inputIndex++];\n"
+            "const prompt = () => readline() ?? null;\n"
+        )
+        code = (
+            prefix
+            + "\n(async function(stdin, readline, prompt) {\n"
+            + code
+            + "\n})(stdin, readline, prompt).catch(error => {"
+            + "console.error(error); process.exitCode = 1; });\n"
+        )
 
     payload = {
         "source_code": code,
@@ -215,8 +234,47 @@ def _judge0_execute(language: str, code: str, stdin_data: str, timeout: int, mem
     headers = {"Content-Type": "application/json"}
     if settings.CODE_EXECUTION_API_KEY:
         headers["X-Auth-Token"] = settings.CODE_EXECUTION_API_KEY
-        headers["X-RapidAPI-Key"] = settings.CODE_EXECUTION_API_KEY
+    from django.core.cache import cache
+
     base = settings.CODE_EXECUTION_API_URL.rstrip("/")
+    if base != "https://api.onlinecompiler.io/api/judge0":
+        raise ExecutionUnavailable("API manzili noto‘g‘ri.")
+
+    if not settings.CODE_EXECUTION_API_KEY:
+        raise ExecutionUnavailable("API kaliti sozlanmagan.")
+
+    key = "onlinecompiler:global:minute"
+    try:
+        cache.add(key, 0, timeout=60)
+        count = cache.incr(key)
+    except Exception as exc:
+        raise ExecutionUnavailable("Limit xizmati ishlamayapti.") from exc
+
+    if count > 10:
+        raise ExecutionUnavailable("Umumiy limit tugadi. Keyinroq urinib ko‘ring.")
+    import redis
+
+    slot = None
+    try:
+        client = redis.Redis.from_url(
+            settings.REDIS_URL,
+            socket_timeout=2,
+            socket_connect_timeout=2,
+        )
+        for i in range(2):
+            lock = client.lock(
+                f"onlinecompiler:slot:{i}",
+                timeout=120,
+            )
+            if lock.acquire(blocking=False):
+                slot = lock
+                break
+    except Exception as exc:
+        raise ExecutionUnavailable("Limit xizmati ishlamayapti.") from exc
+
+    if slot is None:
+        raise ExecutionUnavailable("Xizmat band. Keyinroq urinib ko‘ring.")
+
     started = time.monotonic()
     try:
         response = requests.post(
@@ -224,20 +282,33 @@ def _judge0_execute(language: str, code: str, stdin_data: str, timeout: int, mem
             json=payload,
             headers=headers,
             timeout=timeout + 10,
+            allow_redirects=False,
         )
         response.raise_for_status()
         data = response.json()
     except Exception as exc:  # noqa: BLE001
         logger.exception("Judge0 execution failed")
         raise ExecutionUnavailable("Kod bajarish xizmatiga ulanib bo‘lmadi.") from exc
+    finally:
+        try:
+            slot.release()
+        except redis.exceptions.RedisError:
+            logger.warning("API slot release failed")
+
     status = (data.get("status") or {}).get("description", "")
     stderr = data.get("stderr") or data.get("compile_output") or ""
     timed_out = "Time Limit" in status
+    output_limit = settings.CODE_EXECUTION_MAX_OUTPUT
+    output_exceeded = (
+        len(data.get("stdout") or "") > output_limit
+        or len(stderr or "") > output_limit
+    )
     return RawExecution(
         stdout=(data.get("stdout") or "")[: settings.CODE_EXECUTION_MAX_OUTPUT],
         stderr=(stderr or "")[: settings.CODE_EXECUTION_MAX_OUTPUT],
-        exit_code=0 if data.get("status_id") == 3 else 1,
+        exit_code=0 if (data.get("status") or {}).get("id", data.get("status_id")) == 3 else 1,
         timed_out=timed_out,
+        output_limit_exceeded=output_exceeded,
         memory_kb=int(data.get("memory") or 0),
         duration_ms=int(float(data.get("time") or 0) * 1000) or int((time.monotonic() - started) * 1000),
     )
@@ -304,6 +375,36 @@ def execute_raw(language: str, code: str, stdin_data: str = "", fixture_sql: str
     memory_mb = min(512, max(32, memory_mb or settings.CODE_EXECUTION_MEMORY_MB))
     mode = settings.CODE_EXECUTION_MODE
     if language == "sql":
+        if mode == "judge0":
+            if len(fixture_sql.encode("utf-8")) > 30000:
+                raise ExecutionError("SQL fixture juda katta.")
+
+            remote_code = f"""
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+try:
+    db.executescript({fixture_sql!r})
+    db.execute("PRAGMA query_only = ON")
+    query = {code!r}
+    query = query.strip()
+
+    if not query.lower().startswith(("select", "with")):
+        raise ValueError("Only SELECT or WITH allowed")
+
+    cursor = db.execute(query)
+    for row in cursor.fetchmany(1000):
+        print("|".join("NULL" if v is None else str(v) for v in row))
+finally:
+    db.close()
+"""
+            return _judge0_execute(
+                "python", remote_code, "", timeout, memory_mb
+            )
+        if not settings.DEBUG:
+            raise ExecutionUnavailable(
+                "SQL bajarish vaqtincha o'chirilgan."
+            )
         return _execute_sql(code, fixture_sql, timeout)
     if mode == "judge0":
         return _judge0_execute(language, code, stdin_data, timeout, memory_mb)
@@ -344,13 +445,18 @@ def _matches(expected: str, actual: str, match_type: str) -> bool:
 
 
 def run_against_tests(task: CodingTask, code: str) -> dict:
-    test_cases = list(task.test_cases.order_by("order")[:MAX_TESTS])
+    test_cases = list(
+        task.test_cases.order_by("order")[:MAX_TESTS + 1]
+    )
+    if len(test_cases) > MAX_TESTS:
+        raise ExecutionError("Testlar soni limitdan oshgan.")
     if not test_cases:
         raise ExecutionError("Bu vazifa uchun testlar sozlanmagan.")
     results = []
     passed = 0
     first_stdout = ""
     first_stderr = ""
+    visible_captured = False
     total_time = 0
     max_memory = 0
     for index, test in enumerate(test_cases):
@@ -363,9 +469,10 @@ def run_against_tests(task: CodingTask, code: str) -> dict:
             timeout=task.time_limit_seconds,
             memory_mb=task.memory_limit_mb,
         )
-        if index == 0:
+        if not test.is_hidden and not visible_captured:
             first_stdout = raw.stdout
             first_stderr = raw.stderr
+            visible_captured = True
         total_time += raw.duration_ms
         max_memory = max(max_memory, raw.memory_kb)
         ok = False

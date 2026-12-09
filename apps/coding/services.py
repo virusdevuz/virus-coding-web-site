@@ -60,7 +60,7 @@ def submit_solution(user_uuid, task: CodingTask, code: str, ip_address=None) -> 
     )
     if result["status"] == CodeSubmission.Status.PASSED:
         with transaction.atomic(using="default"):
-            award_xp(
+            award = award_xp(
                 user_uuid,
                 task.xp_reward,
                 _xp_reason(task),
@@ -68,15 +68,16 @@ def submit_solution(user_uuid, task: CodingTask, code: str, ip_address=None) -> 
                 f"Coding vazifa: {task.title}",
                 {"difficulty": task.difficulty, "language": task.language},
             )
-            record_activity(user_uuid, tasks=1)
-            create_notification(
-                user_uuid,
-                "coding",
-                "Coding vazifa bajarildi",
-                f"{task.title}: barcha testlar muvaffaqiyatli o‘tdi.",
-                f"/editor/{task.pk}/",
-                {"task": str(task.pk)},
-            )
+            if award.awarded:
+                record_activity(user_uuid, tasks=1)
+                create_notification(
+                    user_uuid,
+                    "coding",
+                    "Coding vazifa bajarildi",
+                    f"{task.title}: barcha testlar muvaffaqiyatli o‘tdi.",
+                    f"/editor/{task.pk}/",
+                    {"task": str(task.pk)},
+                )
         update_coding_progress(user_uuid, task.lesson)
     return submission
 

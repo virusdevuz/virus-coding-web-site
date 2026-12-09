@@ -117,7 +117,7 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 ## 3. What is mocked vs real
 
 - Real: Django URLs, forms, services, models, DB routing, SQL/Python/JS execution, PDF generation, certificate verification, WebSocket handshake with ASGI.
-- Mocked/isolated: external SMTP delivery, Google authorization network exchange, remote Judge0, Redis (in-memory for tests), static CDN assets.
+- Mocked/isolated: external SMTP delivery, Google authorization network exchange, OnlineCompiler submit API, Redis (in-memory for tests), static CDN assets and the browser runner iframe.
 - Not mocked: both PostgreSQL schemas and ORM transactions on the configured test DBs.
 
 ## 4. Manual smoke checklist
@@ -145,5 +145,6 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 ## 6. Known test caveats
 
 - Cloud test DBs can occasionally drop idle PostgreSQL connections. Tests disable the request-level health middleware (via test settings) and validate health/503 with explicit mocks, avoiding test-suite contamination.
-- Gmail SMTP is configured with `4school.uz@gmail.com`; a control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox. Google OAuth and Judge0 still require external credentials and are blockers, not silently faked.
+- Gmail SMTP is configured with `4school.uz@gmail.com`; a control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox. Google OAuth still requires external credentials.
+- Browser Run is validated with local runner assets and manual browser checks; OnlineCompiler submit requires the VPS API key and is exercised through mocked/controlled tests locally.
 - Full browser WebSocket message flow is exercised manually against Uvicorn because `runserver` is WSGI-only in this environment.

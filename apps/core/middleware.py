@@ -33,7 +33,7 @@ class SecurityHeadersMiddleware:
             "font-src": _join(settings.CSP_FONT_SRC),
             "img-src": _join(settings.CSP_IMG_SRC),
             "connect-src": _join([*settings.CSP_CONNECT_SRC, nonce]),
-            "frame-src": _join([*settings.CSP_FRAME_SRC, "blob:", "data:"]),
+            "frame-src": _join([*settings.CSP_FRAME_SRC, "blob:", "data:", "https://runner.virusdev.uz"]),
             "worker-src": "'self' blob: https://cdn.jsdelivr.net",
             "manifest-src": "'self'",
         }

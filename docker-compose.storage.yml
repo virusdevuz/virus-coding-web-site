@@ -1,0 +1,22 @@
+services:
+  web:
+    volumes:
+      - app_logs:/app/logs
+      - private_media:/app/private_media
+    environment:
+      PRIVATE_MEDIA_ROOT: /app/private_media
+
+  worker:
+    volumes:
+      - app_logs:/app/logs
+      - private_media:/app/private_media
+    environment:
+      PRIVATE_MEDIA_ROOT: /app/private_media
+
+  beat:
+    volumes:
+      - app_logs:/app/logs
+
+volumes:
+  app_logs:
+  private_media:

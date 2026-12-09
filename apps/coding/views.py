@@ -122,6 +122,19 @@ def editor(request, task_id=None):
         "successTitle": _("Vazifa yakunlandi!"),
         "successMessage": _("Barcha testlar o‘tdi. Orqaga qaytilmoqda…"),
         "solved": solved,
+        "sqlFixture": task.fixture_sql
+        if task and task.language == "sql" else "",
+        "browserTests": [
+            {
+                "name": test.name,
+                "input": test.input_data,
+                "expected": test.expected_output,
+                "matchType": test.match_type,
+            }
+            for test in visible_tests[:3]
+            if len(test.input_data.encode("utf-8")) <= 8000
+            and len(test.expected_output) < 20000
+        ] if task and task.language in {"python", "javascript", "sql"} else [],
         "languages": [value for value, _label in CodingTask.Language.choices],
     }
     return render(
@@ -151,16 +164,11 @@ def _api_user(request):
 def _rate_ok(user_uuid):
     key = f"code-run:{user_uuid}"
     try:
-        current = int(cache.get(key, 0))
-        if current >= settings.CODE_EXECUTION_RATE_LIMIT:
-            return False
-        try:
-            cache.incr(key)
-        except ValueError:
-            cache.set(key, 1, timeout=60)
-        return True
+        cache.add(key, 0, timeout=60)
+        current = cache.incr(key)
+        return current <= settings.CODE_EXECUTION_RATE_LIMIT
     except Exception:  # noqa: BLE001
-        return True
+        return False
 
 
 def _json_payload(request):

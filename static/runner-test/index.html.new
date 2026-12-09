@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <title>JavaScript Runner Test</title>
+    <script src="test.js?v=python2" defer></script>
+</head>
+<body>
+    <h1>Virus-Coding Browser Runner</h1>
+    <select id="language">
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python</option>
+    </select>
+    <p></p>
+    <textarea id="code" rows="12" cols="70">console.log(7 * 8);</textarea>
+    <p><button id="run">Run Code</button></p>
+    <pre id="result">Sinovga tayyor</pre>
+</body>
+</html>

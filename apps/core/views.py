@@ -398,11 +398,11 @@ def contact(request):
 
 
 def privacy(request):
-    return render(request, "core/privacy.html", {"updated": "2026-12-06"})
+    return render(request, "core/privacy.html", {"updated": "2026-12-09"})
 
 
 def terms(request):
-    return render(request, "core/terms.html", {"updated": "2026-12-06"})
+    return render(request, "core/terms.html", {"updated": "2026-12-09"})
 
 
 def search(request):

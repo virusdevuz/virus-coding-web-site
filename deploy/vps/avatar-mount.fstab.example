@@ -1,0 +1,4 @@
+# Example fstab entry for the read-only avatar bind mount.
+# Adjust the Compose project/volume name if it is not "virus-coding_media".
+# Verify with: sudo findmnt -T /var/www/virus-coding-avatars
+/var/lib/docker/volumes/virus-coding_media/_data/avatars /var/www/virus-coding-avatars none bind,ro,nofail 0 0

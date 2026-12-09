@@ -11,11 +11,14 @@
 - [ ] Redis service (private network)
 - [ ] Gmail SMTP user + app password
 - [ ] Google OAuth client + callback
-- [ ] Judge0 URL/key for code execution
+- [ ] OnlineCompiler URL/key for Submit
+- [ ] `runner.virusdev.uz` Nginx vhost + `static/runner` deployment
+- [ ] Avatar bind mount `/var/www/virus-coding-avatars` (read-only)
+- [ ] Compose overlays (`production`, `image`, `storage`, `vps`)
 - [ ] Redis + worker + beat healthy
 - [ ] Both DB migrations applied
 - [ ] `seed_platform` run once
-- [ ] TLS certs under `deploy/certs`
+- [ ] TLS certs under host Let's Encrypt paths (never committed)
 - [ ] Nginx/HTTPS enabled
 - [ ] Backups scheduled and restore tested
 - [ ] `python manage.py check --deploy` reviewed
@@ -28,14 +31,17 @@ Recommended:
 
 ```dotenv
 DEBUG=False
-ALLOWED_HOSTS=virus-coding.uz
-CSRF_TRUSTED_ORIGINS=https://virus-coding.uz
-SITE_URL=https://virus-coding.uz
+ALLOWED_HOSTS=coding.virusdev.uz
+CSRF_TRUSTED_ORIGINS=https://coding.virusdev.uz
+SITE_URL=https://coding.virusdev.uz
 STRICT_DATABASE_MODE=True
 DATABASE_HEALTH_CHECK_INTERVAL=10
 CODE_EXECUTION_MODE=judge0
-CODE_EXECUTION_API_URL=https://judge0.example.com
+CODE_EXECUTION_API_URL=https://api.onlinecompiler.io/api/judge0
 CODE_EXECUTION_API_KEY=...
+CODE_EXECUTION_MAX_OUTPUT=20000
+CODE_EXECUTION_RATE_LIMIT=30
+PRIVATE_MEDIA_ROOT=/app/private_media
 ```
 
 ## 3. Database migrations
@@ -67,18 +73,26 @@ docker compose exec web python manage.py createsuperuser
 
 Web, worker and beat run as separate services. Static files are collected by the web container at start. Media and static live in named volumes.
 
-Production with Nginx:
+Production with Nginx and the VPS overlays:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --build
+docker compose \
+  -f docker-compose.yml \
+  -f docker-compose.production.yml \
+  -f docker-compose.image.yml \
+  -f docker-compose.storage.yml \
+  -f docker-compose.vps.yml \
+  up -d --build
 ```
 
-Nginx config expects:
+Nginx config expects host Let's Encrypt paths (never committed):
 
-- `deploy/certs/fullchain.pem`
-- `deploy/certs/privkey.pem`
+- `/etc/letsencrypt/live/coding.virusdev.uz/fullchain.pem`
+- `/etc/letsencrypt/live/coding.virusdev.uz/privkey.pem`
+- `/etc/letsencrypt/live/runner.virusdev.uz/fullchain.pem`
+- `/etc/letsencrypt/live/runner.virusdev.uz/privkey.pem`
 
-and proxies WebSocket upgrade to Uvicorn.
+and proxies WebSocket upgrade to Uvicorn on `127.0.0.1:8001`.
 
 ## 5. ASGI
 
@@ -141,18 +155,23 @@ Test from `/control-panel/email/`. Never enable `EMAIL_BACKEND=console` in produ
 
 ## 9. Code execution
 
-- Local Windows: `CODE_EXECUTION_MODE=local` + `DEBUG=True`.
-- Production: set `judge0` and provide URL/key. The executor maps Python and JavaScript to Judge0 language IDs, disables network and enforces CPU/memory limits.
-- SQL tasks are executed in a separate in-memory sandbox on the app host.
-- If Judge0 is unavailable the API returns a controlled 503; it does not fall back to executing code in Django.
+- **Browser Run**: Pyodide (Python), a dedicated Web Worker (JavaScript) and SQL.js WASM (SQL) run inside the `runner.virusdev.uz` sandbox iframe. Run does not grant XP. Assets are deployed from `static/runner/` to `/var/www/virus-coding-runner`.
+- **Server Submit**: task submission posts code and test metadata to `https://api.onlinecompiler.io/api/judge0` through the Django API. Hidden tests determine pass/fail and only a pass can award idempotent XP.
+- **Rate/slots**: Redis enforces the per-minute submit limit and two parallel execution slots; output is capped by `CODE_EXECUTION_MAX_OUTPUT`.
+- **Privacy**: OnlineCompiler may retain submitted code/test data for up to 365 days. The UI asks for confirmation and warns against secrets or personal data.
+- **Local fallback**: `CODE_EXECUTION_MODE=local` + `DEBUG=True` uses a separate process/in-memory SQLite for development only. `DEBUG=False` rejects local execution.
+- Nginx blocks `/api/coding/run` and rate-limits `/api/coding/submit/`; do not proxy arbitrary execution paths.
 
 ## 10. Nginx
 
-Use `deploy/nginx.conf`. It includes:
+Use `deploy/nginx.conf` for the app vhost and `deploy/vps/nginx/virus-runner.conf` for the runner. The app vhost includes:
 
 - HTTP→HTTPS redirect
 - HTTP/2, TLS 1.2/1.3
 - HSTS
+- `/media/avatars/` resolved from the read-only `/var/www/virus-coding-avatars` bind mount; all other `/media/` paths return 404
+- `/api/coding/submit/` request/connection limits
+- WebSocket proxy for `/ws/`
 - websocket upgrade handling
 - static/media aliases
 - rate limits for auth and code APIs

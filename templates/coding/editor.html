@@ -49,7 +49,7 @@
         </div>
     </div>
     {% else %}
-    <div class="alert info"><div>{% icon "info" 17 %} {% trans "Playground HTML/CSS preview va Python, JavaScript, SQL server execution’ni qo‘llab-quvvatlaydi. Saqlash uchun talabalar vazifalarga o‘tishlari kerak." %}</div></div>
+    <div class="alert info"><div>{% icon "info" 17 %} {% trans "Python, JavaScript va SQL brauzerda ishlaydi. HTML/CSS preview mavjud." %}</div></div>
     {% endif %}
 
     <div class="glass-panel editor-shell" id="editor-shell">
@@ -77,12 +77,22 @@
                     <span>{% trans "Natija" %}</span>
                     <button type="button" class="message-action" id="clear-console">{% trans "Tozalash" %}</button>
                 </div>
-                <div id="stdin-wrap" style="padding:.6rem .8rem;border-bottom:1px solid var(--line);{% if task %}display:none;{% endif %}">
+                <div id="stdin-wrap" style="padding:.6rem .8rem;border-bottom:1px solid var(--line);{% if task and task.language != 'python' and task.language != 'javascript' %}display:none;{% endif %}">
+                    {% if task and task.language == 'python' or task.language == 'javascript' %}
+                    <p class="small-meta">stdin bo‘sh bo‘lsa, ochiq namuna testlari bajariladi.</p>
+                    {% endif %}
                     <label for="stdin-input" style="font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);">stdin</label>
                     <textarea id="stdin-input" class="glass-input" style="min-height:56px;font-family:var(--font-mono);font-size:.68rem;padding:.45rem .6rem;" placeholder="{% trans 'Ixtiyoriy kirish ma’lumotlari' %}"></textarea>
                 </div>
                 <div class="console-output" id="console-output"><span class="muted">{% trans "Kodni ishga tushiring yoki topshiring." %}</span></div>
                 <div class="editor-test-panel" id="test-results" hidden></div>
+                {% if task %}
+                <p class="small-meta">
+                    Topshirishda kodingiz OnlineCompiler.io xizmatiga yuboriladi
+                    va 365 kungacha saqlanishi mumkin.
+                    Parol, API kaliti va shaxsiy ma’lumotlarni kiritmang.
+                </p>
+                {% endif %}
                 <div class="editor-toolbar">
                     <button type="button" class="btn btn-ghost btn-sm" id="reset-btn" title="{% trans 'Reset' %}">{% icon "rotate" 14 %} {% trans "Reset" %}</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="format-btn" title="{% trans 'Format' %}">{% icon "wand" 14 %} {% trans "Format" %}</button>
@@ -94,13 +104,13 @@
         </div>
     </div>
     <div class="glass-card mt-2" style="padding:.8rem 1rem;">
-        <div class="flex-between" style="flex-wrap:wrap;gap:.6rem;"><span class="small-meta">{% icon "shield-check" 13 %} {% trans "Sandbox xavfsizligi: vaqt, xotira va output limitlari" %}</span><span class="small-meta" id="execution-meta">—</span></div>
+        <div class="flex-between" style="flex-wrap:wrap;gap:.6rem;"><span class="small-meta">{% icon "shield-check" 13 %} {% trans "Browser Sandbox: vaqt va output limitlari" %}</span><span class="small-meta" id="execution-meta">—</span></div>
     </div>
-    <iframe id="preview-frame" class="preview-frame" sandbox="allow-scripts" title="HTML preview" hidden></iframe>
+    <iframe id="preview-frame" class="preview-frame" sandbox="" title="HTML preview" hidden></iframe>
 </div>
 {{ editor_config|json_script:"editor-config" }}
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
-<script src="{% static 'js/editor.js' %}?v={{ asset_version }}" defer></script>
+<script src="{% static 'js/editor.js' %}?v={{ asset_version }}-browser8" defer></script>
 {% endblock %}

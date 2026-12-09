@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Virus-Coding Runner Test</title>
+</head>
+<body>
+    <h1>Browser Runner Test</h1>
+
+    <select id="language">
+        <option value="sql">SQL</option>
+        <option value="python">Python</option>
+        <option value="javascript">JavaScript</option>
+    </select>
+
+    <p>Kod:</p>
+    <textarea id="code" rows="10" cols="65">SELECT 25 + 75;</textarea>
+
+    <p>stdin:</p>
+    <textarea id="input" rows="4" cols="65"></textarea>
+
+    <p>SQL fixture:</p>
+    <textarea id="fixture" rows="6" cols="65"></textarea>
+
+    <p><button id="run">Run</button></p>
+
+    <pre id="result"></pre>
+
+    <script src="/runner-test/test.js?v=sql1" defer></script>
+</body>
+</html>

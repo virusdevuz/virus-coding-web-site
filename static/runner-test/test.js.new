@@ -1,0 +1,77 @@
+"use strict";
+
+const button = document.getElementById("run");
+button.textContent = "Run Code";
+
+button.onclick = () => {
+    const result = document.getElementById("result");
+    const frame = document.createElement("iframe");
+
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.hidden = true;
+
+    button.disabled = true;
+    result.textContent = "Worker testing...";
+
+    function cleanup() {
+        clearTimeout(timer);
+        window.removeEventListener("message", receive);
+        frame.remove();
+        button.disabled = false;
+    }
+
+    function receive(event) {
+        if (event.source !== frame.contentWindow) return;
+        if (event.origin !== "null") return;
+
+        const data = event.data;
+
+        if (data?.type === "result") {
+            const ok = data.exit_code === 0;
+
+            result.textContent = [
+                ok ? "WORKER: OK" : "WORKER: FAILED",
+                "LANGUAGE: " + document.getElementById("language").value,
+                "ORIGIN: " + event.origin,
+                "OUTPUT: " + data.stdout,
+                "STDERR: " + data.stderr,
+                "EXIT CODE: " + data.exit_code,
+                "TIME: " + data.duration_ms + " ms"
+            ].join("\n");
+
+            cleanup();
+        }
+
+        if (data?.type === "worker-error") {
+            result.textContent = "ERROR: " + data.message;
+            cleanup();
+        }
+    }
+
+    const timer = setTimeout(() => {
+        result.textContent = "WORKER: TIMEOUT";
+        cleanup();
+    }, 75000);
+
+    window.addEventListener("message", receive);
+
+    frame.onload = () => {
+        frame.contentWindow.postMessage(
+            {
+                type: "run",
+                code: document.getElementById("code").value,
+                language: document.getElementById("language").value
+            }, "*"
+        );
+    };
+
+    frame.src = "https://runner.virusdev.uz/sandbox.html?v=python2";
+    document.body.appendChild(frame);
+};
+
+document.getElementById("language").onchange = event => {
+    document.getElementById("code").value =
+        event.target.value === "python"
+        ? "print(7 * 8)"
+        : "console.log(7 * 8);";
+};

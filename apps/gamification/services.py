@@ -77,9 +77,19 @@ def award_xp(
         raise ValueError("XP reference_id must be a UUID.")
     with transaction.atomic(using="default"):
         user_xp, _ = UserXP.objects.select_for_update().get_or_create(user_uuid=user_uuid)
-        existing = XPTransaction.objects.filter(
-            user_uuid=user_uuid, reason=reason, reference_id=reference_id
-        ).first()
+        coding_reasons = [
+            "coding_easy", "coding_medium", "coding_hard"
+        ]
+        existing_query = XPTransaction.objects.filter(
+            user_uuid=user_uuid, reference_id=reference_id
+        )
+        if reason in coding_reasons:
+            existing_query = existing_query.filter(
+                reason__in=coding_reasons
+            )
+        else:
+            existing_query = existing_query.filter(reason=reason)
+        existing = existing_query.first()
         if existing:
             return XPAwardResult(
                 awarded=False,

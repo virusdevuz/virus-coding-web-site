@@ -2,7 +2,9 @@
 
 **Code • Build • Innovate**
 
-Virus-Coding — Django 6 asosidagi to‘liq stack dasturlash ta’lim platformasi. Kurslar, darslar, 5 savolli testlar, serverda tekshiriladigan coding vazifalar, XP/rank tizimi, leaderboard, 15 ta o‘yin, real-time chat, Q&A, sertifikatlar va Liquid Glass custom admin panel bitta loyihada birlashtirilgan.
+Virus-Coding — Django 6 asosidagi to‘liq stack dasturlash ta’lim platformasi. Kurslar, darslar, 5 savolli testlar, brauzerda Pyodide/Web Worker/SQL.js orqali ishlaydigan Run, OnlineCompiler orqali server-side Submit, XP/rank himoyasi, leaderboard, 15 ta o‘yin, real-time chat, Q&A, sertifikatlar va Liquid Glass custom admin panel bitta loyihada birlashtirilgan.
+
+Production: **https://coding.virusdev.uz** · Runner: **https://runner.virusdev.uz**
 
 ---
 
@@ -12,7 +14,8 @@ Virus-Coding — Django 6 asosidagi to‘liq stack dasturlash ta’lim platforma
 - 100 ta dars, har biri uchun 5 ta test savoli va 3 ta coding task.
 - 500 quiz savoli, 300 coding task, 900 test case.
 - XP, 13 rank, 15 achievement, global/haftalik/oylik va yo‘nalish leaderboardlari.
-- Monaco Editor: Python, JavaScript, SQL, HTML va CSS. Server-side test natijalari, terminal, preview, autosave va multiple tabs. Barcha testlar o‘tsa, vazifa avtomatik yopiladi va dars vazifalari ro‘yxatiga qaytadi.
+- Monaco Editor: Python, JavaScript, SQL, HTML va CSS. Brauzer **Run** (Pyodide/Web Worker/SQL.js WASM) va server-side **Submit** (OnlineCompiler.io) natijalari, terminal, preview, autosave va multiple tabs. Barcha testlar o‘tsa, vazifa avtomatik yopiladi va dars vazifalari ro‘yxatiga qaytadi.
+- XP himoyasi: bir vazifa uchun XP faqat bir marta beriladi; qiyinlik o‘zgarsa ham reference_id bo‘yicha dublikat bloklanadi. Run mashqi XP bermaydi, XP faqat serverdagi yashirin testlar muvaffaqiyatli o‘tgach beriladi.
 - 15 ta backend tomonida tekshiriladigan o‘yin, 45 level.
 - Django Channels + Redis orqali global/private chat va real-time notifications.
 - Q&A: savol, javob, ovoz, accepted answer, tag va report.
@@ -42,10 +45,9 @@ Django 6 / ASGI
 ├── Celery worker + beat → health snapshots va background jobs
 ├── ASGI keepalive       → DB health, 40 daqiqalik cache refresh
 ├── Monaco CDN           → brauzerdagi editor
-└── Code execution
-    ├── local DEBUG-only sandbox: alohida subprocess + timeout/memory/output limit
-    ├── production: Judge0 yoki boshqa izolatsiyalangan execution service
-    └── SQL: izolatsiyalangan in-memory test bazasi
+├── Browser runner        → runner.virusdev.uz: Pyodide, JS Web Worker, SQL.js WASM
+├── Submit API            → OnlineCompiler.io Judge0-compatible, hidden testlar
+└── Nginx                 → coding vhost + runner static + avatar bind mount
 ```
 
 Neon va TiDB o‘rtasida **ForeignKey yo‘q**. Har bir foydalanuvchining UUID identifikatori TiDB yozuvlarida `user_uuid` sifatida saqlanadi. Cross-database bog‘lanishlar faqat service-layer validation orqali tekshiriladi.
@@ -55,13 +57,14 @@ Batafsil: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DATABASE.md`](d
 ## 3. Talablar
 
 - Python 3.13+ (loyiha Python 3.15 muhitida ham tekshirilgan)
-- Node.js 20+ — JavaScript sandbox uchun
+- Node.js 20+ — faqat lokal legacy subprocess execution uchun; VPS browser runner serverda Node talab qilmaydi
 - Redis 7+ — Channels, cache va Celery uchun
 - Neon PostgreSQL endpoint
 - TiDB Cloud PostgreSQL-compatible endpoint
 - Gmail App Password (production email uchun)
 - Google OAuth Client ID/Secret (Google kirish uchun)
-- Docker va Docker Compose (production uchun tavsiya etiladi)
+- Docker va Docker Compose plugin (production uchun)
+- Nginx + Let's Encrypt (VPS TLS va runner uchun)
 - `pg_dump` (backup uchun)
 
 > **Muhim:** loyiha SQLite fallback’dan foydalanmaydi. `STRICT_DATABASE_MODE=True` bo‘lganda ikkala baza ham majburiy.
@@ -84,9 +87,9 @@ notepad .env
 ```dotenv
 TIDB_DATABASE_URL=postgresql://.../postgres?sslmode=require
 NEON_DATABASE_URL=postgresql://.../neondb?sslmode=require&channel_binding=require
-EMAIL_HOST_USER=4school.uz@gmail.com
-EMAIL_HOST_PASSWORD=Gmail-App-Password
-DEFAULT_FROM_EMAIL="Virus-Coding <4school.uz@gmail.com>"
+EMAIL_HOST_USER=your-gmail-address@gmail.com
+EMAIL_HOST_PASSWORD=your-app-password
+DEFAULT_FROM_EMAIL="Virus-Coding <your-gmail-address@gmail.com>"
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
 ```
@@ -150,8 +153,13 @@ To‘liq namuna `.env.example` ichida. Asosiy qiymatlar:
 | `GOOGLE_CLIENT_ID/SECRET` | Google OAuth |
 | `REDIS_URL` | Cache va Channels |
 | `CELERY_BROKER_URL` | Celery broker |
-| `CODE_EXECUTION_MODE` | `local` (faqat DEBUG) yoki `judge0` |
-| `CODE_EXECUTION_API_URL/KEY` | Judge0 |
+| `CODE_EXECUTION_MODE` | Submit uchun `judge0`; lokal testlar uchun `local` |
+| `CODE_EXECUTION_API_URL` | `https://api.onlinecompiler.io/api/judge0` |
+| `CODE_EXECUTION_API_KEY` | OnlineCompiler API key (faqat Submit) |
+| `CODE_EXECUTION_MAX_OUTPUT` | Output limit (default 20000) |
+| `CODE_EXECUTION_RATE_LIMIT` | Submit rate limit (default 30/min) |
+| `SITE_URL` | Public canonical URL; email va QR havolalari |
+| `PRIVATE_MEDIA_ROOT` | Teacher passport private storage |
 | `STRICT_DATABASE_MODE` | Baza uzilishida fail-closed |
 | `DATABASE_HEALTH_CHECK_INTERVAL` | Health interval |
 | `DB_POOL_*` | psycopg connection pool |
@@ -226,33 +234,43 @@ python -m celery -A config beat -l info --schedule logs/celerybeat-schedule
 
 Celery beat har daqiqada health snapshot yozadi va Neon/TiDB compute’ni ushlab turadi. Har kuni soat 03:20 da 6 oylik faollik oynasidan tashqaridagi `DailyActivity` yozuvlari avtomatik tozalanadi; qo‘lda tekshirish uchun `python manage.py purge_activity --dry-run` ishlatiladi. Har kuni soat 03:35 da 3 oydan eski ustozlik anketalari va ularning pasport rasmlari o‘chiriladi (`python manage.py purge_teacher_applications`). Pasport fayllari `private_media/` da saqlanadi va ommaviy media URL orqali emas, faqat egasi yoki administrator uchun protected view orqali beriladi. Productionda worker va beat alohida container sifatida ishga tushadi.
 
-## 9. Code execution
+## 9. Run va Submit (code execution)
 
-### Lokal
+### Browser Run
 
-`CODE_EXECUTION_MODE=local`, `DEBUG=True` bo‘lganda Python va JavaScript alohida bolalar jarayonlarida bajariladi:
+Editor’dagi **Run** tugmasi kodni serverga yubormaydi. U `https://runner.virusdev.uz/sandbox.html` ichidagi sandbox iframe’da ishlaydi:
 
-- wall-clock timeout
-- memory limit / monitor
-- output limit
-- read-only-ish temporary directory
-- tozalangan environment (DB/SMTP secretlar berilmaydi)
-- process tree kill
-- no `eval()` / `exec()` in Django process
+- **Python** — Pyodide (WASM) Web Worker ichida;
+- **JavaScript** — alohida Web Worker;
+- **SQL** — SQL.js (WASM) va vaqtinchalik in-memory baza;
+- **HTML/CSS** — faqat preview, kod bajarilmaydi.
 
-SQL faqat in-memory SQLite sandboxda, faqat bitta `SELECT`/`WITH` so‘rovi bilan bajariladi. Production baza hech qachon foydalanuvchi query’sini qabul qilmaydi.
+Runner assetlari `static/runner/` ichida: `sandbox.html`, `sandbox.js`, `workers/` va `vendor/pyodide|sqljs`. VPS’da ular `/var/www/virus-coding-runner` ga joylashtiriladi; Nginx config `deploy/vps/nginx/virus-runner.conf`. Iframe `sandbox="allow-scripts"`, CSP faqat runner domeniga ruxsat beradi. Run uchun stdin 8 KB, kod 50 KB, natija 20 KB va 75 soniya timeout limitlari bor. **Run XP bermaydi** va serverdagi yashirin testlarni almashtirmaydi.
 
-### Production
+### Server Submit
 
-`DEBUG=False` bo‘lganda lokal execution avtomatik bloklanadi va editor 503 qaytaradi. Productionda Judge0 yoki boshqa izolatsiyalangan execution service ulanishi **majburiy**:
+Faqat vazifa topshirilganda **Submit** ishlatiladi. Kod, test inputlari va natijalar OnlineCompiler.io’ning Judge0-compatible API’siga yuboriladi:
 
 ```dotenv
 CODE_EXECUTION_MODE=judge0
-CODE_EXECUTION_API_URL=https://judge0.example/api
+CODE_EXECUTION_API_URL=https://api.onlinecompiler.io/api/judge0
 CODE_EXECUTION_API_KEY=...
+CODE_EXECUTION_MAX_OUTPUT=20000
+CODE_EXECUTION_RATE_LIMIT=30
 ```
 
-Bu tashqi konfiguratsiya hozircha berilmagan — `PROJECT_STATUS.md` dagi blocker.
+- API manzili aynan yuqoridagi qiymat bo‘lishi tekshiriladi; boshqa URL qabul qilinmaydi.
+- Global daqiqalik limit va 2 parallel slot Redis lock orqali boshqariladi; band bo‘lsa foydalanuvchiga xabar qaytadi.
+- Python/JavaScript uchun Judge0 language ID’lari `113`/`102`; SQL submit vaqtinchalik SQLite’da faqat `SELECT`/`WITH` orqali bajariladi.
+- Kod va test ma’lumotlari OnlineCompiler.io’da **365 kungacha** saqlanishi mumkin. UI’da foydalanuvchidan tasdiqlash olinadi; parol, API kaliti va shaxsiy ma’lumotlarni kiritmaslik ogohlantiriladi.
+- Nginx `POST /api/coding/submit/` uchun rate/connection limit qo‘yadi; `GET /api/coding/run/` tashqaridan **503** bilan yopilgan.
+- XP faqat barcha yashirin testlar muvaffaqiyatli o‘tgach, serverdagi idempotent `award_xp()` orqali beriladi. Bir vazifa uchun reference_id bo‘yicha ikkinchi XP berilmaydi.
+
+### Lokal test/legacy fallback
+
+`CODE_EXECUTION_MODE=local` va `DEBUG=True` bo‘lganda Python/JavaScript alohida bolalar jarayonlarida, SQL in-memory SQLite sandboxda bajariladi. Bu rejim faqat lokal test va legacy fallback uchun; productionda browser Run + OnlineCompiler Submit ishlatiladi. `DEBUG=False` bo‘lganda lokal execution avtomatik bloklanadi.
+
+Batafsil xavfsizlik: [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ## 10. Testlar
 
@@ -270,7 +288,7 @@ python manage.py translate_content --language en --language ru
 
 Oxirgi lokal natija: **75 test o‘tdi, 0 xato**; barcha **300 reference solution 900 test case** bo‘yicha muvaffaqiyatli tekshirildi.
 
-Qamrov: registration, login, 2FA, email verification, password reset, router, health/503, scheduled maintenance, quiz grading, progress, code execution, XP idempotency, leaderboard, game scoring, chat permissions, XSS, admin RBAC, course translation editor, uch til (uz/en/ru), responsive CSS contract, certificate PDF/verification va unauthenticated WebSocket.
+Qamrov: registration, login, 2FA, email verification va branded reset email, router, health/503, scheduled maintenance, quiz grading, progress, browser runner/OnlineCompiler submit guardlari, XP idempotency, leaderboard, game scoring, chat permissions, XSS, admin RBAC, barcha control-panel sahifalari/kontent formalari, course translation editor, uch til (uz/en/ru), responsive CSS contract, certificate PDF/verification, teacher applications va unauthenticated WebSocket.
 
 Batafsil: [`docs/TESTING.md`](docs/TESTING.md).
 
@@ -341,13 +359,13 @@ python manage.py createsuperuser
 
 Keyin `/control-panel/` ga kiring.
 
-## 13. Docker
+## 13. Docker va VPS deployment
 
-Lokal Docker:
+### Lokal Docker
 
 ```bash
 cp .env.example .env
-# fill .env
+# .env ni to‘ldiring; secretlarni commit qilmang
 docker compose up --build
 docker compose exec web python manage.py migrate --database=auth
 docker compose exec web python manage.py migrate --database=default
@@ -355,15 +373,44 @@ docker compose exec web python manage.py seed_platform
 docker compose exec web python manage.py warm_databases
 ```
 
-Production (Nginx + TLS):
+### VPS compose layering
+
+VPS’da asosiy compose fayl quyidagi overlay’lar bilan ishlatiladi:
 
 ```bash
-mkdir -p deploy/certs
-# fullchain.pem va privkey.pem joylashtiring
-docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --build
+docker compose \
+  -f docker-compose.yml \
+  -f docker-compose.production.yml \
+  -f docker-compose.image.yml \
+  -f docker-compose.storage.yml \
+  -f docker-compose.vps.yml \
+  config
 ```
 
-Nginx konfiguratsiyasi: `deploy/nginx.conf`. TLS sertifikatlar hech qachon commit qilinmaydi.
+- `docker-compose.image.yml` — build qilingan `virus-coding-web:latest` image.
+- `docker-compose.storage.yml` — `app_logs`, `private_media` volume’lari; teacher passport fayllari public media’ga chiqmaydi.
+- `docker-compose.vps.yml` — Django `127.0.0.1:8001`, `CODE_EXECUTION_MODE=judge0`, memory/CPU/PID limitlari.
+- `docker-compose.vps.yml` Nginx’dan oldin turadi; Django porti tashqariga ochilmaydi.
+
+### Nginx, TLS va avatar mount
+
+- App vhost: `deploy/nginx.conf` (VPS `/etc/nginx/sites-available/virus-coding`).
+- Runner vhost: `deploy/vps/nginx/virus-runner.conf`.
+- Rate-limit zone: `deploy/vps/nginx/virus-coding-limits.conf`.
+- Let’s Encrypt reload hook’lari: `deploy/vps/letsencrypt-hooks/`.
+- Avatar bind mount: `/var/lib/docker/volumes/virus-coding_media/_data/avatars` → `/var/www/virus-coding-avatars` (read-only). Nginx faqat `/media/avatars/` ni beradi; qolgan `/media/` 404.
+- Runner assetlari `static/runner/` dan `/var/www/virus-coding-runner` ga deploy qilinadi.
+- SSL private key’lari, ACME account ma’lumotlari va `.env` hech qachon commit qilinmaydi.
+
+Batafsil: [`deploy/vps/README.md`](deploy/vps/README.md).
+
+### Production eslatmalari
+
+- `SITE_URL=https://coding.virusdev.uz`, `CSRF_TRUSTED_ORIGINS=https://coding.virusdev.uz`.
+- `CODE_EXECUTION_MODE=judge0` va OnlineCompiler API key faqat VPS `.env` da.
+- Browser Run uchun `runner.virusdev.uz` sertifikati va Nginx config kerak.
+- `PRIVATE_MEDIA_ROOT` Docker’da `/app/private_media`; host volume bilan saqlanadi.
+- Deploydan oldin `python manage.py check`, `makemigrations --check`, testlar va health tekshiriladi.
 
 ## 14. Backup
 
@@ -383,11 +430,13 @@ Backup fayllari `backups/` ichida, commit qilinmaydi.
 
 - Gmail SMTP `4school.uz@gmail.com` orqali ishlaydi; control panel test xati va haqiqiy tasdiqlash kodi Gmail inboxdan topildi. App Password faqat `.env` da saqlanadi.
 - Google OAuth Client credentiallari berilmagan → Google login productionda blocker.
-- Judge0 URL/key berilmagan → production code execution blocker; lokalda ishlaydi.
+- Submit tashqi OnlineCompiler.io API’siga bog‘liq. API key yoki URL noto‘g‘ri bo‘lsa, Submit ishlamaydi; browser Run va HTML/CSS preview mustaqil ishlaydi. VPS `.env` dagi key hech qachon repo’ga yozilmaydi.
+- Browser Run Pyodide/SQL.js WASM yuklaydi; birinchi ochilishda runner assetlari (~12 MB) cache’lanadi. Sekin internetda Run kechikishi mumkin, lekin server yuki kamayadi.
+- Run faqat 3 ta ko‘rinadigan namuna testni brauzerda tekshiradi va XP bermaydi; haqiqiy baholash Submit’dagi yashirin testlarda bo‘ladi.
 - App lokal, database’lar esa AQSh (TiDB) va Yevropa (Neon) regionida. Har bir warm SQL so‘rovi ~170–500 ms oladi; Neon uzoq idle bo‘lsa cold start 30+ soniya bo‘lishi mumkin. Hozir `cached_db` sessiyalar, 30 daqiqalik user/profile cache, public sahifalar uchun 1 soatlik cache va 40 daqiqalik background refresh ishlaydi. Eng tez lokal tajriba uchun ikkala URLni lokal PostgreSQL’ga qarating yoki ilovani database’lar yaqinida hosting qiling.
 - Barcha kurs, modul, dars, test savoli/javobi, coding vazifasi, o‘yin, FAQ, rank va achievement kontenti ingliz va rus tillariga `translate_content` orqali tarjima qilingan va `TranslationEntry` jadvalida saqlanadi. Yangi admin kontenti qo‘shilganda buyruq qayta ishga tushirilishi kerak.
 - UI qobig‘i va email shablonlari (navigatsiya, sahifa sarlavhalari, tugmalar, auth, dashboard, chat, games, leaderboard, 503, tasdiqlash/parol tiklash xatlari) o‘zbek, ingliz va rus tillarida tarjima qilingan. Chat xabarlari, foydalanuvchi savol-javoblari va username kabi user-generated matnlar tarjima qilinmaydi. Ilova ichidagi bildirishnomalar yaratilgan paytdagi faol tilni saqlaydi; eski bildirishnomalar keyin avtomatik qayta tarjima qilinmaydi. Mashina tarjimalarini native speaker ko‘rib chiqishi tavsiya etiladi.
-- Lokal code runner Windows’da OS-level network/filesystem sandbox emas. Production uchun Judge0 majburiy.
+- Browser sandbox OS-level tarmoq izolyatsiyasi emas; iframe sandbox, CSP va runner Nginx cheklovlari bilan himoyalangan. Maxfiy ma’lumotlarni kodga kiritmaslik UI’da ogohlantiriladi.
 
 Batafsil holat: [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 

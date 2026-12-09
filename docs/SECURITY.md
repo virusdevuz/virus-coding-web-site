@@ -55,22 +55,24 @@
 - Spam, suspicious shortened links and possible personal information flagged for moderation.
 - Report flow, moderation queue, message deletion, user mute.
 - Minor users: private-message requests restricted; cold messaging from/to minors blocked.
-- Email and phone data are not exposed in public profiles.
+- Email, phone and birth date are opt-in public-profile fields controlled by the owner. Passport/teacher documents are never public.
 
 ### Code execution
 
 - No direct `exec()`/`eval()` in the Django process/thread.
-- Development executor: separate process, temporary directory, filtered env, timeout, memory monitor, output limit, process-tree kill.
-- Local execution is rejected when `DEBUG=False`.
-- Production requires Judge0/other isolated sandbox.
-- SQL uses an in-memory database with a SQLite authorizer that denies mutation/attach/pragma and a progress timeout.
-- HTML/CSS/JS preview uses sandboxed iframe (`allow-scripts`, no same-origin).
-- Inline preview scripts receive the page CSP nonce before being written to `srcdoc`; without the nonce the parent CSP correctly blocks them. The iframe cannot read parent DOM/cookies because `allow-same-origin` is intentionally absent.
-- A script created by the preview cannot navigate the parent or access authenticated data; it runs in an opaque origin.
+- Browser Run executes Python (Pyodide), JavaScript (Web Worker) and SQL (SQL.js WASM) inside a sandboxed iframe served from `runner.virusdev.uz`; the runner has a restrictive CSP and `sandbox="allow-scripts"`.
+- Run has input/code/output/time limits and never awards XP.
+- Server Submit delegates hidden-test evaluation to OnlineCompiler.io's Judge0-compatible API; only an all-tests pass can award XP through idempotent server-side validation.
+- Redis enforces submit rate limits and two parallel execution slots; Nginx additionally rate-limits `/api/coding/submit/` and blocks `/api/coding/run`.
+- Submitted code/test data may be retained externally for up to 365 days; UI consent and a secrets warning are shown.
+- Development fallback: separate process, temporary directory, filtered env, timeout, memory monitor, output limit, process-tree kill. Local execution is rejected when `DEBUG=False`.
+- SQL Submit uses an ephemeral SQLite database limited to `SELECT`/`WITH`; SQL Run never touches production databases.
+- HTML/CSS preview uses a sandboxed iframe (`sandbox=""`, no same-origin or scripts); it cannot read parent DOM/cookies.
 
 ## 2. Deliberate security boundaries and caveats
 
-1. **Local runner is not equivalent to Judge0.** It is only for development; production must set `CODE_EXECUTION_MODE=judge0`.
+1. **Browser Run is not OS-level isolation.** The iframe/CSP and runner Nginx limits reduce risk, but Submit evaluation is delegated to OnlineCompiler.io. Do not put secrets or personal data in submitted code.
+2. **External submission retention.** OnlineCompiler.io may retain code and test data for up to 365 days; this is disclosed in the editor and legal pages.
 2. CSP allows `'unsafe-eval'` because Alpine.js and Monaco evaluate expressions. This is required by the selected front-end libraries; it is not a user-controlled script injection path, but a strict-CSP deployment can replace Alpine with a non-eval build.
 3. CDN assets (Monaco, Google Fonts) are allow-listed. To avoid CDN supply-chain risk, vendor them and narrow `CSP_SCRIPT_SRC`/`CSP_FONT_SRC`.
 4. SMTP/OAuth credentials are external configuration. Until provided, those integrations are intentionally disabled, not faked.
