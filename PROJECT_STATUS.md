@@ -1,7 +1,7 @@
 # Virus-Coding — Project Status
 
 **Last updated:** 2026-12-09
-**Overall:** Local and VPS full-stack implementations are operational with real Neon + TiDB and Redis. Production uses a browser Run sandbox and OnlineCompiler.io Submit. Google OAuth credentials remain a blocker below.
+**Overall:** Local and VPS full-stack implementations are operational with real Neon + TiDB and Redis. Production uses a browser Run sandbox and OnlineCompiler.io Submit. Google OAuth is implemented and locally verified; live production consent remains a deploy-time check.
 
 ---
 
@@ -18,7 +18,7 @@
 - [x] psycopg connection pool, `DISABLE_SERVER_SIDE_CURSORS` for TiDB gateway.
 - [x] Real `SELECT 1`/`version()` wire check on both databases.
 - [x] Strict fail-closed 503 middleware + auto recovery.
-- [x] VPS deployment reference: Compose image/storage/vps overlays, app + runner Nginx vhosts, Let's Encrypt reload hooks, read-only avatar bind mount.
+- [x] VPS deployment reference: Compose project `virus-coding` at `/home/ubuntu/projects/virus-coding-web-site`, image/storage/vps overlays, app + runner Nginx vhosts, Let's Encrypt reload hooks, read-only avatar bind mount. Production uses Docker Compose only; no host virtualenv/systemd app unit.
 - [x] `/health/`, `/health/live/`, `/health/ready/`.
 
 ### Authentication
@@ -35,7 +35,7 @@
 - [x] Optional TOTP 2FA + hashed backup codes.
 - [x] Password reset / reset confirm.
 - [x] Login history and session management.
-- [x] Google Allauth adapters/provider ready (blocked on credentials).
+- [x] Google Allauth OAuth: official button, `openid email profile`, PKCE, state/CSRF, verified-email auto-link, explicit admin linking, connect/disconnect and mocked callback tests.
 - [x] Account export and self-delete/anonymisation service.
 
 ### Education
@@ -83,6 +83,7 @@
 - [x] Public profile details: contact visibility toggle, phone, skills, country, birth date/month-year, rank, certificates, completed courses and bio.
 - [x] User-focused homepage overview: who the platform is for, four-step learning journey, complete feature set, certificate/profile results and support links, with no admin/control-panel references.
 - [x] Practice and community navigation is hidden from guests and appears after login.
+- [x] Footer ostida sayt dizayniga mos katta gradient “VIRUS CODING” wordmark; 320px’dan boshlab responsive, dark/light mavzuda ishlaydi.
 - [x] SEO: dynamic `sitemap.xml` and `robots.txt`, canonical URLs, Open Graph/Twitter metadata, JSON-LD (WebSite, EducationalOrganization, Course, LearningResource, FAQPage), Google Search Console verification, Uzbek SEO copy, and noindex protection for private/admin/chat/API pages.
 - [x] Six-month daily activity heatmap on profiles with automatic retention cleanup.
 - [x] Teacher applications: user form with identity documents, skills, experience, subject and motivation; admin “Ustozlikka nomzodlar” review with accept/reject reasons; automatic teacher access on approval; 3-month DB retention and private passport storage.
@@ -133,7 +134,7 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Final full-suite run: **75 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 1494.7 s on the live Neon/TiDB test databases). Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, teacher applications, admin/control-panel RBAC and all panel/content forms, scheduled maintenance, health/503 behavior, security/CSRF/XSS, and public/member/admin page smoke tests.
+Final full-suite run: **103 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 1695.7 s on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables)). Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, teacher applications, admin/control-panel RBAC and all panel/content forms, scheduled maintenance, health/503 behavior, security/CSRF/XSS, and public/member/admin page smoke tests.
 
 Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures**. Exact seed counts were re-verified as 20 courses (10 frontend + 10 backend), 100 lessons, 100 quizzes, 500 questions, 300 coding tasks, 900 test cases, 15 games/45 levels, 13 ranks, 15 achievements and 3 languages. Distribution checks confirmed every lesson has exactly 5 quiz questions and exactly 3 coding tasks, every task exactly 3 test cases, and every game exactly 3 levels.
 
@@ -161,7 +162,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 ## 4. In progress / partial
 
 - [x] Gmail SMTP configured with `4school.uz@gmail.com` and a working App Password. A control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox via IMAP.
-- [ ] Live Google OAuth exchange (missing Client ID/Secret).
+- [ ] Live production Google OAuth consent on `coding.virusdev.uz` after deploy; local redirect/PKCE/state/callback tests pass.
 - [x] Browser runner (Pyodide/Worker/SQL.js) and OnlineCompiler Submit integration present on VPS.
 - [x] Database curriculum translation. All 5,769 translatable fields per language (courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements) are translated into English and Russian and stored in `TranslationEntry`. New admin-created content must be followed by `python manage.py translate_content --language en --language ru`; native-speaker review of machine output is recommended.
 - [ ] Cloud DB cold-start UX can show a brief 503 while pooled connections wake suspended compute. Auto-recovery is enabled; a keepalive command/beat is provided.
@@ -170,7 +171,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 
 | Blocker | Impact | Resolution |
 |---|---|---|
-| Google OAuth Client ID/Secret absent | Google Sign-in/Sign-up disabled by design | Create OAuth Web Client and set callback `/auth/social/google/login/callback/`; fill env |
+| Google OAuth production verification | Code and local env are ready; live Google consent must be checked after deploy | Deploy, then complete one consent with the production client; callback `/accounts/google/login/callback/`; credentials only in host `.env` |
 | OnlineCompiler API unavailable | Submit (hidden tests) and XP award unavailable; browser Run still works | Configure `CODE_EXECUTION_MODE=judge0`, API URL/key on VPS |
 | Redis must be running | Chat, presence, cache, Celery unavailable while down | Start local portable Redis or Compose Redis service |
 | Owner admin password rotation | Initial generated password is in a local ignored file | Log in as `admin` (`virusdev.uz@gmail.com`), change the password, then delete `logs/initial_admin_password.txt` |
@@ -196,7 +197,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] `scripts/check_connections.py` PostgreSQL wire check.
 - [x] Exact seed inventory counts.
 - [x] All 300 reference solutions vs 900 hidden test cases.
-- [x] Full automated suite: 75/75 passed.
+- [x] Full automated suite: 103/103 passed.
 - [x] Browser check: homepage, login, dashboard, chat, editor, game page.
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.
@@ -218,6 +219,6 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] Unauthenticated WebSocket rejection test.
 - [x] Temporary QA accounts and artifacts removed.
 - [x] Browser Run (Pyodide/Worker/SQL.js) and OnlineCompiler Submit integration synced from VPS.
-- [ ] Live Google OAuth (blocked; Gmail SMTP is configured).
+- [x] Google OAuth automated tests; live production consent pending deploy.
 - [x] Celery worker + beat integration with Redis 8.12.1 (task + periodic snapshot verified).
 - [ ] First administrator via `python manage.py createsuperuser` (intentionally not seeded).

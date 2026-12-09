@@ -22,5 +22,14 @@
 Faqat ta’limga oid kod va sun’iy test ma’lumotlarini yuboring.
 Maxfiy yoki boshqa shaxslarga tegishli ma’lumotlarni
 yuborish taqiqlanadi.</p>
+
+<h2>8. Google orqali kirish</h2>
+<p>Google OAuth orqali kirishda faqat <code>openid</code>, <code>email</code> va <code>profile</code> ruxsatlari so'raladi. Google'da tasdiqlangan email mavjud hisobga to'g'ri kelsa, hisob avtomatik bog'lanishi mumkin. Administrator va boshqa imtiyozli hisoblar avval parol bilan kirib, <strong>Sozlamalar &rarr; Xavfsizlik &rarr; Google hisobini ulash</strong> orqali Google'ni qo'lda bog'lashi kerak.</p>
+<p>Google akkauntni <strong>Sozlamalar &rarr; Xavfsizlik &rarr; Google akkauntni uzish</strong> orqali uzish mumkin. Hisobga kirishning yagona usuli bo'lgan akkauntni uzish bloklanadi; foydalanuvchi parol yoki boshqa kirish usulini saqlab qolishi kerak. Google ruxsatlarini <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account</a> sahifasida ham bekor qilish mumkin.</p>
+<h2>9. Google API va Limited Use</h2>
+<p>Google API'laridan olingan ma'lumotlardan foydalanish Google API Services User Data Policy, shu jumladan Limited Use talablariga muvofiq amalga oshiriladi. Batafsil ma'lumot <a href="{% url 'core:privacy' %}">Maxfiylik siyosati</a>da keltirilgan. Google hisobini uzish va hisobni o'chirish tartibi ham ushbu sahifada va Sozlamalarda ko'rsatilgan.</p>
+<h2>10. Hisobni o'chirish va ma'lumotlar</h2>
+<p>Foydalanuvchi Sozlamalar &rarr; Xavfsizlik &rarr; Hisobni o'chirish orqali hisobni butunlay o'chirishi mumkin. Google orqali yaratilgan hisoblarda parol talab qilinmaydi; DELETE so'zini tasdiqlash kifoya. Hisob o'chirilganda profil, progress, sertifikatlar va ulangan Google akkaunt ma'lumotlari o'chiriladi; ommaviy javoblar anonimlashtiriladi. Qo'shimcha savollar uchun <a href="mailto:support@virus-coding.uz">support@virus-coding.uz</a> yoki <a href="{% url 'core:contact' %}">contact sahifasi</a>dan foydalaning.</p>
+
 </div></div></section>
 {% endblock %}

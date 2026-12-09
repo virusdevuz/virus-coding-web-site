@@ -4,7 +4,7 @@ Django==6.0.11
 djangorestframework==3.18.3
 
 # Authentication, email verification, 2FA and Google OAuth
-django-allauth==65.23.1
+django-allauth[socialaccount]==65.23.1
 argon2-cffi==25.1.0
 cryptography==51.0.1
 PyJWT==2.15.1

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n virus_ui %}
+{% load i18n virus_ui socialaccount %}
 {% block title %}{% trans "Sozlamalar" %} — Virus-Coding{% endblock %}
 {% block content %}
 <div class="container" style="padding:2rem 0 5rem;max-width:1000px;">
@@ -80,6 +80,26 @@
                 <div class="flex-between"><span class="small-meta">{% if two_factor_enabled %}{% trans "Authenticator ulangan" %}{% else %}{% trans "Himoya yoqilmagan" %}{% endif %}</span><span class="badge {% if two_factor_enabled %}green{% else %}amber{% endif %}">{% if two_factor_enabled %}{% icon "shield-check" 12 %} {% trans "ON" %}{% else %}{% icon "lock" 12 %} {% trans "OFF" %}{% endif %}</span></div>
                 <p style="font-size:.72rem;color:var(--muted);margin:.7rem 0;">{% trans "Authenticator ilovasi bilan hisobingizni qo‘shimcha himoya qiling." %}</p>
                 {% if two_factor_enabled %}<a href="{% url 'accounts:two_factor_setup' %}" class="btn btn-ghost btn-sm">{% trans "Boshqarish" %}</a>{% else %}<a href="{% url 'accounts:two_factor_setup' %}" class="btn btn-primary btn-sm">{% trans "2FA yoqish" %}</a>{% endif %}
+            </div>
+            <div class="glass-panel mt-2" style="padding:1.5rem;">
+                <div class="flex-between"><h2 style="font-size:1rem;">Google</h2>{% if google_account %}<span class="badge green">{% trans "Ulangan" %}</span>{% elif google_oauth_enabled %}<span class="badge amber">{% trans "Ulanmagan" %}</span>{% endif %}</div>
+                {% if google_account %}
+                    <p style="font-size:.76rem;color:var(--muted);margin:.7rem 0 .4rem;">{{ google_account.extra_data.name|default:request.user.display_name }} · {{ google_account.extra_data.email|default:request.user.email }}</p>
+                    <p class="small-meta" style="margin-bottom:.8rem;">{% trans "Ulangan sana" %}: {{ google_account.date_joined|date:"d.m.Y" }}</p>
+                    <form method="post" action="{% url 'accounts:google_disconnect' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-ghost btn-sm" type="submit">{% icon "x" 14 %} {% trans "Google akkauntni uzish" %}</button>
+                    </form>
+                    {% if not request.user.has_usable_password %}<p class="small-meta" style="margin-top:.7rem;">{% trans "Hisobingizda parol yo‘q. Google’ni uzishdan oldin parol o‘rnating, aks holda hisobga kirish imkoni qolmaydi." %}</p>{% endif %}
+                {% elif google_oauth_enabled %}
+                    <p style="font-size:.74rem;color:var(--muted);margin:.7rem 0;">{% trans "Google hisobingizni ulang va keyingi kirishlarda bir tugma bilan davom eting." %}</p>
+                    <form method="post" action="{% provider_login_url 'google' process='connect' next=request.get_full_path %}">
+                        {% csrf_token %}
+                        <button class="google-auth-btn btn-sm" type="submit">{% icon "google" 16 %} {% trans "Google hisobini ulash" %}</button>
+                    </form>
+                {% else %}
+                    <p style="font-size:.74rem;color:var(--muted);margin:.7rem 0 0;">{% trans "Google OAuth hozircha sozlanmagan." %}</p>
+                {% endif %}
             </div>
             <div class="glass-panel mt-2" style="padding:1.5rem;">
                 <h2 style="font-size:1rem;">{% trans "Ma’lumotlar" %}</h2>

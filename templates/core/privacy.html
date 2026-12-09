@@ -25,5 +25,17 @@ saqlanishi mumkin.</p>
 <p>Kodga parol, API kaliti yoki shaxsiy ma’lumotlarni
 kiritmang. Tashqi xizmatdagi ma’lumotlarni o‘chirish
 bo‘yicha murojaatlarni contact sahifasi orqali yuboring.</p>
+
+<h2>8. Google akkaunt orqali kirish</h2>
+<p>Google bilan kirish yoki ro'yxatdan o'tishda faqat <code>openid</code>, <code>email</code> va <code>profile</code> ruxsatlari so'raladi. Google'dan akkaunt identifikatori (sub), email, ism, profil rasmi va til kodi olinadi. Biz Google parolingizni, Gmail, Drive, Calendar yoki boshqa Google xizmatlari mazmunini olmaymiz va Google access/refresh tokenlarini saqlamaymiz.</p>
+<p>Google API'laridan olingan ma'lumotlardan foydalanish va ularni boshqa ilovaga uzatish Google API Services User Data Policy, shu jumladan Limited Use talablariga muvofiq amalga oshiriladi. Ma'lumotlar sotilmaydi, reklama uchun ishlatilmaydi va faqat autentifikatsiya, hisob yaratish, profilni ko'rsatish hamda xavfsizlik maqsadlarida qayta ishlanadi.</p>
+<p>Google ruxsatlarini <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">myaccount.google.com/permissions</a> sahifasida bekor qilishingiz mumkin. Platformada Google bog'lanishini <strong>Sozlamalar &rarr; Xavfsizlik &rarr; Google akkauntni uzish</strong> orqali olib tashlash mumkin. Xavfsizlik uchun hisobga kirishning yagona usuli bo'lgan Google akkauntni uzish bloklanadi.</p>
+<h2>9. Google OAuth ma'lumotlarini saqlash</h2>
+<p>Google akkaunt identifikatori va profil ma'lumotlari Neon PostgreSQL'dagi <code>socialaccount</code> jadvallarida saqlanadi; ta'lim progressi TiDB'da saqlanadi. Google access/refresh tokenlari saqlanmaydi. Ushbu ma'lumotlar hisob faol bo'lgan davrda yoki Google akkaunt uzilgunga qadar saqlanadi.</p>
+<h2>10. Ma'lumotlarni eksport qilish va o'chirish</h2>
+<p><strong>Ma'lumotlar eksporti:</strong> Sozlamalar &rarr; Xavfsizlik bo'limida JSON formatidagi eksport mavjud; u profil, ta'lim progressi, XP, kirish tarixi va ulangan Google akkaunt ma'lumotlarini o'z ichiga oladi.</p>
+<p><strong>Hisobni o'chirish:</strong> Sozlamalar &rarr; Xavfsizlik &rarr; Hisobni o'chirish orqali hisob butunlay o'chiriladi. Google orqali yaratilgan hisoblarda parol talab qilinmaydi; DELETE so'zini tasdiqlash kifoya. Hisob o'chirilganda profil, progress, sertifikatlar, sessiyalar, login tarixi va ulangan Google akkaunt yozuvlari o'chiriladi; ommaviy javoblar anonimlashtiriladi.</p>
+<p>Qo'shimcha so'rovlar uchun <a href="mailto:support@virus-coding.uz">support@virus-coding.uz</a> yoki <a href="{% url 'core:contact' %}">contact sahifasi</a> orqali murojaat qiling.</p>
+
 </div></div></section>
 {% endblock %}

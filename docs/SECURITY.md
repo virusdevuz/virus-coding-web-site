@@ -35,7 +35,7 @@
 - Server-side authorization on every private object, not just hidden UI.
 - Template autoescaping plus sanitised Markdown (`bleach`) and plain-text chat construction.
 - Avatar file extension/type/size validation.
-- OAuth state validation handled by django-allauth.
+- OAuth state validation and PKCE handled by django-allauth; login starts with a CSRF-protected POST, only `openid email profile` is requested, and Google access/refresh tokens are not stored. Administrator accounts cannot be silently auto-linked.
 
 ### Database
 
@@ -75,7 +75,7 @@
 2. **External submission retention.** OnlineCompiler.io may retain code and test data for up to 365 days; this is disclosed in the editor and legal pages.
 2. CSP allows `'unsafe-eval'` because Alpine.js and Monaco evaluate expressions. This is required by the selected front-end libraries; it is not a user-controlled script injection path, but a strict-CSP deployment can replace Alpine with a non-eval build.
 3. CDN assets (Monaco, Google Fonts) are allow-listed. To avoid CDN supply-chain risk, vendor them and narrow `CSP_SCRIPT_SRC`/`CSP_FONT_SRC`.
-4. SMTP/OAuth credentials are external configuration. Until provided, those integrations are intentionally disabled, not faked.
+4. SMTP/OAuth credentials are external configuration. OAuth is enabled only when both env values are present; never commit or print the client secret.
 5. The app uses session-authenticated WebSockets. Cross-origin websocket origins are checked by AllowedHostsOriginValidator.
 6. Strict-mode health checks intentionally trade a brief 503 for never serving stale/fake data. The remote cloud cold start can take longer than the pool timeout; recovery is automatic.
 7. Some UI strings and dynamic notification text are currently Uzbek-only; UI shell translations are available for 3 languages. Admin can add content translations.

@@ -275,12 +275,24 @@ class TwoFactorPasswordForm(GlassFormMixin, forms.Form):
 
 
 class AccountDeleteForm(GlassFormMixin, forms.Form):
-    password = forms.CharField(label=_("Parol"), strip=False, widget=forms.PasswordInput)
+    password = forms.CharField(
+        label=_("Parol"),
+        strip=False,
+        required=False,
+        widget=forms.PasswordInput,
+    )
     confirmation = forms.CharField(label=_("Tasdiqlash uchun DELETE yozing"), max_length=10)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
         super().__init__(*args, **kwargs)
         self._style_fields()
+
+    def clean_password(self):
+        value = self.cleaned_data.get("password") or ""
+        if self.user and self.user.has_usable_password() and not value:
+            raise ValidationError(_("Hisobni o‘chirish uchun parolni kiriting."))
+        return value
 
     def clean_confirmation(self):
         value = self.cleaned_data["confirmation"].strip()

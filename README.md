@@ -25,7 +25,7 @@ Production: **https://coding.virusdev.uz** · Runner: **https://runner.virusdev.
 - Ustoz bo‘lish anketasi: ism, familiya, tug‘ilgan sana, fan, tajriba, malaka, motivatsiya va pasportning old/orqa rasmlari; admin panelda “Ustozlikka nomzodlar” sahifasi, qabul qilish (avtomatik ustozlik huquqi) va sabab bilan rad etish; anketalar 3 oy saqlanadi.
 - Bosh sahifa: platforma haqida to‘liq ma’lumot, kimlar uchun, 4 qadamli o‘quv yo‘li, kengaytirilgan imkoniyatlar, sertifikat/profil natijalari va yordam bo‘limlari; admin yoki control panel haqida matn yo‘q.
 - “Amaliyot” va “Hamjamiyat” menyulari faqat tizimga kirgan foydalanuvchilarga ko‘rinadi; mehmonlarga Kurslar, Roadmap va Yordam ko‘rsatiladi.
-- Django Allauth Google OAuth integratsiyasi mavjud; `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` berilmaguncha Google tugmasi o‘chirilgan (blocker).
+- Django Allauth Google OAuth: rasmiy Google tugmasi, `openid email profile` scope, PKCE, state/CSRF, email bo‘yicha xavfsiz avtomatik bog‘lash, profil ulash/uzish va `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` env sozlamalari. Credentiallar bo‘lmasa tugma yashiriladi.
 - Gmail SMTP email verification, 6 xonali hash qilingan kod, expiry, cooldown, attempt limiti.
 - Ro‘yxatdan o‘tishda parol talablari ro‘yxati ko‘rsatiladi; bajarilgan talablar ustidan chiziq tortiladi.
 - 320px’dan boshlab barcha ekranlarda responsive: hero dekorativ elementlari sahifani cho‘zmaydi, kichik ekranlarda sarlavha va navigatsiya moslashadi.
@@ -186,19 +186,29 @@ Admin panel → **Tarjima** bo‘limi orqali har bir kursning ingliz/ruscha tarj
 
 ## 6. Google OAuth
 
-1. Google Cloud Console’da OAuth 2.0 Client yarating.
-2. Authorized redirect URI:
+1. Google Cloud Console → Credentials → OAuth 2.0 Client (Web application).
+2. Authorized JavaScript origin: `https://coding.virusdev.uz`.
+3. Authorized redirect URI (production, aynan shu):
    ```text
-   http://127.0.0.1:8000/auth/social/google/login/callback/
+   https://coding.virusdev.uz/accounts/google/login/callback/
    ```
-   Productionda:
+   Local test uchun qo‘shimcha:
    ```text
-   https://your-domain.example/auth/social/google/login/callback/
+   http://127.0.0.1:8000/accounts/google/login/callback/
    ```
-3. `.env` ga `GOOGLE_CLIENT_ID` va `GOOGLE_CLIENT_SECRET` kiriting.
-4. Serverni qayta ishga tushiring. Login sahifasida Google tugmasi faollashadi.
+4. `.env` faqat hostda saqlanadi (Git’ga tushmaydi):
+   ```dotenv
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   ```
+   Client Secret’ni source code, README, chat, log yoki commit’ga yozmang.
+5. Serverni qayta ishga tushiring. Login/registratsiya sahifasida rasmiy Google logotipi bilan tugma faollashadi.
 
-Credentiallar mavjud bo‘lmasa, UI Google tugmasini ko‘rsatmaydi va aniq “konfiguratsiya kutilmoqda” xabarini beradi. Bu holat PROJECT_STATUS’da blocker sifatida qayd etiladi.
+Oqim xavfsizligi: `django-allauth` OAuth `state` qiymatini tekshiradi, PKCE (`S256`) ishlatiladi, login faqat POST orqali boshlanadi, CSRF himoyasi `SOCIALACCOUNT_LOGIN_ON_GET=False` bilan saqlanadi. So‘raladigan scope’lar faqat `openid`, `email` va `profile`. Google access/refresh tokenlari saqlanmaydi (`SOCIALACCOUNT_STORE_TOKENS=False`).
+
+Mavjud email/parol hisobiga ega foydalanuvchi Google’da tasdiqlangan bir xil email bilan kirsa, hisob avtomatik bog‘lanadi. Administrator/`is_staff`/`is_superuser` hisoblari bundan mustasno: ular avval parol bilan kirib, **Sozlamalar → Xavfsizlik → Google hisobini ulash** orqali qo‘lda bog‘laydi. Google akkauntni shu bo‘limda xavfsiz uzish mumkin; oxirgi kirish usuli bo‘lsa, uzish bloklanadi.
+
+Maxfiylik siyosati va foydalanish shartlari: `/privacy/` va `/terms/`. Ular Google API Services User Data Policy, Limited Use, saqlash muddatlari, eksport va o‘chirish tartibini qamrab oladi va autentifikatsiyasiz ochiladi.
 
 ## 7. Gmail orqali 6 xonali tasdiqlash kodi
 
@@ -431,7 +441,7 @@ Backup fayllari `backups/` ichida, commit qilinmaydi.
 ## 15. Bilinadigan cheklovlar
 
 - Gmail SMTP `4school.uz@gmail.com` orqali ishlaydi; control panel test xati va haqiqiy tasdiqlash kodi Gmail inboxdan topildi. App Password faqat `.env` da saqlanadi.
-- Google OAuth Client credentiallari berilmagan → Google login productionda blocker.
+- Google OAuth kodi va lokal env sozlamalari tayyor; productionda haqiqiy Google consent oqimi deploydan keyin Google Console client’i bilan bir marta tasdiqlanishi kerak. Client Secret faqat host `.env` da.
 - Submit tashqi OnlineCompiler.io API’siga bog‘liq. API key yoki URL noto‘g‘ri bo‘lsa, Submit ishlamaydi; browser Run va HTML/CSS preview mustaqil ishlaydi. VPS `.env` dagi key hech qachon repo’ga yozilmaydi.
 - Browser Run Pyodide/SQL.js WASM yuklaydi; birinchi ochilishda runner assetlari (~12 MB) cache’lanadi. Sekin internetda Run kechikishi mumkin, lekin server yuki kamayadi.
 - Run faqat 3 ta ko‘rinadigan namuna testni brauzerda tekshiradi va XP bermaydi; haqiqiy baholash Submit’dagi yashirin testlarda bo‘ladi.

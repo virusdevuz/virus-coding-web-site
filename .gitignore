@@ -35,7 +35,7 @@ tools/redis/
 celerybeat-schedule
 celerybeat-schedule.*
 .DS_Store
-google.txt
+google*.txt
 client_secret*.json
 *.pem
 *.key

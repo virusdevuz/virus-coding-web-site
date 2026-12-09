@@ -224,10 +224,11 @@ class GoogleConfigurationTests(DualDBTestCase):
     def test_google_provider_is_configured_or_explicitly_disabled(self):
         provider = settings.SOCIALACCOUNT_PROVIDERS["google"]
         self.assertIn("SCOPE", provider)
-        self.assertEqual(reverse("google_login"), "/auth/social/google/login/")
+        self.assertEqual(reverse("google_login"), "/accounts/google/login/")
+        self.assertEqual(reverse("google_callback"), "/accounts/google/login/callback/")
         response = self.client.get(reverse("accounts:login"))
         if settings.GOOGLE_OAUTH_ENABLED:
-            self.assertContains(response, "Google bilan kirish")
+            self.assertContains(response, "Google bilan davom etish")
         else:
             self.assertContains(response, "sozlanmagan")
 

@@ -4943,3 +4943,62 @@ msgstr ""
 "coding tasks. Try code in the browser, then submit it against hidden server-"
 "side tests. Follow frontend, backend or full stack paths step by step, earn "
 "XP and ranks, and get a certificate."
+
+msgid "Davom etish orqali siz quyidagi shartlarga rozilik bildirasiz:"
+msgstr "By continuing, you agree to the following terms:"
+
+msgid "Email o?zgartirish uchun qo?llab-quvvatlashga murojaat qiling."
+msgstr "Contact support to change your email."
+
+msgid "Google OAuth hozircha sozlanmagan."
+msgstr "Google OAuth is not configured yet."
+
+msgid "Google akkauntni uzish"
+msgstr "Disconnect Google account"
+
+msgid ""
+"Google hisobingizni ulang va keyingi kirishlarda bir tugma bilan davom "
+"eting."
+msgstr "Connect your Google account and continue with one click next time."
+
+msgid "Google hisobini tasdiqlash"
+msgstr "Confirm Google account"
+
+msgid "Google orqali davom etish"
+msgstr "Continue with Google"
+
+msgid "Google orqali kirish"
+msgstr "Sign in with Google"
+
+msgid ""
+"Hisobingiz Google orqali yaratilgan va paroli yo?q. Tasdiqlash uchun quyida "
+"DELETE yozing."
+msgstr ""
+"Your account was created with Google and has no password. Type DELETE below "
+"to confirm."
+
+msgid ""
+"Hisobingizda parol yo?q. Google?ni uzishdan oldin parol o?rnating, aks holda"
+" hisobga kirish imkoni qolmaydi."
+msgstr ""
+"Your account has no password. Set a password before disconnecting Google, "
+"otherwise you may lose access."
+
+msgid "Jins"
+msgstr "Gender"
+
+msgid "Ulangan"
+msgstr "Connected"
+
+msgid "Ulangan sana"
+msgstr "Connected on"
+
+msgid "Ulanmagan"
+msgstr "Not connected"
+
+msgid ""
+"Xavfsiz OAuth oqimi orqali Google hisobingiz bilan davom eting. Faqat "
+"openid, email va profile ruxsatlari so?raladi."
+msgstr ""
+"Continue with your Google account through a secure OAuth flow. Only openid, "
+"email and profile scopes are requested."

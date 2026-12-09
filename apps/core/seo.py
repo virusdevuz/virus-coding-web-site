@@ -11,6 +11,7 @@ from django.utils import translation
 PRIVATE_PATH_PREFIXES = (
     "/control-panel/",
     "/django-admin/",
+    "/accounts/",
     "/auth/",
     "/dashboard/",
     "/settings/",
@@ -38,6 +39,8 @@ SITEMAP_STATIC_PAGES = (
     ("/games/", "weekly", "0.6"),
     ("/about/", "monthly", "0.5"),
     ("/help/", "monthly", "0.5"),
+    ("/privacy/", "yearly", "0.3"),
+    ("/terms/", "yearly", "0.3"),
 )
 
 
@@ -172,6 +175,7 @@ def robots_txt(request) -> HttpResponse:
         "Allow: /",
         "Disallow: /control-panel/",
         "Disallow: /django-admin/",
+        "Disallow: /accounts/",
         "Disallow: /auth/",
         "Disallow: /dashboard/",
         "Disallow: /settings/",

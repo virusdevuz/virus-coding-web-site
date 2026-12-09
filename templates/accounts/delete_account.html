@@ -9,7 +9,11 @@
             <p style="font-size:.82rem;color:var(--text-soft);">{% trans "Bu amalni ortga qaytarish mumkin emas. Profil, sessiyalar, progress, sertifikatlar va shaxsiy ma’lumotlar o‘chiriladi; ommaviy javoblaringiz anonimlashtiriladi." %}</p>
             <form method="post" class="mt-2">
                 {% csrf_token %}
-                <div class="form-group"><label class="form-label" for="{{ form.password.id_for_label }}">{% trans "Parol" %}</label>{{ form.password }}{% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+                {% if request.user.has_usable_password %}
+                    <div class="form-group"><label class="form-label" for="{{ form.password.id_for_label }}">{% trans "Parol" %}</label>{{ form.password }}{% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+                {% else %}
+                    <p class="inline-note" style="display:flex;gap:.6rem;align-items:flex-start;">{% icon "info" 17 %}<span>{% trans "Hisobingiz Google orqali yaratilgan va paroli yo‘q. Tasdiqlash uchun quyida DELETE yozing." %}</span></p>
+                {% endif %}
                 <div class="form-group"><label class="form-label" for="{{ form.confirmation.id_for_label }}">{% trans "Tasdiqlash uchun DELETE yozing" %}</label>{{ form.confirmation }}{% for error in form.confirmation.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
                 <div class="btn-group">
                     <a href="{% url 'dashboard:settings' %}?tab=security" class="btn btn-ghost">{% trans "Bekor qilish" %}</a>

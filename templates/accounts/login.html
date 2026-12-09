@@ -34,9 +34,13 @@
 
 <div class="divider-text">{% trans "yoki" %}</div>
 {% if google_oauth_enabled %}
-    <a href="{% provider_login_url 'google' process='login' next=request.path %}" class="btn btn-ghost w-full social-login" style="justify-content:center;">
-        {% icon "google" 19 %} {% trans "Google bilan kirish" %}
-    </a>
+    <form method="post" action="{% provider_login_url 'google' process='login' next=request.get_full_path %}" class="social-login-form">
+        {% csrf_token %}
+        <button type="submit" class="google-auth-btn">
+            {% icon "google" 20 %} <span>{% trans "Google bilan davom etish" %}</span>
+        </button>
+    </form>
+    <p class="legal-consent">{% trans "Davom etish orqali siz quyidagi shartlarga rozilik bildirasiz:" %} <a href="{% url 'core:terms' %}">{% trans "Foydalanish shartlari" %}</a> ? <a href="{% url 'core:privacy' %}">{% trans "Maxfiylik siyosati" %}</a></p>
 {% else %}
     <div class="inline-note" style="display:flex;gap:.6rem;align-items:flex-start;">{% icon "info" 17 %}<span>{% trans "Google OAuth hozircha sozlanmagan. Administrator GOOGLE_CLIENT_ID va GOOGLE_CLIENT_SECRET kiritishi kerak." %}</span></div>
 {% endif %}

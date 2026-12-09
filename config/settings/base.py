@@ -236,6 +236,12 @@ SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_LOGIN_ON_GET = False
 SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
 SOCIALACCOUNT_QUERY_EMAIL = True
+# Link an existing local account only when Google reports a verified email.
+# Staff/administrator accounts are excluded in VirusSocialAccountAdapter.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+# Login only needs identity data; do not retain Google access/refresh tokens.
+SOCIALACCOUNT_STORE_TOKENS = False
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
         "APP": {
@@ -243,13 +249,18 @@ SOCIALACCOUNT_PROVIDERS = {
             "secret": os.getenv("GOOGLE_CLIENT_SECRET", ""),
             "key": "",
         },
-        "SCOPE": ["profile", "email"],
-        "AUTH_PARAMS": {"access_type": "online"},
+        "SCOPE": ["openid", "email", "profile"],
+        "AUTH_PARAMS": {"access_type": "online", "prompt": "select_account"},
+        "OAUTH_PKCE_ENABLED": True,
+        "VERIFIED_EMAIL": True,
     }
 }
 GOOGLE_TRANSLATE_API_KEY = os.getenv("GOOGLE_TRANSLATE_API_KEY", "")
 
-GOOGLE_OAUTH_ENABLED = bool(os.getenv("GOOGLE_CLIENT_ID") and os.getenv("GOOGLE_CLIENT_SECRET"))
+GOOGLE_OAUTH_ENABLED = bool(
+    os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    and os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+)
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -346,7 +357,7 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / "locale"]
 FORMAT_MODULE_PATH = None
 
-ASSET_VERSION = "2026.12.09.1"
+ASSET_VERSION = "2026.12.09.3"
 SITE_NAME = "Virus-Coding"
 SITE_SLOGAN = "Code • Build • Innovate"
 SITE_URL = env("SITE_URL", "http://127.0.0.1:8000")

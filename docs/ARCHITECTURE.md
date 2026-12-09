@@ -101,7 +101,7 @@ Never replace either database with SQLite. `check_connections.py` verifies the P
 3. Gmail SMTP sends the code; the client never sees whether an email exists.
 4. Verify success activates the user and mirrors a verified allauth `EmailAddress`.
 5. Login supports username OR email, case-insensitive lookup, rate limiting, suspicious-login alerting and optional TOTP 2FA.
-6. Google OAuth delegates state validation to django-allauth; SocialAccount tables are in Neon.
+6. Google OAuth uses django-allauth state validation and PKCE, requests only `openid email profile`, stores no access/refresh token, auto-links verified emails to normal accounts and requires explicit password-authenticated linking for administrators. SocialAccount tables are in Neon.
 7. Sessions remain database-backed in Neon. Remember-me controls cookie expiry.
 8. Account export and delete are self-service. Cross-DB cleanup is explicit in `anonymize_deleted_user`.
 

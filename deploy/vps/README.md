@@ -3,6 +3,11 @@
 This directory is a **sanitized reference copy** of the deployment files that run
 `https://coding.virusdev.uz` and `https://runner.virusdev.uz`.
 
+Compose project name: `virus-coding`. Project path:
+`/home/ubuntu/projects/virus-coding-web-site`. Django runs in the `web`,
+`worker` and `beat` Compose services; there is no host virtualenv or systemd
+app unit.
+
 Source host: `92.5.127.36` (project `/home/ubuntu/projects/virus-coding-web-site`).
 Synced on 2026-12-09 from the VPS working tree at Git commit `b4e01c0` plus its
 uncommitted runner/XP/security updates. The local source now matches that working
@@ -27,7 +32,7 @@ The hooks run `nginx -t` before reloading Nginx and are scoped to the matching
 The VPS uses the base Compose file with these overlays, in order:
 
 ```bash
-docker compose \
+docker compose -p virus-coding \
   -f docker-compose.yml \
   -f docker-compose.production.yml \
   -f docker-compose.image.yml \

@@ -13,7 +13,7 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest full-suite result: **75 tests passed, 0 failures, 0 errors** in 1494.7 seconds against the live Neon/TiDB cloud test databases. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest full-suite result: **103 tests passed, 0 failures, 0 errors** in 1695.7 seconds against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
 
 Reference-solution audit:
 
@@ -36,7 +36,7 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 - wrong-password login history
 - optional 2FA
 - password reset
-- Google config readiness
+- Google OAuth redirect/callback, scope/PKCE/state, verified-email auto-link, administrator exclusion, link/unlink and legal pages
 - Argon2 setting
 
 `tests/test_learning.py`
@@ -146,6 +146,6 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 ## 6. Known test caveats
 
 - Cloud test DBs can occasionally drop idle PostgreSQL connections. Tests disable the request-level health middleware (via test settings) and validate health/503 with explicit mocks, avoiding test-suite contamination.
-- Gmail SMTP is configured with `4school.uz@gmail.com`; a control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox. Google OAuth still requires external credentials.
+- Gmail SMTP is configured with `4school.uz@gmail.com`; a control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox. Google OAuth redirect parameters, PKCE/state, mocked callback, account linking and legal pages are covered by automated tests; live production consent remains a post-deploy check.
 - Browser Run is validated with local runner assets and manual browser checks; OnlineCompiler submit requires the VPS API key and is exercised through mocked/controlled tests locally.
 - Full browser WebSocket message flow is exercised manually against Uvicorn because `runserver` is WSGI-only in this environment.

@@ -27,8 +27,10 @@ urlpatterns = [
     path("", include("apps.certificates.urls")),
     path("", include("apps.dashboard.urls")),
     path("", include("apps.control_panel.urls")),
-    path("auth/social/", include("allauth.socialaccount.providers.google.urls")),
-    path("auth/social/", include("allauth.socialaccount.urls")),
+    # django-allauth's default Google callback:
+    # https://coding.virusdev.uz/accounts/google/login/callback/
+    path("accounts/", include("allauth.socialaccount.providers.google.urls")),
+    path("accounts/", include("allauth.socialaccount.urls")),
 ]
 
 handler403 = "apps.core.views.custom_403"

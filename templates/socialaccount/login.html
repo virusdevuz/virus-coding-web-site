@@ -1,0 +1,15 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Google orqali davom etish" %} — Virus-Coding{% endblock %}
+{% block auth_content %}
+<h1 class="auth-title">{% if process == "connect" %}{% trans "Google hisobini ulash" %}{% else %}{% trans "Google orqali kirish" %}{% endif %}</h1>
+<p class="auth-sub">{% trans "Xavfsiz OAuth oqimi orqali Google hisobingiz bilan davom eting. Faqat openid, email va profile ruxsatlari so‘raladi." %}</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="google-auth-btn">
+        {% icon "google" 20 %} <span>{% if process == "connect" %}{% trans "Google hisobini ulash" %}{% else %}{% trans "Google bilan davom etish" %}{% endif %}</span>
+    </button>
+</form>
+<p class="legal-consent">{% trans "Davom etish orqali siz quyidagi shartlarga rozilik bildirasiz:" %} <a href="{% url 'core:terms' %}">{% trans "Foydalanish shartlari" %}</a> ? <a href="{% url 'core:privacy' %}">{% trans "Maxfiylik siyosati" %}</a></p>
+<p class="auth-footer"><a href="{% url 'accounts:login' %}">{% trans "Bekor qilish" %}</a></p>
+{% endblock %}

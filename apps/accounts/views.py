@@ -12,7 +12,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -455,6 +455,23 @@ def account_export_view(request):
         user.login_history.values("ip_address", "user_agent", "success", "reason", "created_at")[:100]
     )
     try:
+        from allauth.socialaccount.models import SocialAccount
+
+        payload["security"]["connected_accounts"] = [
+            {
+                "provider": account.provider,
+                "email": (account.extra_data or {}).get("email", ""),
+                "name": (account.extra_data or {}).get("name", ""),
+                "picture": (account.extra_data or {}).get("picture", ""),
+                "linked_at": account.date_joined,
+                "last_login": account.last_login,
+            }
+            for account in SocialAccount.objects.using("auth").filter(user=user)
+        ]
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Account export social data failure: %s", type(exc).__name__)
+        payload["security"]["connected_accounts"] = []
+    try:
         from apps.gamification.models import UserAchievement, UserXP, XPTransaction
         from apps.lessons.models import Enrollment, UserProgress
 
@@ -489,11 +506,41 @@ def account_export_view(request):
 
 
 @login_required
+@require_POST
+def google_disconnect_view(request):
+    from allauth.socialaccount.internal.flows.connect import validate_disconnect
+    from allauth.socialaccount.models import SocialAccount
+
+    account = (
+        SocialAccount.objects.using("auth")
+        .filter(user=request.user, provider="google")
+        .first()
+    )
+    if not account:
+        raise Http404
+    try:
+        validate_disconnect(request, account)
+    except ValidationError:
+        messages.error(
+            request,
+            _(
+                "Google akkauntni uzib bo‘lmaydi: bu hisobga kirishning yagona usuli. "
+                "Avval parol o‘rnating yoki boshqa kirish usulini ulang."
+            ),
+        )
+        return redirect("/settings/?tab=security")
+    account.delete()
+    messages.success(request, _("Google akkaunt uzildi."))
+    return redirect("/settings/?tab=security")
+
+
+@login_required
 @require_http_methods(["GET", "POST"])
 def delete_account_view(request):
-    form = AccountDeleteForm(request.POST or None)
+    form = AccountDeleteForm(request.POST or None, user=request.user)
     if request.method == "POST" and form.is_valid():
-        if not request.user.check_password(form.cleaned_data["password"]):
+        password = form.cleaned_data.get("password") or ""
+        if request.user.has_usable_password() and not request.user.check_password(password):
             form.add_error("password", "Parol noto‘g‘ri.")
         else:
             user = request.user

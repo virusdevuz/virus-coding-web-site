@@ -68,12 +68,12 @@ Build and start:
 ```bash
 cp .env.example .env
 # edit .env
-docker compose up -d --build
-docker compose exec web python manage.py migrate --database=auth
-docker compose exec web python manage.py migrate --database=default
-docker compose exec web python manage.py seed_platform
-docker compose exec web python manage.py warm_databases
-docker compose exec web python manage.py createsuperuser
+docker compose -p virus-coding up -d --build
+docker compose -p virus-coding exec web python manage.py migrate --database=auth
+docker compose -p virus-coding exec web python manage.py migrate --database=default
+docker compose -p virus-coding exec web python manage.py seed_platform
+docker compose -p virus-coding exec web python manage.py warm_databases
+docker compose -p virus-coding exec web python manage.py createsuperuser
 ```
 
 Web, worker and beat run as separate services. Static files are collected by the web container at start. Media and static live in named volumes.
@@ -81,7 +81,7 @@ Web, worker and beat run as separate services. Static files are collected by the
 Production with Nginx and the VPS overlays:
 
 ```bash
-docker compose \
+docker compose -p virus-coding \
   -f docker-compose.yml \
   -f docker-compose.production.yml \
   -f docker-compose.image.yml \
@@ -135,12 +135,74 @@ python -m celery -A config beat -l info --schedule logs/celerybeat-schedule
 
 ## 7. Google OAuth
 
-Create a Web application Client ID. Redirect URI:
+Create a Web application OAuth client in Google Cloud Console.
 
-- local: `http://127.0.0.1:8000/auth/social/google/login/callback/`
-- production: `https://your-domain.example/auth/social/google/login/callback/`
+- Authorized JavaScript origin: `https://coding.virusdev.uz`
+- Production redirect URI: `https://coding.virusdev.uz/accounts/google/login/callback/`
+- Local redirect URI (optional): `http://127.0.0.1:8000/accounts/google/login/callback/`
 
-Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then restart. If missing, the button is hidden and a setup notice is shown; the platform never pretends it is configured.
+Scopes are exactly `openid`, `email` and `profile`. The implementation uses PKCE, allauth state validation, POST-based login initiation and `SOCIALACCOUNT_LOGIN_ON_GET=False`. Google access/refresh tokens are not stored. A verified Google email may auto-link to a normal existing account; administrator/staff accounts must authenticate with a password first and link Google from **Settings → Security**.
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the host `.env` (mode `600`), then restart the web/worker/beat services. If missing, the button is hidden and a setup notice is shown; the platform never pretends it is configured.
+
+### Production deploy commands (prepared, run only after approval)
+
+The VPS reference in [`deploy/vps/README.md`](../deploy/vps/README.md) records the project path as `/home/ubuntu/projects/virus-coding-web-site`. Production runs Django in Docker Compose, not a Python virtualenv/systemd app service. The Compose services are `web`, `worker`, `beat`, `redis` and `nginx` (see `docker-compose.yml` and `docker-compose.vps.yml`).
+
+```bash
+cd /home/ubuntu/projects/virus-coding-web-site
+docker compose -p virus-coding \
+  -f docker-compose.yml \
+  -f docker-compose.production.yml \
+  -f docker-compose.image.yml \
+  -f docker-compose.storage.yml \
+  -f docker-compose.vps.yml ps
+
+git pull --ff-only
+docker compose -p virus-coding \
+  -f docker-compose.yml \
+  -f docker-compose.production.yml \
+  -f docker-compose.image.yml \
+  -f docker-compose.storage.yml \
+  -f docker-compose.vps.yml up -d --build --force-recreate web worker beat
+docker compose -p virus-coding \
+  -f docker-compose.yml \
+  -f docker-compose.production.yml \
+  -f docker-compose.image.yml \
+  -f docker-compose.storage.yml \
+  -f docker-compose.vps.yml exec web python manage.py check
+docker compose -p virus-coding \
+  -f docker-compose.yml \
+  -f docker-compose.production.yml \
+  -f docker-compose.image.yml \
+  -f docker-compose.storage.yml \
+  -f docker-compose.vps.yml exec web python manage.py migrate --noinput
+docker compose -p virus-coding \
+  -f docker-compose.yml \
+  -f docker-compose.production.yml \
+  -f docker-compose.image.yml \
+  -f docker-compose.storage.yml \
+  -f docker-compose.vps.yml restart web worker beat
+docker compose -p virus-coding \
+  -f docker-compose.yml \
+  -f docker-compose.production.yml \
+  -f docker-compose.image.yml \
+  -f docker-compose.storage.yml \
+  -f docker-compose.vps.yml exec web python -c "from django.conf import settings; print('google_oauth_enabled=', settings.GOOGLE_OAUTH_ENABLED)"
+```
+
+The last command prints only `True`/`False`; it never prints the client secret.
+
+Verify before testing Google consent:
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' https://coding.virusdev.uz/
+curl -sS -o /dev/null -w '%{http_code}\n' https://coding.virusdev.uz/privacy/
+curl -sS -o /dev/null -w '%{http_code}\n' https://coding.virusdev.uz/terms/
+curl -sS -o /dev/null -w '%{http_code}\n' 'https://coding.virusdev.uz/accounts/google/login/?process=login'
+```
+
+The last URL should render the branded Google confirmation page (HTTP 200) because login starts with a POST form. Do not use a real Google password in automated tests; the callback exchange is covered by mocked tests.
 
 ## 8. Gmail SMTP
 

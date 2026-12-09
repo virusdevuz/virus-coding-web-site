@@ -54,6 +54,7 @@ urlpatterns = [
     path("auth/2fa/disable/", views.two_factor_disable_view, name="two_factor_disable"),
     path("auth/2fa/recovery-codes/", views.two_factor_recovery_view, name="two_factor_recovery_codes"),
     path("auth/export/", views.account_export_view, name="export"),
+    path("auth/google/disconnect/", views.google_disconnect_view, name="google_disconnect"),
     path("auth/delete/", views.delete_account_view, name="delete"),
     path("auth/login-history/", views.login_history_view, name="login_history"),
 ]

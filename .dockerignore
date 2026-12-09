@@ -4,7 +4,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
-google.txt
+google*.txt
 client_secret*.json
 *.pem
 *.key

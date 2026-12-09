@@ -280,6 +280,17 @@ def _settings_context(request, **overrides):
     profile = getattr(user, "profile", None)
     if not profile:
         raise Http404
+    google_account = None
+    try:
+        from allauth.socialaccount.models import SocialAccount
+
+        google_account = (
+            SocialAccount.objects.using("auth")
+            .filter(user=user, provider="google")
+            .first()
+        )
+    except Exception:  # noqa: BLE001
+        google_account = None
     context = {
         "profile_form": ProfileEditForm(instance=profile, user=user),
         "details_form": ProfileDetailsForm(instance=user),
@@ -288,6 +299,7 @@ def _settings_context(request, **overrides):
         "active_tab": request.GET.get("tab", "profile"),
         "login_history": user.login_history.all()[:10],
         "two_factor_enabled": user.two_factor_enabled,
+        "google_account": google_account,
         "site": None,
     }
     context.update(overrides)
