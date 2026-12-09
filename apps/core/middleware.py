@@ -29,7 +29,7 @@ class SecurityHeadersMiddleware:
             "base-uri": "'self'",
             "object-src": "'none'",
             "frame-ancestors": "'self'",
-            "form-action": "'self'",
+            "form-action": "'self' https://accounts.google.com",
             "script-src": _join([*settings.CSP_SCRIPT_SRC, nonce]),
             "style-src": _join(settings.CSP_STYLE_SRC),
             "font-src": _join(settings.CSP_FONT_SRC),
