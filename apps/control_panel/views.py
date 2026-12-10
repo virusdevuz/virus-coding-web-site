@@ -167,6 +167,15 @@ def overview(request):
     quiz_success = round(quiz_passed * 100 / quiz_total) if quiz_total else 0
     snapshot = fresh_snapshot()
     redis_status = check_redis()
+    try:
+        from apps.presence.services import empty_snapshot, snapshot as presence_snapshot
+
+        online_presence = presence_snapshot()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Online presence snapshot failed: %s", type(exc).__name__)
+        from apps.presence.services import empty_snapshot
+
+        online_presence = empty_snapshot()
     context = _panel_context(request)
     context.update(
         {
@@ -187,6 +196,11 @@ def overview(request):
             "system_errors": ErrorEvent.objects.filter(created_at__gte=timezone.now() - timedelta(hours=24)).count(),
             "health": snapshot,
             "redis_status": redis_status,
+            "online_total": online_presence["total"],
+            "online_registered": online_presence["registered"],
+            "online_guests": online_presence["guests"],
+            "online_users": online_presence["users"],
+            "online_updated_at": online_presence["updated_at"],
             "registration_chart": _chart_series(
                 [registration_map.get(day, 0) for day in days], [day.strftime("%Y-%m-%d") for day in days]
             ),

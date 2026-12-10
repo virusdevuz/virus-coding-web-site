@@ -453,6 +453,73 @@
     connectNotifications();
   }
 
+  /* --------------------------------------------------------------- Presence */
+  const presenceSocketUrl = body.dataset.presenceWs;
+  if (presenceSocketUrl && "WebSocket" in window) {
+    const guestStorageKey = "virus-presence-guest";
+    const makeGuestId = () => {
+      try {
+        const bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+      } catch {
+        return `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 18)}`.slice(0, 32);
+      }
+    };
+    let guestId = "";
+    try {
+      guestId = localStorage.getItem(guestStorageKey) || "";
+    } catch {
+      guestId = "";
+    }
+    if (!/^[a-f0-9]{16,64}$/.test(guestId)) {
+      guestId = makeGuestId();
+      try {
+        localStorage.setItem(guestStorageKey, guestId);
+      } catch {
+        /* private mode */
+      }
+    }
+
+    let presenceSocket = null;
+    let presenceRetries = 0;
+    let heartbeatTimer = null;
+    const sendHeartbeat = () => {
+      if (presenceSocket?.readyState === WebSocket.OPEN) {
+        presenceSocket.send(JSON.stringify({ type: "heartbeat" }));
+      }
+    };
+    const connectPresence = () => {
+      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const query = body.dataset.authenticated === "true" ? "" : `?guest_id=${encodeURIComponent(guestId)}`;
+      presenceSocket = new WebSocket(`${protocol}//${window.location.host}${presenceSocketUrl}${query}`);
+      presenceSocket.addEventListener("open", () => {
+        presenceRetries = 0;
+        window.clearInterval(heartbeatTimer);
+        sendHeartbeat();
+        heartbeatTimer = window.setInterval(sendHeartbeat, 10000);
+      });
+      presenceSocket.addEventListener("close", () => {
+        window.clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+        presenceRetries += 1;
+        window.setTimeout(connectPresence, Math.min(30000, 1000 * 2 ** presenceRetries));
+      });
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) sendHeartbeat();
+    });
+    window.addEventListener("online", () => {
+      if (!presenceSocket || presenceSocket.readyState > WebSocket.OPEN) connectPresence();
+    });
+    window.addEventListener("pagehide", () => {
+      window.clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+      presenceSocket?.close();
+    });
+    connectPresence();
+  }
+
   /* --------------------------------------------------------------- HTMX UX */
   document.body.addEventListener("htmx:responseError", (event) => {
     window.Virus.toast(`Xatolik: ${event.detail.xhr.status}`, "error");

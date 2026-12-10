@@ -5002,3 +5002,24 @@ msgid ""
 msgstr ""
 "Continue with your Google account through a secure OAuth flow. Only openid, "
 "email and profile scopes are requested."
+
+msgid "Onlayn foydalanuvchilar"
+msgstr "Online users"
+
+msgid "WebSocket orqali avtomatik yangilanadi."
+msgstr "Updates automatically via WebSocket."
+
+msgid "Onlayn"
+msgstr "Online"
+
+msgid "Ro'yxatdan o'tgan"
+msgstr "Registered"
+
+msgid "Mehmonlar"
+msgstr "Guests"
+
+msgid "Mehmon"
+msgstr "Guest"
+
+msgid "Hozircha onlayn foydalanuvchi yo'q."
+msgstr "No users are online yet."

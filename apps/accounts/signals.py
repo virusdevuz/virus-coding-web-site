@@ -22,6 +22,12 @@ def ensure_user_profile(sender, instance, created, **kwargs):
 @receiver(post_delete, sender=User)
 def invalidate_deleted_user(sender, instance, **kwargs):
     invalidate_user_cache(instance.pk)
+    try:
+        from apps.presence.services import forget_user
+
+        forget_user(instance.pk)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 @receiver(post_save, sender=UserProfile)

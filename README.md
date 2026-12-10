@@ -17,7 +17,7 @@ Production: **https://coding.virusdev.uz** · Runner: **https://runner.virusdev.
 - Monaco Editor: Python, JavaScript, SQL, HTML va CSS. Brauzer **Run** (Pyodide/Web Worker/SQL.js WASM) va server-side **Submit** (OnlineCompiler.io) natijalari, terminal, preview, autosave va multiple tabs. Barcha testlar o‘tsa, vazifa avtomatik yopiladi va dars vazifalari ro‘yxatiga qaytadi.
 - XP himoyasi: bir vazifa uchun XP faqat bir marta beriladi; qiyinlik o‘zgarsa ham reference_id bo‘yicha dublikat bloklanadi. Run mashqi XP bermaydi, XP faqat serverdagi yashirin testlar muvaffaqiyatli o‘tgach beriladi.
 - 15 ta backend tomonida tekshiriladigan o‘yin, 45 level.
-- Django Channels + Redis orqali global/private chat va real-time notifications.
+- Django Channels + Redis orqali global/private chat, real-time notifications va admin panel uchun WebSocket onlayn foydalanuvchilar hisoblagichi (registered/guest, tab dedupe, 30s TTL).
 - Q&A: savol, javob, ovoz, accepted answer, tag va report.
 - PDF sertifikat, QR verification va unikal certificate ID.
 - Ommaviy profil: email, telefon, davlat, tug‘ilgan sana (voyaga yetmaganlarda oy/yil), daraja, sertifikatlar, tugatgan kurslar, bio va malakalar; aloqa ma’lumotlarini ko‘rsatish/yashirish sozlamasi.

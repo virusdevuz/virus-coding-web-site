@@ -56,7 +56,7 @@
     </script>
     {% block head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}" data-authenticated="{% if request.user.is_authenticated %}true{% else %}false{% endif %}" data-user-uuid="{% if request.user.is_authenticated %}{{ request.user.uuid }}{% endif %}" data-notifications-ws="/ws/notifications/">
+<body class="{% block body_class %}{% endblock %}" data-authenticated="{% if request.user.is_authenticated %}true{% else %}false{% endif %}" data-user-uuid="{% if request.user.is_authenticated %}{{ request.user.uuid }}{% endif %}" data-notifications-ws="/ws/notifications/" data-presence-ws="/ws/presence/">
     <a class="skip-link" href="#main-content">{% trans "Asosiy kontentga o‘tish" %}</a>
 
     <div class="site-bg" aria-hidden="true">

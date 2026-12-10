@@ -13,7 +13,7 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest full-suite result: **103 tests passed, 0 failures, 0 errors** in 1695.7 seconds against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest full-suite result: **113 tests passed, 0 failures, 0 errors** in 1888.9 seconds against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
 
 Reference-solution audit:
 
@@ -37,6 +37,7 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 - optional 2FA
 - password reset
 - Google OAuth redirect/callback, scope/PKCE/state, verified-email auto-link, administrator exclusion, link/unlink and legal pages
+- presence WebSocket, Redis TTL, tab dedupe, admin live online list, restart/expiry cleanup and nonstaff rejection
 - Argon2 setting
 
 `tests/test_learning.py`

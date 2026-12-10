@@ -11,6 +11,32 @@
     <div class="glass-card panel-stat"><div class="icon">{% icon "target" 17 %}</div><div class="value">{{ quiz_success }}%</div><div class="label">{% trans "Quiz success rate" %} · {{ coding_submissions }} submissions</div></div>
 </div>
 
+<div class="glass-card panel-card presence-panel mt-2" data-presence-admin data-presence-ws="/ws/admin/presence/" data-guest-label="{% trans 'Mehmon' %}" data-online-label="{% trans 'Onlayn' %}" data-empty-label="{% trans "Hozircha onlayn foydalanuvchi yo'q." %}">
+    <div class="flex-between" style="align-items:flex-start;gap:1rem;">
+        <div>
+            <h2>{% icon "activity" 16 %} {% trans "Onlayn foydalanuvchilar" %}</h2>
+            <p class="small-meta" style="margin:-.45rem 0 .8rem;">{% trans "WebSocket orqali avtomatik yangilanadi." %}</p>
+        </div>
+        <span class="badge green"><span data-presence-total>{{ online_total }}</span> {% trans "Onlayn" %}</span>
+    </div>
+    <div class="presence-summary">
+        <div class="presence-count"><strong data-presence-registered>{{ online_registered }}</strong><span>{% trans "Ro'yxatdan o'tgan" %}</span></div>
+        <div class="presence-count"><strong data-presence-guests>{{ online_guests }}</strong><span>{% trans "Mehmonlar" %}</span></div>
+    </div>
+    <div class="presence-list" data-presence-list>
+        {% for person in online_users %}
+        <div class="presence-person">
+            <span class="avatar sm">{% if person.avatar %}<img src="{{ person.avatar }}" alt="">{% else %}{{ person.initials }}{% endif %}</span>
+            <span class="presence-identity"><strong>{% if person.kind == "guest" %}{% trans "Mehmon" %} #{{ person.short_id }}{% else %}{{ person.username }}{% endif %}</strong><small>{{ person.online_since }}</small></span>
+            <span class="presence-state"><span class="dot online"></span>{% trans "Onlayn" %}</span>
+        </div>
+        {% empty %}
+        <p class="small-meta" data-presence-empty>{% trans "Hozircha onlayn foydalanuvchi yo'q." %}</p>
+        {% endfor %}
+    </div>
+    <p class="small-meta" style="margin:.7rem 0 0;">{% trans "Oxirgi yangilanish" %}: <span data-presence-updated>{{ online_updated_at|slice:":19" }}</span></p>
+</div>
+
 <div class="panel-grid-2">
     <div class="glass-card panel-card">
         <h2>{% icon "bar-chart" 16 %} {% trans "Yangi registratsiyalar — 7 kun" %}</h2>
@@ -63,4 +89,88 @@
         {% for row in role_distribution %}<div class="health-row"><span class="badge">{{ row.role }}</span><span>{{ row.total }}</span></div>{% endfor %}
     </div>
 </div>
+{% endblock %}
+{% block scripts %}
+{{ block.super }}
+<script nonce="{{ csp_nonce }}">
+(() => {
+    const panel = document.querySelector("[data-presence-admin]");
+    if (!panel || !("WebSocket" in window)) return;
+    const wsPath = panel.dataset.presenceWs;
+    const totalEl = panel.querySelector("[data-presence-total]");
+    const registeredEl = panel.querySelector("[data-presence-registered]");
+    const guestsEl = panel.querySelector("[data-presence-guests]");
+    const updatedEl = panel.querySelector("[data-presence-updated]");
+    const listEl = panel.querySelector("[data-presence-list]");
+    const guestLabel = panel.dataset.guestLabel || "Mehmon";
+    const onlineLabel = panel.dataset.onlineLabel || "Onlayn";
+    const emptyLabel = panel.dataset.emptyLabel || "Hozircha onlayn foydalanuvchi yo'q.";
+    let socket = null;
+    let retries = 0;
+
+    const render = (data) => {
+        totalEl.textContent = String(data.total ?? 0);
+        registeredEl.textContent = String(data.registered ?? 0);
+        guestsEl.textContent = String(data.guests ?? 0);
+        updatedEl.textContent = data.updated_at ? new Date(data.updated_at).toLocaleTimeString() : "—";
+        listEl.replaceChildren();
+        if (!data.users || data.users.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "small-meta";
+            empty.textContent = emptyLabel;
+            listEl.appendChild(empty);
+            return;
+        }
+        data.users.forEach((person) => {
+            const row = document.createElement("div");
+            row.className = "presence-person";
+            const avatar = document.createElement("span");
+            avatar.className = "avatar sm";
+            if (person.avatar) {
+                const img = document.createElement("img");
+                img.src = person.avatar;
+                img.alt = "";
+                avatar.appendChild(img);
+            } else {
+                avatar.textContent = person.initials || "?";
+            }
+            const identity = document.createElement("span");
+            identity.className = "presence-identity";
+            const name = document.createElement("strong");
+            name.textContent = person.kind === "guest"
+                ? `${guestLabel} #${person.short_id || ""}`
+                : (person.username || person.display_name || "");
+            const since = document.createElement("small");
+            since.textContent = person.online_since ? new Date(person.online_since).toLocaleTimeString() : "";
+            identity.append(name, since);
+            const state = document.createElement("span");
+            state.className = "presence-state";
+            const dot = document.createElement("span");
+            dot.className = "dot online";
+            state.append(dot, document.createTextNode(onlineLabel));
+            row.append(avatar, identity, state);
+            listEl.appendChild(row);
+        });
+    };
+
+    const connect = () => {
+        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        socket = new WebSocket(`${protocol}//${window.location.host}${wsPath}`);
+        socket.addEventListener("open", () => { retries = 0; });
+        socket.addEventListener("message", (event) => {
+            try {
+                const message = JSON.parse(event.data);
+                if (message.event === "presence" && message.data) render(message.data);
+            } catch { /* noop */ }
+        });
+        socket.addEventListener("close", () => {
+            retries += 1;
+            window.setTimeout(connect, Math.min(30000, 1000 * 2 ** retries));
+        });
+    };
+
+    window.addEventListener("pagehide", () => socket?.close());
+    connect();
+})();
+</script>
 {% endblock %}

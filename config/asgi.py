@@ -15,6 +15,9 @@ from channels.routing import ProtocolTypeRouter, URLRouter  # noqa: E402
 from channels.security.websocket import AllowedHostsOriginValidator  # noqa: E402
 
 from apps.chat.routing import websocket_urlpatterns  # noqa: E402
+from apps.presence.routing import websocket_urlpatterns as presence_ws  # noqa: E402
+
+websocket_urlpatterns = websocket_urlpatterns + presence_ws
 
 
 async def _keepalive_loop():
@@ -55,6 +58,13 @@ async def lifespan(scope, receive, send):
     function itself serializes only the network portion of each check.
     """
     await receive()
+    try:
+        from apps.presence.services import reset_presence_state
+
+        await asyncio.to_thread(reset_presence_state)
+    except Exception:
+        # Presence TTL still clears stale keys even if Redis is unavailable.
+        pass
     task = asyncio.create_task(_keepalive_loop())
     await send({"type": "lifespan.startup.complete"})
     while True:

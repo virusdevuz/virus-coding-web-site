@@ -36,6 +36,7 @@
 - [x] Password reset / reset confirm.
 - [x] Login history and session management.
 - [x] Google Allauth OAuth: official button, `openid email profile`, PKCE, state/CSRF, verified-email auto-link, explicit admin linking, connect/disconnect and mocked callback tests.
+- [x] Real-time online presence: Redis TTL + tab dedupe, guest/registered counts, heartbeat WebSocket, admin live list (username/avatar), restart reset and account-delete removal.
 - [x] Account export and self-delete/anonymisation service.
 
 ### Education
@@ -134,7 +135,7 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Final full-suite run: **103 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 1695.7 s on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables)). Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, teacher applications, admin/control-panel RBAC and all panel/content forms, scheduled maintenance, health/503 behavior, security/CSRF/XSS, and public/member/admin page smoke tests.
+Final full-suite run: **113 tests passed, 0 failures, 0 errors** (`python manage.py test --keepdb -v 1`, 1888.9 s on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables)). Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, teacher applications, admin/control-panel RBAC and all panel/content forms, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket, and public/member/admin page smoke tests.
 
 Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures**. Exact seed counts were re-verified as 20 courses (10 frontend + 10 backend), 100 lessons, 100 quizzes, 500 questions, 300 coding tasks, 900 test cases, 15 games/45 levels, 13 ranks, 15 achievements and 3 languages. Distribution checks confirmed every lesson has exactly 5 quiz questions and exactly 3 coding tasks, every task exactly 3 test cases, and every game exactly 3 levels.
 
@@ -197,7 +198,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] `scripts/check_connections.py` PostgreSQL wire check.
 - [x] Exact seed inventory counts.
 - [x] All 300 reference solutions vs 900 hidden test cases.
-- [x] Full automated suite: 103/103 passed.
+- [x] Full automated suite: 113/113 passed.
 - [x] Browser check: homepage, login, dashboard, chat, editor, game page.
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.

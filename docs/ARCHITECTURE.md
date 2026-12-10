@@ -104,6 +104,7 @@ Never replace either database with SQLite. `check_connections.py` verifies the P
 6. Google OAuth uses django-allauth state validation and PKCE, requests only `openid email profile`, stores no access/refresh token, auto-links verified emails to normal accounts and requires explicit password-authenticated linking for administrators. SocialAccount tables are in Neon.
 7. Sessions remain database-backed in Neon. Remember-me controls cookie expiry.
 8. Account export and delete are self-service. Cross-DB cleanup is explicit in `anonymize_deleted_user`.
+9. Real-time presence uses a Redis sorted set plus per-presence tab counters, a 30-second TTL, a 10-second client heartbeat and a staff-only WebSocket. It does not query the database on heartbeat; account deletion removes the presence key and revoked presence entries expire automatically.
 
 ## 6. Learning progression
 
