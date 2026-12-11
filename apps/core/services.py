@@ -104,16 +104,17 @@ def anonymize_deleted_user(user_uuid) -> None:
     from apps.lessons.models import Enrollment, UserProgress
     from apps.notifications.models import Notification
 
+    from apps.chat.models import BlockedUser
+    from apps.core.models import Announcement, AuditLog, Report
+
     marker = "O‘chirilgan foydalanuvchi"
     with transaction.atomic(using="default"):
         Message.objects.filter(sender_uuid=user_uuid).delete()
         MessageReaction.objects.filter(user_uuid=user_uuid).delete()
         MessageReadReceipt.objects.filter(user_uuid=user_uuid).delete()
         ChatMembership.objects.filter(user_uuid=user_uuid).delete()
-        MessageRequest.objects.filter(from_user_uuid=user_uuid).update(status="rejected")
+        MessageRequest.objects.filter(from_user_uuid=user_uuid).delete()
         MessageRequest.objects.filter(to_user_uuid=user_uuid).delete()
-        from apps.chat.models import BlockedUser
-
         BlockedUser.objects.filter(blocker_uuid=user_uuid).delete()
         BlockedUser.objects.filter(blocked_uuid=user_uuid).delete()
         QuestionPost.objects.filter(author_uuid=user_uuid).update(
@@ -137,5 +138,17 @@ def anonymize_deleted_user(user_uuid) -> None:
         UserProgress.objects.filter(user_uuid=user_uuid).delete()
         Enrollment.objects.filter(user_uuid=user_uuid).delete()
         Certificate.objects.filter(user_uuid=user_uuid).delete()
-        Report.objects.filter(reporter_uuid=user_uuid).update(reporter_username=marker)
+        Report.objects.filter(reporter_uuid=user_uuid).update(
+            reporter_uuid=DELETED_USER_UUID,
+            reporter_username=marker,
+        )
+        AuditLog.objects.filter(actor_uuid=user_uuid).update(
+            actor_uuid=DELETED_USER_UUID,
+            actor_username=marker,
+            ip_address=None,
+        )
+        Announcement.objects.filter(created_by_uuid=user_uuid).update(
+            created_by_uuid=None,
+            created_by_username=marker,
+        )
     logger.info("Anonymized main-database personal data for user %s", user_uuid)

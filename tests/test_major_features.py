@@ -334,11 +334,37 @@ class ReportIntegrationTests(DualDBTestCase):
 
 class AccountDeletionChatTests(DualDBTestCase):
     def test_warning_mentions_chat_and_messages_are_deleted(self):
-        from apps.chat.models import ChatRoom, Message
+        from apps.chat.models import ChatRoom, Message, MessageRequest
+        from apps.core.models import Announcement, AuditLog, Report
+        from apps.core.services import DELETED_USER_UUID
 
         user = make_user(username="delete_chat_user")
         room = ChatRoom.objects.create(slug="delete-chat-room", name="Delete room", kind=ChatRoom.Kind.CHANNEL)
         Message.objects.create(room=room, sender_uuid=user.uuid, sender_username=user.username, content="private chat text")
+        MessageRequest.objects.create(
+            from_user_uuid=user.uuid,
+            to_user_uuid=uuid.uuid4(),
+            message="private request text",
+        )
+        AuditLog.objects.create(
+            actor_uuid=user.uuid,
+            actor_username=user.username,
+            action=AuditLog.Action.LOGIN,
+            ip_address="127.0.0.1",
+        )
+        announcement = Announcement.objects.create(
+            title="Deleted author announcement",
+            body="Body",
+            created_by_uuid=user.uuid,
+            created_by_username=user.username,
+        )
+        report = Report.objects.create(
+            reporter_uuid=user.uuid,
+            reporter_username=user.username,
+            target_type=Report.TargetType.SITE,
+            target_uuid=uuid.uuid4(),
+            reason=Report.Reason.TECHNICAL,
+        )
         self.client.force_login(user)
         page = self.client.get(reverse("accounts:delete"))
         self.assertContains(page, "ortga qaytarish mumkin emas")
@@ -348,6 +374,17 @@ class AccountDeletionChatTests(DualDBTestCase):
         anonymize_deleted_user(user.uuid)
         user.delete(using="auth")
         self.assertFalse(Message.objects.filter(sender_uuid=user.uuid).exists())
+        self.assertFalse(MessageRequest.objects.filter(from_user_uuid=user.uuid).exists())
+        audit_log = AuditLog.objects.get(action=AuditLog.Action.LOGIN)
+        self.assertEqual(audit_log.actor_uuid, DELETED_USER_UUID)
+        self.assertEqual(audit_log.actor_username, "O‘chirilgan foydalanuvchi")
+        self.assertIsNone(audit_log.ip_address)
+        announcement.refresh_from_db()
+        self.assertIsNone(announcement.created_by_uuid)
+        self.assertEqual(announcement.created_by_username, "O‘chirilgan foydalanuvchi")
+        report.refresh_from_db()
+        self.assertEqual(report.reporter_uuid, DELETED_USER_UUID)
+        self.assertEqual(report.reporter_username, "O‘chirilgan foydalanuvchi")
 
 
 class ChatMuteTests(DualDBTestCase):

@@ -14,8 +14,10 @@ resolution sends a notification to the reporter without exposing moderator
 identity. Reporter identity is not shown to the accused user.
 
 Evidence and reporter details are limited to authorized control-panel users.
-Report rows are retained subject to normal moderation/account policies and are
-cleaned or anonymized with account deletion. Repeated-report and spam controls
+Report rows are retained subject to normal moderation/account policies. Account
+deletion removes the user's chat messages and message requests and anonymizes
+report authorship, audit-log actor fields and announcement authorship while
+keeping moderation/audit history intact. Repeated-report and spam controls
 remain at the endpoint/service layer; a report count alone never triggers an
 automatic ban.
 
