@@ -22,7 +22,7 @@ from apps.monitoring.models import ServerMetric
 from apps.monitoring.metrics import collect_server_metrics
 from apps.presence.services import reset_presence_state
 
-from .base import DualDBTestCase, make_user
+from .base import DualDBTestCase, make_course, make_lesson, make_user
 
 
 class BackupServiceTests(DualDBTestCase):
@@ -285,6 +285,14 @@ class ReportIntegrationTests(DualDBTestCase):
         )
         target_uuid = uuid.uuid4()
         self.client.force_login(reporter)
+        course = make_course()
+        lesson = make_lesson(course)
+        page = self.client.get(
+            reverse("lessons:detail", args=[course.slug, lesson.slug])
+        )
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'name="target_type" value="lesson"')
+        self.assertContains(page, f'name="target_id" value="{lesson.pk}"')
         response = self.client.post(
             reverse("community:report"),
             {
@@ -292,9 +300,11 @@ class ReportIntegrationTests(DualDBTestCase):
                 "target_id": str(target_uuid),
                 "reason": Report.Reason.ERROR,
                 "details": "Darsda imlo xatosi bor",
+                "next": "https://evil.example/phish",
             },
         )
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("community:list"))
         report = Report.objects.get(target_uuid=target_uuid)
         self.assertEqual(report.severity, "low")
         self.assertEqual(report.status, Report.Status.PENDING)

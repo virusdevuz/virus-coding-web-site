@@ -1,0 +1,28 @@
+{% load i18n virus_ui %}
+{% if user.is_authenticated %}
+<details class="report-disclosure" style="margin-top:1rem;">
+    <summary class="message-action" style="list-style:none;cursor:pointer;">{% icon "flag" 13 %} {% trans "Report" %}</summary>
+    <form method="post" action="{% url 'community:report' %}" class="surface-soft mt-1" style="padding:.7rem;">
+        {% csrf_token %}
+        <input type="hidden" name="target_type" value="{{ report_target_type }}">
+        <input type="hidden" name="target_id" value="{{ report_target_id }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <div class="form-group" style="margin-bottom:.4rem;">
+            <label class="form-label" for="report-reason-{{ report_target_type }}-{{ report_target_id }}">{% trans "Sabab" %}</label>
+            <select class="glass-input glass-select" id="report-reason-{{ report_target_type }}-{{ report_target_id }}" name="reason">
+                <option value="error">{% trans "Content error" %}</option>
+                <option value="technical">{% trans "Technical issue" %}</option>
+                <option value="spam">{% trans "Spam" %}</option>
+                <option value="harassment">{% trans "Harassment" %}</option>
+                <option value="private_info">{% trans "Personal info" %}</option>
+                <option value="other">{% trans "Other" %}</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:.5rem;">
+            <label class="form-label" for="report-details-{{ report_target_type }}-{{ report_target_id }}">{% trans "Tafsilot" %}</label>
+            <textarea class="glass-input" id="report-details-{{ report_target_type }}-{{ report_target_id }}" name="details" rows="2" maxlength="2000"></textarea>
+        </div>
+        <button class="btn btn-danger btn-sm" type="submit">{% trans "Yuborish" %}</button>
+    </form>
+</details>
+{% endif %}

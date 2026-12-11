@@ -37,6 +37,7 @@
                 </div>
                 {% endif %}
                 <div class="markdown-body">{{ localized.content|markdownify }}</div>
+                {% include "partials/report_form.html" with report_target_type="lesson" report_target_id=lesson.pk %}
                 {% if localized.key_points %}
                 <div class="key-points objectives" style="background:var(--cyan-soft);border-color:rgba(34,211,238,.18);">
                     <strong style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);">{% trans "Muhim tushunchalar" %}</strong>

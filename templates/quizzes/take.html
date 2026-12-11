@@ -34,6 +34,7 @@
             <button type="submit" class="btn btn-primary" {% if not questions %}disabled{% endif %}>{% trans "Javoblarni yuborish" %} {% icon "arrow-right" 16 %}</button>
         </div>
     </form>
+    {% include "partials/report_form.html" with report_target_type="quiz" report_target_id=quiz.pk %}
     <p class="text-center text-muted mt-3" style="font-size:.67rem;">{% trans "Javoblar serverda tekshiriladi. To‘g‘ri javoblar yuborishdan oldin frontendga berilmaydi." %}</p>
 </div>
 {% endblock %}

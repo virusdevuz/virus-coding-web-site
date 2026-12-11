@@ -5191,3 +5191,27 @@ msgstr "Type"
 
 msgid "Xatoliklar yo'q."
 msgstr "No errors."
+
+msgid "Lesson"
+msgstr "Lesson"
+
+msgid "Coding task"
+msgstr "Coding task"
+
+msgid "Site issue"
+msgstr "Site issue"
+
+msgid "Threat or bullying"
+msgstr "Threat or bullying"
+
+msgid "Content error"
+msgstr "Content error"
+
+msgid "Technical issue"
+msgstr "Technical issue"
+
+msgid "Low"
+msgstr "Low"
+
+msgid "High"
+msgstr "High"

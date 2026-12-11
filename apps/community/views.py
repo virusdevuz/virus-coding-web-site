@@ -11,7 +11,9 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 from django.utils.translation import gettext as _
 
@@ -278,4 +280,11 @@ def report_content(request):
         details=(request.POST.get("details") or "")[:2000],
     )
     messages.success(request, _("Xabar moderatsiyaga yuborildi."))
-    return redirect(request.POST.get("next") or "community:list")
+    next_url = request.POST.get("next") or ""
+    if not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = reverse("community:list")
+    return redirect(next_url)

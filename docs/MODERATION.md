@@ -1,9 +1,12 @@
 # Moderation and reports
 
 The existing `Report`, chat mute and audit systems remain the source of truth.
-The report model now supports lesson/quiz/coding/site targets, threat/bullying,
+The report model supports lesson/quiz/coding/site targets, threat/bullying,
 content error and technical reasons, plus severity (`low`, `medium`, `high`,
-`critical`). Admin report filters include status, severity and text search.
+`critical`). Report entry points are available on lesson, quiz, coding-task,
+chat and Q&A pages; the endpoint validates target/reason values and rejects
+external `next` redirects. Admin report filters include status, severity and
+text search.
 
 Moderators can warn/notify, delete messages, mute chat users, resolve or dismiss
 a report and record a resolution note. Decisions write `AuditLog` entries. Report

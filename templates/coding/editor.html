@@ -48,6 +48,7 @@
             <div class="inline-note mt-2" style="font-size:.66rem;">{% trans "Yashirin testlar serverda ishlaydi. Ularning expected natijalari frontendga yuborilmaydi." %}</div>
         </div>
     </div>
+    {% include "partials/report_form.html" with report_target_type="coding" report_target_id=task.pk %}
     {% else %}
     <div class="alert info"><div>{% icon "info" 17 %} {% trans "Python, JavaScript va SQL brauzerda ishlaydi. HTML/CSS preview mavjud." %}</div></div>
     {% endif %}
