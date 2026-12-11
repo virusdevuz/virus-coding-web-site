@@ -43,6 +43,7 @@ class ChatMembership(TimeStampedUUIDModel):
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.MEMBER)
     last_read_at = models.DateTimeField(default=timezone.now)
     muted_until = models.DateTimeField(null=True, blank=True)
+    mute_reason = models.CharField(max_length=300, blank=True)
     joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

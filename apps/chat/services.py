@@ -85,12 +85,14 @@ def can_post(user, room: ChatRoom) -> tuple[bool, str]:
         return False, "Kanal faol emas."
     if room.is_read_only and not user.is_administrator:
         return False, "Bu kanalga faqat moderatorlar yoza oladi."
+    if ChatMembership.objects.filter(
+        room=room, user_uuid=user.uuid, muted_until__gt=timezone.now()
+    ).exists():
+        return False, "Siz ushbu suhbatda vaqtincha jimlantirilgansiz."
     if room.kind == ChatRoom.Kind.PRIVATE:
         membership = ChatMembership.objects.filter(room=room, user_uuid=user.uuid).first()
         if not membership:
             return False, "Bu suhbatga ruxsatingiz yo‘q."
-        if membership.muted_until and membership.muted_until > timezone.now():
-            return False, "Siz ushbu suhbatda vaqtincha jimlantirilgansiz."
         other_ids = list(
             ChatMembership.objects.filter(room=room).exclude(user_uuid=user.uuid).values_list("user_uuid", flat=True)
         )

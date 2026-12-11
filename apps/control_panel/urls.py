@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import maintenance, translation_views, views
+from apps.backups import views as backup_views
 
 app_name = "control_panel"
 
@@ -8,6 +9,8 @@ urlpatterns = [
     path("control-panel/", views.overview, name="overview"),
     path("database-maintenance/", maintenance.database_maintenance, name="database_maintenance"),
     path("control-panel/users/", views.user_list, name="users"),
+    path("control-panel/teachers/", views.teachers_panel, name="teachers"),
+    path("control-panel/classes/", views.classes_panel, name="classes"),
     path("control-panel/teacher-applications/", views.teacher_applications, name="teacher_applications"),
     path("control-panel/teacher-applications/<uuid:application_id>/accept/", views.accept_teacher_application, name="accept_teacher_application"),
     path("control-panel/teacher-applications/<uuid:application_id>/reject/", views.reject_teacher_application, name="reject_teacher_application"),
@@ -37,6 +40,11 @@ urlpatterns = [
     path("control-panel/support/<uuid:contact_uuid>/update/", views.update_contact, name="update_contact"),
     path("control-panel/certificates/", views.certificates, name="certificates"),
     path("control-panel/certificates/<uuid:certificate_uuid>/action/", views.revoke_certificate, name="revoke_certificate"),
+    path("control-panel/announcements/", views.announcements_panel, name="announcements"),
+    path("control-panel/announcements/new/", views.announcement_create, name="announcement_create"),
+    path("control-panel/announcements/<uuid:announcement_id>/edit/", views.announcement_edit, name="announcement_edit"),
+    path("control-panel/announcements/<uuid:announcement_id>/toggle/", views.announcement_toggle, name="announcement_toggle"),
+    path("control-panel/announcements/<uuid:announcement_id>/delete/", views.announcement_delete, name="announcement_delete"),
     path("control-panel/notifications/", views.notifications_panel, name="notifications"),
     path("control-panel/notifications/send/", views.send_announcement, name="send_announcement"),
     path("control-panel/settings/", views.site_settings_view, name="settings"),
@@ -45,6 +53,9 @@ urlpatterns = [
     path("control-panel/email/", views.email_settings, name="email"),
     path("control-panel/email/test/", views.test_email, name="test_email"),
     path("control-panel/monitoring/", views.monitoring_view, name="monitoring"),
+    path("control-panel/monitoring/metrics/", views.monitoring_metrics_json, name="monitoring_metrics"),
+    path("control-panel/backups/", backup_views.backup_list, name="backups"),
+    path("control-panel/backups/run/", backup_views.trigger_backup, name="backup_run"),
     path("control-panel/monitoring/refresh/", views.health_refresh, name="health_refresh"),
     path("control-panel/security/", views.security_logs, name="security"),
     path("control-panel/xp/", views.xp_management, name="xp"),

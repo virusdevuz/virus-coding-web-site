@@ -1,0 +1,14 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}{{ title }}{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>{{ title }}</h1><p>E’lon audience, vaqt va ko‘rinish sozlamalari.</p></div><a href="{% url 'control_panel:announcements' %}" class="btn btn-ghost btn-sm">Orqaga</a></div>
+<div class="glass-card panel-card">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert error">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}<div class="form-group"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}
+        <div class="btn-group"><a href="{% url 'control_panel:announcements' %}" class="btn btn-ghost">Bekor qilish</a><button class="btn btn-primary" type="submit">Saqlash</button></div>
+    </form>
+</div>
+{% endblock %}

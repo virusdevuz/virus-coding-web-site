@@ -30,6 +30,10 @@
     <meta name="twitter:image" content="{{ seo_og_image }}">
     <script type="application/ld+json" nonce="{{ csp_nonce }}">{% block json_ld %}{{ seo_json_ld|safe }}{% endblock %}</script>
     <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+    <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -134,6 +138,7 @@
                         {% endfor %}
                     </select>
                 </form>
+                <button type="button" class="icon-button" data-install-app data-install-label="{% trans "Ilovani o'rnatish" %}" hidden aria-label="{% trans "Ilovani o'rnatish" %}">{% icon "download" 18 %}</button>
                 <button type="button" class="icon-button" data-theme-toggle aria-label="{% trans 'Mavzuni almashtirish' %}">
                     <span data-theme-icon="dark" hidden>{% icon "sun" 18 %}</span>
                     <span data-theme-icon="light" hidden>{% icon "monitor" 18 %}</span>
@@ -250,6 +255,18 @@
             </div>
         </nav>
     </header>
+
+    {% if active_announcements %}
+    <div class="announcement-stack" aria-live="polite">
+        {% for announcement in active_announcements %}
+        <div class="announcement-banner announcement-{{ announcement.kind }}{% if announcement.is_pinned %} pinned{% endif %}">
+            <span class="announcement-mark">{% icon "bell" 16 %}</span>
+            <div class="announcement-copy"><strong>{{ announcement.title }}</strong><p>{{ announcement.body|linebreaksbr }}</p></div>
+            <form method="post" action="{% url 'core:announcement_dismiss' announcement.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="icon-button" type="submit" aria-label="{% trans 'Yopish' %}">{% icon "x" 14 %}</button></form>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <main id="main-content" class="site-main page-enter">
         {% if language_suggestion %}

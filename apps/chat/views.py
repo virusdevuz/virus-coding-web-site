@@ -108,6 +108,10 @@ def room_detail(request, room_uuid):
     room = _get_room_or_404(room_uuid)
     _can_access(request.user, room)
     membership, _created = ChatMembership.objects.get_or_create(room=room, user_uuid=request.user.uuid)
+    if membership.muted_until and membership.muted_until <= timezone.now():
+        membership.muted_until = None
+        membership.mute_reason = ""
+        membership.save(update_fields=["muted_until", "mute_reason", "updated_at"])
     query = request.GET.get("q", "").strip()
     messages_qs = room.messages.select_related("reply_to").prefetch_related("reactions")
     if query:
@@ -167,6 +171,8 @@ def room_detail(request, room_uuid):
             "query": query,
             "can_post_message": allowed,
             "post_block_reason": reason,
+            "muted_until": membership.muted_until,
+            "mute_reason": membership.mute_reason,
             "other_member": other_member,
             "other_online": other_online,
             "chat_enabled": True,
@@ -370,6 +376,7 @@ def report_message(request, message_id):
         reporter_uuid=request.user.uuid,
         reporter_username=request.user.username,
         target_type=Report.TargetType.MESSAGE,
+        severity=Report.severity_for_reason(reason),
         target_uuid=message.pk,
         reason=reason,
         details=sanitize_plain_text(request.POST.get("details", ""))[:2000],

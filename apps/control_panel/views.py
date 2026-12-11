@@ -49,6 +49,7 @@ from apps.quizzes.models import QuizAttempt
 
 from .forms import (
     AnnouncementForm,
+    SiteAnnouncementForm,
     MaintenanceModeForm,
     MuteForm,
     ReportActionForm,
@@ -71,7 +72,10 @@ ROLE_MODULES = {
 
 PANEL_MODULES = [
     ("overview", "Umumiy", "grid"),
+    ("live_users", "Live users", "activity"),
     ("users", "Foydalanuvchilar", "users"),
+    ("teachers", "O?qituvchilar", "graduation-cap"),
+    ("classes", "Sinflar", "users"),
     ("teacher_applications", "Ustozlikka nomzodlar", "graduation-cap"),
     ("content", "Kontent", "book-open"),
     ("submissions", "Yangi kurslar", "file-text"),
@@ -81,13 +85,15 @@ PANEL_MODULES = [
     ("qa", "Q&A moderatsiyasi", "help-circle"),
     ("reports", "Reportlar", "flag"),
     ("certificates", "Sertifikatlar", "award"),
+    ("announcements", "E'lonlar", "bell"),
     ("notifications", "Bildirishnomalar", "bell"),
     ("support", "Qo‘llab-quvvatlash", "life-buoy"),
     ("xp", "XP boshqaruvi", "zap"),
     ("settings", "Sayt sozlamalari", "settings"),
     ("service_mode", "Texnik xizmat", "clock"),
     ("email", "Email sozlamalari", "mail"),
-    ("monitoring", "Database monitor", "database"),
+    ("monitoring", "Server monitoring", "database"),
+    ("backups", "Backup boshqaruvi", "download"),
     ("security", "Xavfsizlik loglari", "shield"),
 ]
 
@@ -199,6 +205,9 @@ def overview(request):
             "online_total": online_presence["total"],
             "online_registered": online_presence["registered"],
             "online_guests": online_presence["guests"],
+            "online_unique_today": online_presence["unique_today"],
+            "online_peak_today": online_presence["peak_today"],
+            "online_available": online_presence["available"],
             "online_users": online_presence["users"],
             "online_updated_at": online_presence["updated_at"],
             "registration_chart": _chart_series(
@@ -731,13 +740,58 @@ def language_content_delete(request, model_slug, pk):
     return redirect("control_panel:language_content_list", model_slug=model_slug)
 
 
+@panel_required("teachers")
+@require_GET
+def teachers_panel(request):
+    from apps.classrooms.models import ClassGroup, ClassMembership
+    from django.db.models import Count
+
+    teachers = list(User.objects.using("auth").filter(role=User.Role.TEACHER).order_by("username"))
+    class_counts = dict(ClassGroup.objects.values_list("teacher_uuid").annotate(total=Count("id")))
+    student_counts = {
+        row["teacher_uuid"]: row["total"]
+        for row in ClassGroup.objects.values("teacher_uuid").annotate(total=Count("memberships", distinct=True))
+    }
+    for teacher in teachers:
+        teacher.class_total = class_counts.get(teacher.uuid, 0)
+        teacher.student_total = student_counts.get(teacher.uuid, 0)
+    context = _panel_context(request)
+    context.update({"teachers": teachers})
+    return render(request, "control_panel/teachers.html", context)
+
+
+@panel_required("classes")
+@require_GET
+def classes_panel(request):
+    from apps.classrooms.models import ClassGroup
+    from django.db.models import Count
+
+    query = request.GET.get("q", "").strip()
+    classes = ClassGroup.objects.annotate(
+        student_total=Count("memberships", distinct=True),
+        assignment_total=Count("assignments", distinct=True),
+    ).order_by("-created_at")
+    if query:
+        classes = classes.filter(name__icontains=query) | classes.filter(teacher_username__icontains=query)
+    page = Paginator(classes, 25).get_page(request.GET.get("page"))
+    context = _panel_context(request)
+    context.update({"classes": page.object_list, "page_obj": page, "query": query})
+    return render(request, "control_panel/classes.html", context)
+
+
 @panel_required("reports")
 @require_GET
 def reports(request):
     status_filter = request.GET.get("status", "pending")
+    severity = request.GET.get("severity", "")
+    query = request.GET.get("q", "").strip()
     reports_qs = Report.objects.all().order_by("-created_at")
     if status_filter in dict(Report.Status.choices):
         reports_qs = reports_qs.filter(status=status_filter)
+    if severity in {"low", "medium", "high", "critical"}:
+        reports_qs = reports_qs.filter(severity=severity)
+    if query:
+        reports_qs = reports_qs.filter(Q(reporter_username__icontains=query) | Q(details__icontains=query))
     paginator = Paginator(reports_qs, 25)
     page = paginator.get_page(request.GET.get("page"))
     context = _panel_context(request)
@@ -746,6 +800,8 @@ def reports(request):
             "reports": page.object_list,
             "page_obj": page,
             "status_filter": status_filter,
+            "severity": severity,
+            "query": query,
             "statuses": Report.Status.choices,
             "action_form": ReportActionForm(),
         }
@@ -765,6 +821,16 @@ def resolve_report(request, report_uuid):
         report.resolved_at = timezone.now()
         report.save(update_fields=["status", "resolution_note", "reviewed_by_uuid", "resolved_at", "updated_at"])
         audit(request, AuditLog.Action.MODERATE, target_type="report", target_uuid=report.pk, description=report.status)
+        try:
+            create_notification(
+                report.reporter_uuid,
+                "announcement",
+                "Shikoyat holati yangilandi",
+                f"Shikoyatingiz holati: {report.get_status_display()}",
+                "",
+            )
+        except Exception:  # noqa: BLE001
+            pass
         messages.success(request, _("Report yangilandi."))
     return redirect("control_panel:reports")
 
@@ -783,6 +849,10 @@ def chat_moderation(request):
             "flagged": flagged,
             "recent": recent,
             "mute_form": MuteForm(),
+            "mute_usernames": User.objects.using("auth")
+            .filter(is_active=True)
+            .order_by("username")
+            .values_list("username", flat=True)[:500],
             "query": query,
         }
     )
@@ -814,13 +884,15 @@ def mute_user(request):
         room = form.cleaned_data["room"]
         membership, _created = ChatMembership.objects.get_or_create(room=room, user_uuid=target.uuid)
         membership.muted_until = timezone.now() + timedelta(minutes=form.cleaned_data["minutes"])
-        membership.save(update_fields=["muted_until", "updated_at"])
+        membership.mute_reason = form.cleaned_data.get("reason", "")
+        membership.save(update_fields=["muted_until", "mute_reason", "updated_at"])
         audit(request, AuditLog.Action.MODERATE, target_type="user", target_uuid=target.uuid, description=f"Muted in {room.name}")
         create_notification(
             target.uuid,
             "security",
             "Chatda jimlantirildingiz",
-            f"{room.name} kanalida {form.cleaned_data['minutes']} daqiqaga yozish cheklandi.",
+            f"{room.name} kanalida {form.cleaned_data['minutes']} daqiqaga yozish cheklandi."
+            + (f" Sabab: {form.cleaned_data['reason']}" if form.cleaned_data.get("reason") else ""),
             f"/chat/room/{room.pk}/",
         )
         messages.success(request, _("Foydalanuvchi jimlantirildi."))
@@ -926,6 +998,111 @@ def revoke_certificate(request, certificate_uuid):
         )
     messages.success(request, _("Sertifikat yangilandi."))
     return redirect("control_panel:certificates")
+
+
+@panel_required("announcements")
+@require_GET
+def announcements_panel(request):
+    from django.db.models import Count
+
+    from apps.core.models import Announcement
+    from apps.core.announcements import invalidate_cache
+
+    status = request.GET.get("status", "")
+    query = request.GET.get("q", "").strip()
+    items = Announcement.objects.annotate(dismiss_count=Count("dismissals", distinct=True)).order_by("-is_pinned", "-created_at")
+    if status == "published":
+        items = items.filter(is_published=True)
+    elif status == "draft":
+        items = items.filter(is_published=False)
+    elif status == "active":
+        from django.utils import timezone
+        from django.db.models import Q
+
+        now = timezone.now()
+        items = items.filter(is_published=True).filter(Q(starts_at__isnull=True) | Q(starts_at__lte=now)).filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))
+    if query:
+        items = items.filter(title__icontains=query)
+    page = Paginator(items, 25).get_page(request.GET.get("page"))
+    context = _panel_context(request)
+    context.update({"announcements": page.object_list, "page_obj": page, "status": status, "query": query})
+    return render(request, "control_panel/announcements.html", context)
+
+
+@panel_required("announcements")
+@require_http_methods(["GET", "POST"])
+def announcement_create(request):
+    from apps.core.models import Announcement
+    from apps.core.announcements import invalidate_cache
+    from apps.core.services import audit
+    from apps.core.models import AuditLog
+
+    form = SiteAnnouncementForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        item = form.save(commit=False)
+        item.class_group_uuid = form.cleaned_data["class_group"].pk if form.cleaned_data.get("class_group") else None
+        item.course_uuid = form.cleaned_data["course"].pk if form.cleaned_data.get("course") else None
+        item.created_by_uuid = request.user.uuid
+        item.created_by_username = request.user.username
+        item.save()
+        invalidate_cache()
+        audit(request, AuditLog.Action.CREATE, target_type="announcement", target_uuid=item.pk, description=item.title)
+        messages.success(request, "E?lon yaratildi.")
+        return redirect("control_panel:announcements")
+    return render(request, "control_panel/announcement_form.html", {"form": form, "title": "Yangi e?lon"})
+
+
+@panel_required("announcements")
+@require_http_methods(["GET", "POST"])
+def announcement_edit(request, announcement_id):
+    from apps.core.models import Announcement, AuditLog
+    from apps.core.announcements import invalidate_cache
+    from apps.core.services import audit
+
+    item = get_object_or_404(Announcement, pk=announcement_id)
+    form = SiteAnnouncementForm(request.POST or None, instance=item)
+    if request.method == "POST" and form.is_valid():
+        item = form.save(commit=False)
+        item.class_group_uuid = form.cleaned_data["class_group"].pk if form.cleaned_data.get("class_group") else None
+        item.course_uuid = form.cleaned_data["course"].pk if form.cleaned_data.get("course") else None
+        item.save()
+        invalidate_cache()
+        audit(request, AuditLog.Action.UPDATE, target_type="announcement", target_uuid=item.pk, description=item.title)
+        messages.success(request, "E?lon saqlandi.")
+        return redirect("control_panel:announcements")
+    return render(request, "control_panel/announcement_form.html", {"form": form, "title": "E?lonni tahrirlash", "announcement": item})
+
+
+@panel_required("announcements")
+@require_POST
+def announcement_toggle(request, announcement_id):
+    from apps.core.models import Announcement, AuditLog
+    from apps.core.announcements import invalidate_cache
+    from apps.core.services import audit
+
+    item = get_object_or_404(Announcement, pk=announcement_id)
+    item.is_published = not item.is_published
+    item.save(update_fields=["is_published", "updated_at"])
+    invalidate_cache()
+    audit(request, AuditLog.Action.UPDATE, target_type="announcement", target_uuid=item.pk, description="published" if item.is_published else "draft")
+    messages.success(request, "E?lon holati yangilandi.")
+    return redirect("control_panel:announcements")
+
+
+@panel_required("announcements")
+@require_POST
+def announcement_delete(request, announcement_id):
+    from apps.core.models import Announcement, AuditLog
+    from apps.core.announcements import invalidate_cache
+    from apps.core.services import audit
+
+    item = get_object_or_404(Announcement, pk=announcement_id)
+    title = item.title
+    item.delete()
+    invalidate_cache()
+    audit(request, AuditLog.Action.DELETE, target_type="announcement", target_uuid=announcement_id, description=title)
+    messages.success(request, "E?lon o?chirildi.")
+    return redirect("control_panel:announcements")
 
 
 @panel_required("notifications")
@@ -1070,18 +1247,40 @@ def test_email(request):
 @panel_required("monitoring")
 @require_GET
 def monitoring_view(request):
+    from apps.monitoring.metrics import collect_server_metrics
+
     snapshot = fresh_snapshot()
     redis = check_redis()
+    metrics = collect_server_metrics()
+    for key, label in (
+        ("cpu", "CPU"),
+        ("memory", "RAM"),
+        ("disk", "Disk"),
+    ):
+        if metrics["status"].get(key) == "critical" and cache.add(
+            f"monitor:alert:{key}", 1, 1800
+        ):
+            messages.warning(request, _("%(label)s resursi kritik darajaga yetdi.") % {"label": label})
     context = _panel_context(request)
     context.update(
         {
             "snapshot": snapshot,
             "redis_status": redis,
+            "metrics": metrics,
             "snapshots": HealthSnapshot.objects.all()[:20],
             "errors": ErrorEvent.objects.all()[:20],
         }
     )
     return render(request, "control_panel/monitoring.html", context)
+
+
+@panel_required("monitoring")
+@require_GET
+def monitoring_metrics_json(request):
+    from django.http import JsonResponse
+    from apps.monitoring.metrics import collect_server_metrics
+
+    return JsonResponse(collect_server_metrics())
 
 
 @panel_required("security")
@@ -1162,6 +1361,10 @@ def adjust_xp(request):
 @require_POST
 def health_refresh(request):
     cache.delete("health-dashboard")
+    cache.delete("monitor:server:current")
     fresh_snapshot()
+    from apps.monitoring.metrics import collect_server_metrics
+
+    collect_server_metrics(force=True)
     messages.success(request, _("Health check yangilandi."))
     return redirect("control_panel:monitoring")

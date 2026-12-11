@@ -127,6 +127,56 @@ class AnnouncementForm(PanelFormMixin, forms.Form):
         self.style()
 
 
+
+class SiteAnnouncementForm(PanelFormMixin, forms.ModelForm):
+    class_group = forms.ModelChoiceField(queryset=None, required=False, label="Sinf")
+    course = forms.ModelChoiceField(queryset=None, required=False, label="Kurs")
+
+    class Meta:
+        from apps.core.models import Announcement
+
+        model = Announcement
+        fields = [
+            "title",
+            "body",
+            "kind",
+            "audience",
+            "starts_at",
+            "ends_at",
+            "is_published",
+            "is_pinned",
+        ]
+        widgets = {
+            "body": forms.Textarea(attrs={"rows": 5}),
+            "starts_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+            "ends_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from apps.classrooms.models import ClassGroup
+        from apps.courses.models import Course
+
+        self.fields["class_group"].queryset = ClassGroup.objects.all()[:500]
+        self.fields["course"].queryset = Course.objects.filter(is_published=True)[:500]
+        self.fields["starts_at"].input_formats = ["%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S"]
+        self.fields["ends_at"].input_formats = ["%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S"]
+        self.style()
+
+    def clean(self):
+        cleaned = super().clean()
+        audience = cleaned.get("audience")
+        from apps.core.models import Announcement
+
+        if audience == Announcement.Audience.CLASS and not cleaned.get("class_group"):
+            raise forms.ValidationError("Sinf audience uchun sinf tanlanishi kerak.")
+        if audience == Announcement.Audience.COURSE and not cleaned.get("course"):
+            raise forms.ValidationError("Kurs audience uchun kurs tanlanishi kerak.")
+        start, end = cleaned.get("starts_at"), cleaned.get("ends_at")
+        if start and end and end <= start:
+            raise forms.ValidationError("Tugash vaqti boshlanishdan keyin bo?lishi kerak.")
+        return cleaned
+
 class RoleForm(PanelFormMixin, forms.Form):
     role = forms.ChoiceField(choices=User.Role.choices)
 
@@ -147,7 +197,12 @@ class XPAdjustForm(PanelFormMixin, forms.Form):
 
 class MuteForm(PanelFormMixin, forms.Form):
     room = forms.ModelChoiceField(queryset=ChatRoom.objects.all())
-    username = forms.CharField(max_length=150)
+    username = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={"list": "mute-username-options", "autocomplete": "off"}
+        ),
+    )
     minutes = forms.IntegerField(min_value=1, max_value=10080, initial=60)
     reason = forms.CharField(max_length=300, required=False)
 

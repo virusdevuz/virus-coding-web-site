@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ assignment.title }} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1050px;">
+    <div class="breadcrumbs"><a href="{% url 'classrooms:teacher_class_detail' assignment.class_group.pk %}">{{ assignment.class_group.name }}</a> {% icon "chevron-right" 12 %}<span>{{ assignment.title }}</span></div>
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;"><div><h1 style="font-size:1.6rem;margin:0;">{{ assignment.title }}</h1><p class="small-meta">{{ assignment.get_kind_display }} · {{ assignment.target_label }}{% if assignment.due_at %} · Deadline: {{ assignment.due_at|date:"d.m.Y H:i" }}{% endif %}</p></div><a href="{% url 'classrooms:teacher_class_detail' assignment.class_group.pk %}" class="btn btn-ghost btn-sm">Sinfga qaytish</a></div>
+    {% if assignment.instructions %}<div class="glass-card panel-card mb-2"><p style="font-size:.8rem;white-space:pre-line;">{{ assignment.instructions }}</p></div>{% endif %}
+    <div class="glass-card panel-card"><h2>Javoblar ({{ submissions|length }})</h2>
+        {% for submission in submissions %}
+        <div class="glass-panel" style="padding:1rem;margin-bottom:.8rem;">
+            <div class="flex-between"><strong>{{ submission.student_username }}</strong><span class="badge {% if submission.status == 'graded' %}green{% else %}amber{% endif %}">{{ submission.get_status_display }}</span></div>
+            <p style="font-size:.78rem;white-space:pre-line;margin:.6rem 0;">{{ submission.answer_text|default:"—" }}</p>
+            {% if submission.teacher_comment %}<p class="small-meta">Izoh: {{ submission.teacher_comment }}</p>{% endif %}
+            {% if submission.score is not None %}<p class="small-meta">Baho: {{ submission.score }}/{{ assignment.max_score }}</p>{% endif %}
+            <form method="post" action="{% url 'classrooms:teacher_grade' submission.pk %}" class="flex gap-1" style="flex-wrap:wrap;align-items:flex-end;">{% csrf_token %}<div class="form-group" style="margin:0;min-width:100px;"><label class="form-label">Baho</label><input type="number" name="score" min="0" max="{{ assignment.max_score }}" value="{{ submission.score|default:0 }}" class="glass-input" required></div><div class="form-group" style="margin:0;flex:1;min-width:180px;"><label class="form-label">Izoh</label><input type="text" name="teacher_comment" value="{{ submission.teacher_comment }}" class="glass-input"></div><button class="btn btn-primary btn-sm" type="submit">Saqlash</button></form>
+        </div>
+        {% empty %}<p class="small-meta">Hali javob yo‘q.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -13,7 +13,14 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest full-suite result: **113 tests passed, 0 failures, 0 errors** in 1888.9 seconds against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest aggregate result: **132 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (35 + 42 + 38 + 17); all 14 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+
+```powershell
+python manage.py test tests.test_presence tests.test_major_features tests.test_i18n --keepdb -v 1
+python manage.py test tests.test_auth tests.test_google_oauth tests.test_security_websocket tests.test_teacher_applications --keepdb -v 1
+python manage.py test tests.test_coding tests.test_learning tests.test_platform --keepdb -v 1
+python manage.py test tests.test_maintenance_mode tests.test_page_smoke tests.test_seo tests.test_translation_admin --keepdb -v 1
+```
 
 Reference-solution audit:
 
@@ -38,6 +45,7 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 - password reset
 - Google OAuth redirect/callback, scope/PKCE/state, verified-email auto-link, administrator exclusion, link/unlink and legal pages
 - presence WebSocket, Redis TTL, tab dedupe, admin live online list, restart/expiry cleanup and nonstaff rejection
+- server monitoring metrics/persistence, private backup dry-run/archive/checksum, teacher class isolation and grading, PWA cache exclusions, announcement audience/dismissal
 - Argon2 setting
 
 `tests/test_learning.py`

@@ -122,11 +122,14 @@ INSTALLED_APPS = [
     "apps.control_panel.apps.ControlPanelConfig",
     "apps.translations.apps.TranslationsConfig",
     "apps.monitoring.apps.MonitoringConfig",
+    "apps.backups.apps.BackupsConfig",
+    "apps.classrooms.apps.ClassroomsConfig",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
+    "apps.monitoring.middleware.RequestMetricsMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "apps.monitoring.middleware.DatabaseHealthMiddleware",
@@ -330,6 +333,16 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", str(BASE_DIR / "private_media")))
+BACKUP_ROOT = Path(env("BACKUP_ROOT", str(BASE_DIR / "backups")))
+if not BACKUP_ROOT.is_absolute():
+    BACKUP_ROOT = BASE_DIR / BACKUP_ROOT
+BACKUP_ENCRYPTION_KEY = os.getenv("BACKUP_ENCRYPTION_KEY", "").strip()
+BACKUP_DAILY_RETENTION = env_int("BACKUP_DAILY_RETENTION", 7)
+BACKUP_WEEKLY_RETENTION = env_int("BACKUP_WEEKLY_RETENTION", 4)
+BACKUP_MONTHLY_RETENTION = env_int("BACKUP_MONTHLY_RETENTION", 3)
+BACKUP_MIN_FREE_BYTES = env_int("BACKUP_MIN_FREE_BYTES", 200 * 1024 * 1024)
+PG_DUMP_BIN = os.getenv("PG_DUMP_BIN", "pg_dump")
+HOST_METRICS_PATH = os.getenv("HOST_METRICS_PATH", "").strip()
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
@@ -358,7 +371,7 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / "locale"]
 FORMAT_MODULE_PATH = None
 
-ASSET_VERSION = "2026.12.10.1"
+ASSET_VERSION = "2026.12.10.2"
 SITE_NAME = "Virus-Coding"
 SITE_SLOGAN = "Code • Build • Innovate"
 SITE_URL = env("SITE_URL", "http://127.0.0.1:8000")

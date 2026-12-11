@@ -1,0 +1,21 @@
+# Moderation and reports
+
+The existing `Report`, chat mute and audit systems remain the source of truth.
+The report model now supports lesson/quiz/coding/site targets, threat/bullying,
+content error and technical reasons, plus severity (`low`, `medium`, `high`,
+`critical`). Admin report filters include status, severity and text search.
+
+Moderators can warn/notify, delete messages, mute chat users, resolve or dismiss
+a report and record a resolution note. Decisions write `AuditLog` entries. Report
+resolution sends a notification to the reporter without exposing moderator
+identity. Reporter identity is not shown to the accused user.
+
+Evidence and reporter details are limited to authorized control-panel users.
+Report rows are retained subject to normal moderation/account policies and are
+cleaned or anonymized with account deletion. Repeated-report and spam controls
+remain at the endpoint/service layer; a report count alone never triggers an
+automatic ban.
+
+The system intentionally does not build a second chat-mute mechanism: existing
+`ChatMembership.muted_until`/moderation paths are reused. Do not add uncontrolled
+teacher-student private chat as part of reports.

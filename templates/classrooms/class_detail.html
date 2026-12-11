@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ class_group.name }} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1150px;">
+    <div class="breadcrumbs"><a href="{% url 'classrooms:teacher_dashboard' %}">O‘qituvchi kabineti</a> {% icon "chevron-right" 12 %}<span>{{ class_group.name }}</span></div>
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+        <div><h1 style="font-size:1.8rem;margin:0;">{{ class_group.name }}</h1><p class="text-muted" style="font-size:.8rem;">{{ class_group.description|default:"Tavsif kiritilmagan." }}</p></div>
+        <div class="btn-group"><a href="{% url 'classrooms:teacher_class_edit' class_group.pk %}" class="btn btn-ghost btn-sm">Tahrirlash</a><a href="{% url 'classrooms:teacher_export' class_group.pk %}" class="btn btn-ghost btn-sm">CSV eksport</a><a href="{% url 'classrooms:teacher_assignment_create' class_group.pk %}" class="btn btn-primary btn-sm">Yangi topshiriq</a></div>
+    </div>
+    <div class="glass-panel" style="padding:1.2rem;margin-bottom:1rem;">
+        <div class="flex-between" style="flex-wrap:wrap;gap:1rem;">
+            <div><span class="small-meta">Taklif kodi</span><div class="mono" style="font-size:1.4rem;letter-spacing:.15em;">{{ class_group.invite_code }}</div></div>
+            <div class="btn-group"><form method="post" action="{% url 'classrooms:teacher_class_rotate' class_group.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Kodni yangilash</button></form><form method="post" action="{% url 'classrooms:teacher_class_archive' class_group.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% if class_group.is_archived %}Arxivdan chiqarish{% else %}Arxivlash{% endif %}</button></form></div>
+        </div>
+    </div>
+    <div class="grid-2" style="align-items:start;">
+        <div class="glass-card panel-card"><h2>{% icon "file-text" 16 %} Topshiriqlar</h2>
+            {% for assignment in assignments %}<div class="health-row"><span><strong style="font-size:.75rem;">{{ assignment.title }}</strong><br><span class="small-meta">{{ assignment.get_kind_display }} · {{ assignment.target_label }} · {{ assignment.submission_total }} javob</span></span><a href="{% url 'classrooms:teacher_assignment_detail' assignment.pk %}" class="btn btn-ghost btn-sm">Ochish</a></div>{% empty %}<p class="small-meta">Topshiriq yo‘q.</p>{% endfor %}
+        </div>
+        <div class="glass-card panel-card"><h2>{% icon "users" 16 %} O‘quvchilar ({{ student_count }})</h2>
+            {% for member in members %}<div class="health-row"><span><strong style="font-size:.75rem;">{{ member.student_username }}</strong><br><span class="small-meta">{{ member.joined_at|date:"d.m.Y H:i" }}</span></span></div>{% empty %}<p class="small-meta">Hali o‘quvchi qo‘shilmagan.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="grid-2 mt-2" style="align-items:start;">
+        <div class="glass-card panel-card"><h2>{% icon "bell" 16 %} E’lon yuborish</h2><form method="post" action="{% url 'classrooms:teacher_announcement' class_group.pk %}">{% csrf_token %}{{ announcement_form.as_p }}<button class="btn btn-primary btn-sm" type="submit">Yuborish</button></form></div>
+        <div class="glass-card panel-card"><h2>{% icon "bell" 16 %} E’lonlar</h2>{% for item in announcements %}<div class="health-row"><span><strong style="font-size:.75rem;">{{ item.title }}</strong><br><span class="small-meta">{{ item.body|truncatechars:100 }}</span></span><span class="small-meta">{{ item.created_at|date:"d.m H:i" }}</span></div>{% empty %}<p class="small-meta">E’lon yo‘q.</p>{% endfor %}</div>
+    </div>
+</div>
+{% endblock %}

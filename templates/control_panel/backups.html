@@ -1,0 +1,79 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}Backups{% endblock %}
+{% block panel_content %}
+<div class="panel-head">
+    <div>
+        <h1>{% trans "Backup boshqaruvi" %}</h1>
+        <p>{% trans "Private backup arxivlari, checksum, retention va oxirgi natijalar." %}</p>
+    </div>
+    <form method="post" action="{% url 'control_panel:backup_run' %}" onsubmit="return confirm('Backup navbatga qo‘yilsinmi?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-sm">{% icon "download" 14 %} {% trans "Qo'lda backup" %}</button>
+    </form>
+</div>
+
+<div class="alert {% if last_run and last_run.status == 'failed' %}error{% else %}info{% endif %}" style="margin-bottom:1rem;">
+    {% icon "info" 17 %}
+    <div>
+        {% if last_run %}
+            {% trans "Oxirgi backup" %}: <strong>{{ last_run.get_kind_display }}</strong> · {{ last_run.started_at|date:"d.m.Y H:i" }} ·
+            <span class="badge {% if last_run.status == 'success' %}green{% elif last_run.status == 'failed' %}red{% else %}amber{% endif %}">{{ last_run.get_status_display }}</span>
+            {% if last_run.total_size %} · {{ last_run.total_size|filesizeformat }}{% endif %}
+            {% if last_run.error %} · <span class="small-meta">{{ last_run.error|truncatechars:100 }}</span>{% endif %}
+        {% else %}
+            {% trans "Hali backup yaratilmagan." %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel-stat-grid">
+    <div class="glass-card panel-stat"><div class="icon">{% icon "download" 17 %}</div><div class="value">{{ plan.databases|length }}</div><div class="label">{% trans "Database dump" %}</div></div>
+    <div class="glass-card panel-stat"><div class="icon">{% icon "database" 17 %}</div><div class="value">{{ plan.media|yesno:"OK,—" }}</div><div class="label">{% trans "Public media" %}</div></div>
+    <div class="glass-card panel-stat"><div class="icon">{% icon "lock" 17 %}</div><div class="value">{{ plan.encryption|yesno:"ON,OFF" }}</div><div class="label">{% trans "Shifrlash" %}</div></div>
+    <div class="glass-card panel-stat"><div class="icon">{% icon "clock" 17 %}</div><div class="value" style="font-size:1rem;">{{ daily_retention }} / {{ weekly_retention }} / {{ monthly_retention }}</div><div class="label">{% trans "Retention (kun/hafta/oy)" %}</div></div>
+</div>
+
+<div class="panel-grid-2 mt-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "shield" 16 %} {% trans "Backup plani" %}</h2>
+        <div class="health-row"><span>pg_dump</span><span class="badge {% if plan.pg_dump %}green{% else %}red{% endif %}">{{ plan.pg_dump|yesno:"OK,MISSING" }}</span></div>
+        <div class="health-row"><span>{% trans "Bo'sh disk" %}</span><span>{{ plan.disk_free_bytes|filesizeformat }}</span></div>
+        <div class="health-row"><span>{% trans "Config fayllar" %}</span><span>{{ plan.configs|length }}</span></div>
+        <div class="health-row"><span>{% trans "Private media" %}</span><span class="badge {% if plan.private_media %}green{% else %}amber{% endif %}">{{ plan.private_media|yesno:"Bor,Yo'q" }}</span></div>
+        <p class="small-meta mt-2">{% trans "Backup arxivlari BACKUP_ROOT ichida saqlanadi; static yoki public media ichiga yozilmaydi. Restore faqat CLI orqali, alohida tasdiq bilan." %}</p>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "clock" 16 %} {% trans "Retention siyosati" %}</h2>
+        <div class="health-row"><span>{% trans "Kunlik" %}</span><span>{{ daily_retention }}</span></div>
+        <div class="health-row"><span>{% trans "Haftalik" %}</span><span>{{ weekly_retention }}</span></div>
+        <div class="health-row"><span>{% trans "Oylik" %}</span><span>{{ monthly_retention }}</span></div>
+        <p class="small-meta mt-2">{% trans "Qiymatlar BACKUP_DAILY_RETENTION, BACKUP_WEEKLY_RETENTION va BACKUP_MONTHLY_RETENTION environment o'zgaruvchilari orqali boshqariladi." %}</p>
+    </div>
+</div>
+
+<div class="glass-card panel-card mt-2">
+    <h2>{% icon "download" 16 %} {% trans "Backup tarixi" %}</h2>
+    <div class="table-wrap" style="border:0;">
+        <table class="data-table">
+            <thead><tr><th>{% trans "Vaqt" %}</th><th>{% trans "Turi" %}</th><th>{% trans "Status" %}</th><th>{% trans "Hajm" %}</th><th>{% trans "Davomiylik" %}</th><th>Checksum</th><th>{% trans "Fayl" %}</th></tr></thead>
+            <tbody>
+            {% for run in runs %}
+                <tr>
+                    <td class="small-meta">{{ run.started_at|date:"d.m.Y H:i" }}</td>
+                    <td>{{ run.get_kind_display }}</td>
+                    <td><span class="badge {% if run.status == 'success' %}green{% elif run.status == 'failed' %}red{% else %}amber{% endif %}">{{ run.get_status_display }}</span></td>
+                    <td>{{ run.total_size|filesizeformat }}</td>
+                    <td>{{ run.duration_seconds }}s</td>
+                    <td class="mono small-meta">{{ run.checksum|slice:":12" }}{% if run.checksum %}…{% endif %}</td>
+                    <td class="small-meta">{{ run.archive_name|default:"—" }}</td>
+                </tr>
+            {% empty %}<tr><td colspan="7" class="small-meta">{% trans "Backup tarixi bo'sh." %}</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">←</a>{% endif %}<span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">→</a>{% endif %}</div>
+    {% endif %}
+</div>
+{% endblock %}

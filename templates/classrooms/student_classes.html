@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}Mening sinflarim — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1000px;">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;"><div><span class="eyebrow">Student</span><h1 style="font-size:1.8rem;margin:0;">Mening sinflarim</h1><p class="text-muted" style="font-size:.8rem;">O‘qituvchi bergan topshiriqlar va natijalar.</p></div><a href="{% url 'classrooms:student_join' %}" class="btn btn-primary btn-sm">{% icon "plus" 15 %} Sinfga qo‘shilish</a></div>
+    <div class="grid-2">
+        {% for membership in memberships %}
+        <a href="{% url 'classrooms:student_class_detail' membership.class_group.pk %}" class="glass-card hover"><div class="flex-between"><h2 style="font-size:1.05rem;margin:0;">{{ membership.class_group.name }}</h2>{% icon "arrow-up-right" 16 %}</div><p class="small-meta">{{ membership.class_group.description|truncatechars:120|default:"O‘qituvchi sinfi" }}</p><span class="badge">Qo‘shilgan: {{ membership.joined_at|date:"d.m.Y" }}</span></a>
+        {% empty %}<div class="glass-card" style="grid-column:1/-1;text-align:center;padding:2.5rem;"><div class="empty-illustration">{% icon "users" 28 %}</div><h2 style="font-size:1.2rem;">Hali sinfga qo‘shilmagansiz</h2><p class="text-muted" style="font-size:.8rem;">O‘qituvchingiz bergan taklif kodi bilan sinfga qo‘shiling.</p><a href="{% url 'classrooms:student_join' %}" class="btn btn-primary">Sinfga qo‘shilish</a></div>{% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -28,7 +28,7 @@ certificates_local/
 tools/redis/
 
 # Runtime and local artifacts
-backups/
+/backups/
 deploy/certs/*.pem
 deploy/certs/*.key
 tools/redis/

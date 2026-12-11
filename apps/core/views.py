@@ -10,7 +10,7 @@ from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db.models import Count, Q
 from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import translation
 from django.utils.html import strip_tags
@@ -419,6 +419,37 @@ def privacy(request):
 
 def terms(request):
     return render(request, "core/terms.html", {"updated": "2026-12-09"})
+
+
+def offline(request):
+    return render(request, "pwa/offline.html")
+
+
+def service_worker(request):
+    from django.template.loader import render_to_string
+
+    response = HttpResponse(
+        render_to_string("pwa/service-worker.js", request=request),
+        content_type="application/javascript; charset=utf-8",
+    )
+    response["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response["Service-Worker-Allowed"] = "/"
+    return response
+
+
+@require_POST
+def dismiss_announcement(request, announcement_id):
+    from .announcements import dismiss
+    from .models import Announcement
+
+    announcement = get_object_or_404(Announcement, pk=announcement_id)
+    dismiss(request, announcement)
+    next_url = request.POST.get("next") or ""
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(next_url)
+    return redirect("core:home")
 
 
 def search(request):

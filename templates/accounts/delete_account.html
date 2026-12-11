@@ -6,7 +6,7 @@
     <div class="glass-panel" style="padding:2rem;">
         <div class="danger-zone">
             <h1 style="font-size:1.6rem;">{% trans "Hisobni butunlay o‘chirish" %}</h1>
-            <p style="font-size:.82rem;color:var(--text-soft);">{% trans "Bu amalni ortga qaytarish mumkin emas. Profil, sessiyalar, progress, sertifikatlar va shaxsiy ma’lumotlar o‘chiriladi; ommaviy javoblaringiz anonimlashtiriladi." %}</p>
+            <p style="font-size:.82rem;color:var(--text-soft);">{% trans "Bu amalni ortga qaytarish mumkin emas. Profil, sessiyalar, progress, sertifikatlar, chat xabarlari va shaxsiy ma’lumotlar o‘chiriladi; ommaviy javoblaringiz anonimlashtiriladi." %}</p>
             <form method="post" class="mt-2">
                 {% csrf_token %}
                 {% if request.user.has_usable_password %}

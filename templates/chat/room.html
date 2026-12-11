@@ -53,7 +53,15 @@
                 </form>
             </div>
             {% else %}
-            <div class="chat-permission">{% icon "lock" 15 %} {{ post_block_reason|default:"Bu kanalga hozircha yozib bo‘lmaydi." }}</div>
+            <div class="chat-permission">
+                {% icon "lock" 15 %}
+                {% if muted_until %}
+                    <span>{% trans "Siz ushbu suhbatda vaqtincha jimlantirilgansiz." %}{% if mute_reason %} · {{ mute_reason }}{% endif %}</span>
+                    <strong class="mono" data-mute-countdown data-mute-until="{{ muted_until|date:'c' }}">—</strong>
+                {% else %}
+                    {{ post_block_reason|default:"Bu kanalga hozircha yozib bo‘lmaydi." }}
+                {% endif %}
+            </div>
             {% endif %}
         </div>
     </div>

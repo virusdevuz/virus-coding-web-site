@@ -5,6 +5,14 @@ from django.templatetags.static import static
 from django.utils import translation
 
 from . import seo
+from .announcements import for_request as announcements_for_request
+
+
+def _safe_announcements(request):
+    try:
+        return announcements_for_request(request)
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def site_context(request):
@@ -81,6 +89,7 @@ def site_context(request):
         "seo_site_name": site.site_name if site else "Virus-Coding",
         "seo_locale": {"uz": "uz_UZ", "en": "en_US", "ru": "ru_RU"}.get(current_language, "uz_UZ"),
         "seo_json_ld": seo.default_json_ld(),
+        "active_announcements": _safe_announcements(request),
         "available_languages": settings.LANGUAGES,
         "current_language": current_language,
         "language_suggestion": language_suggestion,

@@ -134,6 +134,10 @@ class Report(TimeStampedUUIDModel):
         USER = "user", _("User")
         QUESTION = "question", _("Question")
         ANSWER = "answer", _("Answer")
+        LESSON = "lesson", _("Lesson")
+        QUIZ = "quiz", _("Quiz")
+        CODING = "coding", _("Coding task")
+        SITE = "site", _("Site issue")
         OTHER = "other", _("Other")
 
     class Reason(models.TextChoices):
@@ -143,6 +147,9 @@ class Report(TimeStampedUUIDModel):
         SCAM = "scam", _("Scam or phishing")
         ADULT = "adult", _("Adult content")
         PRIVATE_INFO = "private_info", _("Personal information")
+        THREAT = "threat", _("Threat or bullying")
+        ERROR = "error", _("Content error")
+        TECHNICAL = "technical", _("Technical issue")
         OTHER = "other", _("Other")
 
     class Status(models.TextChoices):
@@ -151,9 +158,32 @@ class Report(TimeStampedUUIDModel):
         RESOLVED = "resolved", _("Resolved")
         DISMISSED = "dismissed", _("Dismissed")
 
+    REASON_SEVERITY = {
+        Reason.SPAM: "medium",
+        Reason.HARASSMENT: "high",
+        Reason.HATE: "critical",
+        Reason.SCAM: "high",
+        Reason.ADULT: "high",
+        Reason.PRIVATE_INFO: "critical",
+        Reason.THREAT: "critical",
+        Reason.ERROR: "low",
+        Reason.TECHNICAL: "low",
+        Reason.OTHER: "medium",
+    }
+
+    @classmethod
+    def severity_for_reason(cls, reason: str) -> str:
+        return cls.REASON_SEVERITY.get(reason, "medium")
+
     reporter_uuid = models.UUIDField(db_index=True)
     reporter_username = models.CharField(max_length=150)
     target_type = models.CharField(max_length=20, choices=TargetType.choices)
+    severity = models.CharField(
+        max_length=12,
+        choices=[("low", _("Low")), ("medium", _("Medium")), ("high", _("High")), ("critical", _("Critical"))],
+        default="medium",
+        db_index=True,
+    )
     target_uuid = models.UUIDField(db_index=True)
     reason = models.CharField(max_length=30, choices=Reason.choices)
     details = models.TextField(max_length=2000, blank=True)
@@ -168,6 +198,75 @@ class Report(TimeStampedUUIDModel):
 
     def __str__(self) -> str:
         return f"{self.reason} → {self.target_type}:{self.target_uuid}"
+
+
+class Announcement(TimeStampedUUIDModel):
+    class Kind(models.TextChoices):
+        INFORMATION = "information", _("Information")
+        SUCCESS = "success", _("Success")
+        WARNING = "warning", _("Warning")
+        IMPORTANT = "important", _("Important")
+        MAINTENANCE = "maintenance", _("Maintenance")
+        NEW_COURSE = "new_course", _("New course")
+        COMPETITION = "competition", _("Competition")
+
+    class Audience(models.TextChoices):
+        ALL = "all", _("Barcha tashrifchilar")
+        REGISTERED = "registered", _("Ro?yxatdan o?tganlar")
+        STUDENTS = "students", _("O?quvchilar")
+        TEACHERS = "teachers", _("O?qituvchilar")
+        CLASS = "class", _("Muayyan sinf")
+        COURSE = "course", _("Kurs foydalanuvchilari")
+
+    title = models.CharField(max_length=200)
+    body = models.TextField(max_length=4000)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.INFORMATION)
+    audience = models.CharField(max_length=20, choices=Audience.choices, default=Audience.ALL, db_index=True)
+    class_group_uuid = models.UUIDField(null=True, blank=True, db_index=True)
+    course_uuid = models.UUIDField(null=True, blank=True, db_index=True)
+    starts_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    ends_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    is_published = models.BooleanField(default=False, db_index=True)
+    is_pinned = models.BooleanField(default=False)
+    created_by_uuid = models.UUIDField(null=True, blank=True)
+    created_by_username = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        ordering = ["-is_pinned", "-created_at"]
+        indexes = [models.Index(fields=["is_published", "starts_at", "ends_at"])]
+
+    @property
+    def is_active(self) -> bool:
+        now = timezone.now()
+        return bool(
+            self.is_published
+            and (not self.starts_at or self.starts_at <= now)
+            and (not self.ends_at or self.ends_at > now)
+        )
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class AnnouncementDismissal(models.Model):
+    announcement = models.ForeignKey(Announcement, on_delete=models.CASCADE, related_name="dismissals")
+    user_uuid = models.UUIDField(null=True, blank=True, db_index=True)
+    session_key = models.CharField(max_length=64, blank=True, db_index=True)
+    dismissed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["announcement", "user_uuid"],
+                condition=models.Q(user_uuid__isnull=False),
+                name="uniq_announcement_user_dismissal",
+            ),
+            models.UniqueConstraint(
+                fields=["announcement", "session_key"],
+                condition=models.Q(session_key__gt=""),
+                name="uniq_announcement_session_dismissal",
+            ),
+        ]
 
 
 class AuditLog(TimeStampedUUIDModel):

@@ -11,23 +11,28 @@
     <div class="glass-card panel-stat"><div class="icon">{% icon "target" 17 %}</div><div class="value">{{ quiz_success }}%</div><div class="label">{% trans "Quiz success rate" %} · {{ coding_submissions }} submissions</div></div>
 </div>
 
-<div class="glass-card panel-card presence-panel mt-2" data-presence-admin data-presence-ws="/ws/admin/presence/" data-guest-label="{% trans 'Mehmon' %}" data-online-label="{% trans 'Onlayn' %}" data-empty-label="{% trans "Hozircha onlayn foydalanuvchi yo'q." %}">
+<div class="glass-card panel-card presence-panel mt-2" id="online" data-presence-admin data-presence-ws="/ws/admin/presence/" data-guest-label="{% trans 'Mehmon' %}" data-online-label="{% trans 'Onlayn' %}" data-empty-label="{% trans "Hozircha onlayn foydalanuvchi yo'q." %}" data-unavailable-label="{% trans "Monitoring mavjud emas." %}">
     <div class="flex-between" style="align-items:flex-start;gap:1rem;">
         <div>
             <h2>{% icon "activity" 16 %} {% trans "Onlayn foydalanuvchilar" %}</h2>
             <p class="small-meta" style="margin:-.45rem 0 .8rem;">{% trans "WebSocket orqali avtomatik yangilanadi." %}</p>
         </div>
-        <span class="badge green"><span data-presence-total>{{ online_total }}</span> {% trans "Onlayn" %}</span>
+        <span class="badge {% if online_available %}green{% else %}red{% endif %}"><span data-presence-total>{% if online_available %}{{ online_total }}{% else %}—{% endif %}</span> {% if online_available %}{% trans "Onlayn" %}{% else %}{% trans "Monitoring mavjud emas" %}{% endif %}</span>
     </div>
     <div class="presence-summary">
-        <div class="presence-count"><strong data-presence-registered>{{ online_registered }}</strong><span>{% trans "Ro'yxatdan o'tgan" %}</span></div>
-        <div class="presence-count"><strong data-presence-guests>{{ online_guests }}</strong><span>{% trans "Mehmonlar" %}</span></div>
+        <div class="presence-count"><strong data-presence-registered>{{ online_registered|default:"—" }}</strong><span>{% trans "Ro'yxatdan o'tgan" %}</span></div>
+        <div class="presence-count"><strong data-presence-guests>{{ online_guests|default:"—" }}</strong><span>{% trans "Mehmonlar" %}</span></div>
+        <div class="presence-count"><strong data-presence-unique>{{ online_unique_today|default:"—" }}</strong><span>{% trans "Bugungi unikal" %}</span></div>
+        <div class="presence-count"><strong data-presence-peak>{{ online_peak_today|default:"—" }}</strong><span>{% trans "Eng yuqori bir vaqtda" %}</span></div>
+    </div>
+    <div class="form-group" style="margin-bottom:.4rem;">
+        <input type="search" class="glass-input" placeholder="{% trans "Username bo'yicha qidirish" %}" data-presence-search autocomplete="off">
     </div>
     <div class="presence-list" data-presence-list>
         {% for person in online_users %}
         <div class="presence-person">
             <span class="avatar sm">{% if person.avatar %}<img src="{{ person.avatar }}" alt="">{% else %}{{ person.initials }}{% endif %}</span>
-            <span class="presence-identity"><strong>{% if person.kind == "guest" %}{% trans "Mehmon" %} #{{ person.short_id }}{% else %}{{ person.username }}{% endif %}</strong><small>{{ person.online_since }}</small></span>
+            <span class="presence-identity"><strong>{% if person.kind == "guest" %}{% trans "Mehmon" %} #{{ person.short_id }}{% else %}{{ person.username }}{% endif %}</strong><small>{{ person.last_seen|slice:":19" }}</small></span>
             <span class="presence-state"><span class="dot online"></span>{% trans "Onlayn" %}</span>
         </div>
         {% empty %}
@@ -100,18 +105,42 @@
     const totalEl = panel.querySelector("[data-presence-total]");
     const registeredEl = panel.querySelector("[data-presence-registered]");
     const guestsEl = panel.querySelector("[data-presence-guests]");
+    const uniqueEl = panel.querySelector("[data-presence-unique]");
+    const peakEl = panel.querySelector("[data-presence-peak]");
+    const searchEl = panel.querySelector("[data-presence-search]");
     const updatedEl = panel.querySelector("[data-presence-updated]");
     const listEl = panel.querySelector("[data-presence-list]");
     const guestLabel = panel.dataset.guestLabel || "Mehmon";
     const onlineLabel = panel.dataset.onlineLabel || "Onlayn";
     const emptyLabel = panel.dataset.emptyLabel || "Hozircha onlayn foydalanuvchi yo'q.";
+    const unavailableLabel = panel.dataset.unavailableLabel || "Monitoring mavjud emas.";
     let socket = null;
     let retries = 0;
 
+    const filterList = () => {
+        const query = (searchEl?.value || "").trim().toLowerCase();
+        listEl.querySelectorAll("[data-presence-row]").forEach((row) => {
+            row.hidden = Boolean(query) && !row.dataset.search.includes(query);
+        });
+    };
+
     const render = (data) => {
+        if (!data.available) {
+            totalEl.textContent = "—";
+            [registeredEl, guestsEl, uniqueEl, peakEl].forEach((el) => { el.textContent = "—"; });
+            updatedEl.textContent = data.updated_at ? new Date(data.updated_at).toLocaleTimeString() : "—";
+            listEl.replaceChildren();
+            const unavailable = document.createElement("p");
+            unavailable.className = "small-meta";
+            unavailable.textContent = unavailableLabel;
+            listEl.appendChild(unavailable);
+            return;
+        }
         totalEl.textContent = String(data.total ?? 0);
         registeredEl.textContent = String(data.registered ?? 0);
         guestsEl.textContent = String(data.guests ?? 0);
+        uniqueEl.textContent = String(data.unique_today ?? 0);
+        peakEl.textContent = String(data.peak_today ?? 0);
         updatedEl.textContent = data.updated_at ? new Date(data.updated_at).toLocaleTimeString() : "—";
         listEl.replaceChildren();
         if (!data.users || data.users.length === 0) {
@@ -124,6 +153,11 @@
         data.users.forEach((person) => {
             const row = document.createElement("div");
             row.className = "presence-person";
+            row.dataset.presenceRow = "1";
+            const displayName = person.kind === "guest"
+                ? `${guestLabel} #${person.short_id || ""}`
+                : (person.username || person.display_name || "");
+            row.dataset.search = displayName.toLowerCase();
             const avatar = document.createElement("span");
             avatar.className = "avatar sm";
             if (person.avatar) {
@@ -137,11 +171,9 @@
             const identity = document.createElement("span");
             identity.className = "presence-identity";
             const name = document.createElement("strong");
-            name.textContent = person.kind === "guest"
-                ? `${guestLabel} #${person.short_id || ""}`
-                : (person.username || person.display_name || "");
+            name.textContent = displayName;
             const since = document.createElement("small");
-            since.textContent = person.online_since ? new Date(person.online_since).toLocaleTimeString() : "";
+            since.textContent = person.last_seen ? new Date(person.last_seen).toLocaleTimeString() : "";
             identity.append(name, since);
             const state = document.createElement("span");
             state.className = "presence-state";
@@ -151,7 +183,10 @@
             row.append(avatar, identity, state);
             listEl.appendChild(row);
         });
+        filterList();
     };
+
+    searchEl?.addEventListener("input", filterList);
 
     const connect = () => {
         const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";

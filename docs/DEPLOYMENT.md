@@ -47,6 +47,15 @@ CODE_EXECUTION_API_KEY=...
 CODE_EXECUTION_MAX_OUTPUT=20000
 CODE_EXECUTION_RATE_LIMIT=30
 PRIVATE_MEDIA_ROOT=/app/private_media
+PRESENCE_BACKEND=auto
+PG_DUMP_BIN=pg_dump
+BACKUP_ROOT=/app/backups
+BACKUP_ENCRYPTION_KEY=
+BACKUP_DAILY_RETENTION=7
+BACKUP_WEEKLY_RETENTION=4
+BACKUP_MONTHLY_RETENTION=3
+BACKUP_MIN_FREE_BYTES=209715200
+HOST_METRICS_PATH=
 ```
 
 ## 3. Database migrations
@@ -219,6 +228,30 @@ DEFAULT_FROM_EMAIL="Virus-Coding <...>"
 ```
 
 Test from `/control-panel/email/`. Never enable `EMAIL_BACKEND=console` in production.
+
+## 8a. Monitoring, presence and backups
+- Run migrations on both aliases before starting the new release. New main-db
+  models: `monitoring.ServerMetric`, `backups.BackupRun`, `classrooms.*`,
+  `core.Announcement`, `core.AnnouncementDismissal` and report severity fields.
+- Presence uses Redis with a 30-second TTL. No new service is required.
+- Server monitoring uses psutil inside the web container. Host data is only
+  shown if a sanitized read-only `HOST_METRICS_PATH` file is provided; do not
+  mount the Docker socket.
+- Backup schedules are intentionally **not activated** in this repository.
+  Configure daily/weekly/monthly Celery Beat entries or host jobs only after
+  verifying retention, encryption key storage and offsite policy.
+- `BACKUP_ROOT` must be a persistent private volume or host bind mount. The
+  application image cannot guarantee backups survive a container replacement;
+  do not place it under public media/static.
+- The Docker image now includes `postgresql-client` for `pg_dump`/`pg_restore`.
+  Verify with `docker compose ... exec web pg_dump --version` after deploy.
+- Manual backup command in the web container (dry-run is default):
+  `python manage.py run_backup --skip-databases` then `--execute`.
+- Restore has no web endpoint. Use an isolated database first and take a new
+  pre-restore backup. Never run `pg_restore` against production from the admin UI.
+- PWA `service-worker.js` is a Django view so it can use hashed static URLs;
+  after deploy confirm `/service-worker.js`, `/offline/` and
+  `/manifest.webmanifest` return 200.
 
 ## 9. Code execution
 

@@ -18,6 +18,11 @@ Production: **https://coding.virusdev.uz** · Runner: **https://runner.virusdev.
 - XP himoyasi: bir vazifa uchun XP faqat bir marta beriladi; qiyinlik o‘zgarsa ham reference_id bo‘yicha dublikat bloklanadi. Run mashqi XP bermaydi, XP faqat serverdagi yashirin testlar muvaffaqiyatli o‘tgach beriladi.
 - 15 ta backend tomonida tekshiriladigan o‘yin, 45 level.
 - Django Channels + Redis orqali global/private chat, real-time notifications va admin panel uchun WebSocket onlayn foydalanuvchilar hisoblagichi (registered/guest, tab dedupe, 30s TTL).
+- O‘qituvchi kabineti: sinflar, 10 belgili taklif kodi, o‘quvchilar, kurs biriktirish, lesson/quiz/coding/custom topshiriqlar, deadline, baholash/izoh, CSV eksport va sinf e’lonlari.
+- Server monitoring: CPU/RAM/disk/load/uptime, Neon/TiDB latency, Redis/Celery holati, HTTP 4xx/5xx/response time va 7 kunlik cheklangan tarix.
+- Private backup tizimi: pg_dump, media/config, SHA256 manifest, ixtiyoriy Fernet shifrlash, retention va admin tarixi. Restore faqat CLI.
+- PWA: manifest, service worker, install tugmasi va xavfsiz offline sahifa. Auth/admin/private sahifalar cache qilinmaydi.
+- Announcement tizimi: audience, schedule, pin, dismiss, banner va admin CRUD.
 - Q&A: savol, javob, ovoz, accepted answer, tag va report.
 - PDF sertifikat, QR verification va unikal certificate ID.
 - Ommaviy profil: email, telefon, davlat, tug‘ilgan sana (voyaga yetmaganlarda oy/yil), daraja, sertifikatlar, tugatgan kurslar, bio va malakalar; aloqa ma’lumotlarini ko‘rsatish/yashirish sozlamasi.
@@ -159,6 +164,13 @@ To‘liq namuna `.env.example` ichida. Asosiy qiymatlar:
 | `CODE_EXECUTION_MAX_OUTPUT` | Output limit (default 20000) |
 | `CODE_EXECUTION_RATE_LIMIT` | Submit rate limit (default 30/min) |
 | `SITE_URL` | Public canonical URL; email va QR havolalari |
+| `HOST_METRICS_PATH` | Optional read-only host metrics JSON path |
+| `BACKUP_ROOT` | Private backup storage (outside media/static) |
+| `BACKUP_ENCRYPTION_KEY` | Optional Fernet key; never commit |
+| `BACKUP_DAILY_RETENTION` | Daily backup count (default 7) |
+| `BACKUP_WEEKLY_RETENTION` | Weekly backup count (default 4) |
+| `BACKUP_MONTHLY_RETENTION` | Monthly backup count (default 3) |
+| `PG_DUMP_BIN` | pg_dump executable path |
 | `SEO_BASE_URL` | Canonical SEO domeni (`https://coding.virusdev.uz`) |
 | `GOOGLE_SITE_VERIFICATION` | Search Console meta tokeni |
 | `PRIVATE_MEDIA_ROOT` | Teacher passport private storage |
@@ -298,9 +310,9 @@ python manage.py audit_content --execute-solutions
 python manage.py translate_content --language en --language ru
 ```
 
-Oxirgi lokal natija: **75 test o‘tdi, 0 xato**; barcha **300 reference solution 900 test case** bo‘yicha muvaffaqiyatli tekshirildi.
+Oxirgi jamlangan natija: **132 test o‘tdi, 0 xato** (to‘rtta guruhda: 35 + 42 + 38 + 17; barcha 14 test moduli). Har bir guruh `--keepdb` bilan izolyatsiyalangan `test_virus_coding_main` / `test_virus_coding_auth` bazalarida ishga tushirildi; production jadvallariga yozilmadi. Bundan tashqari **300/300 reference solution 900 test case** bo‘yicha muvaffaqiyatli tekshirilgan.
 
-Qamrov: registration, login, 2FA, email verification va branded reset email, router, health/503, scheduled maintenance, quiz grading, progress, browser runner/OnlineCompiler submit guardlari, XP idempotency, leaderboard, game scoring, chat permissions, XSS, admin RBAC, barcha control-panel sahifalari/kontent formalari, course translation editor, uch til (uz/en/ru), responsive CSS contract, certificate PDF/verification, teacher applications va unauthenticated WebSocket.
+Qamrov: registration, login, 2FA, email verification va branded reset email, router, health/503, scheduled maintenance, quiz grading, progress, browser runner/OnlineCompiler submit guardlari, XP idempotency, leaderboard, game scoring, chat permissions va mute countdown, account deletion/anonymisation, real-time presence (restart-safe), server monitoring, backup dry-run, teacher classes, announcements, PWA, XSS, admin RBAC, barcha control-panel sahifalari/kontent formalari, course translation editor, uch til (uz/en/ru), responsive CSS contract, certificate PDF/verification, teacher applications va unauthenticated WebSocket.
 
 Batafsil: [`docs/TESTING.md`](docs/TESTING.md).
 

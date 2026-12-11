@@ -38,6 +38,9 @@ class PresenceServiceTests(DualDBTestCase):
         current = snapshot()
         self.assertEqual(current["total"], 1)
         self.assertEqual(current["guests"], 1)
+        self.assertTrue(current["available"])
+        self.assertEqual(current["unique_today"], 1)
+        self.assertEqual(current["peak_today"], 1)
         self.assertFalse(disconnect(presence_id))
         self.assertEqual(snapshot()["total"], 1)
         self.assertTrue(disconnect(presence_id))
@@ -55,6 +58,8 @@ class PresenceServiceTests(DualDBTestCase):
         self.assertEqual(current["total"], 2)
         self.assertEqual(current["registered"], 1)
         self.assertEqual(current["guests"], 1)
+        self.assertEqual(current["unique_today"], 2)
+        self.assertEqual(current["peak_today"], 2)
         self.assertEqual(current["users"][0]["username"], user.username)
 
     def test_heartbeat_ttl_expires_without_a_close(self):
@@ -78,6 +83,53 @@ class PresenceServiceTests(DualDBTestCase):
         self.assertEqual(snapshot()["total"], 1)
         reset_presence_state()
         self.assertEqual(snapshot()["total"], 0)
+
+    def test_asgi_lifespan_does_not_clear_presence_for_other_workers(self):
+        from unittest.mock import patch
+
+        from config.asgi import lifespan
+
+        connect(guest_presence_id("9" * 32), "guest", {"short_id": "9999"})
+        self.assertEqual(snapshot()["total"], 1)
+
+        async def no_keepalive():
+            return
+
+        async def scenario():
+            for _ in range(2):  # simulate a second worker/container restarting
+                messages = iter(
+                    [
+                        {"type": "lifespan.startup"},
+                        {"type": "lifespan.shutdown"},
+                    ]
+                )
+                sent = []
+
+                async def receive():
+                    return next(messages)
+
+                async def send(message):
+                    sent.append(message)
+
+                with patch("config.asgi._keepalive_loop", new=no_keepalive):
+                    await lifespan({}, receive, send)
+                self.assertEqual(sent[0]["type"], "lifespan.startup.complete")
+                self.assertEqual(sent[-1]["type"], "lifespan.shutdown.complete")
+                self.assertEqual(snapshot()["total"], 1)
+
+        async_to_sync(scenario)()
+        self.assertEqual(snapshot()["total"], 1)
+
+    def test_disconnecting_one_user_keeps_other_users_presence(self):
+        first = guest_presence_id("7" * 32)
+        second = guest_presence_id("8" * 32)
+        connect(first, "guest", {"short_id": "7777"})
+        connect(second, "guest", {"short_id": "8888"})
+        self.assertEqual(snapshot()["total"], 2)
+        self.assertTrue(disconnect(first))
+        current = snapshot()
+        self.assertEqual(current["total"], 1)
+        self.assertEqual(current["users"][0]["short_id"], "8888")
 
     def test_account_delete_signal_removes_presence(self):
         user = make_user(username="presence_delete_signal")
@@ -233,5 +285,8 @@ class PresenceWebSocketTests(DualDBTestCase):
         self.assertContains(response, "Onlayn foydalanuvchilar")
         self.assertContains(response, "data-presence-admin")
         self.assertContains(response, "/ws/admin/presence/")
+        self.assertContains(response, "data-presence-unique")
+        self.assertContains(response, "data-presence-peak")
+        self.assertContains(response, "data-presence-search")
         self.assertContains(response, present_user.username)
         self.assertContains(response, "https://example.com/presence.png")

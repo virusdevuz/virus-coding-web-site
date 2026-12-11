@@ -54,17 +54,12 @@ async def _keepalive_loop():
 async def lifespan(scope, receive, send):
     """Start a low-volume DB keepalive and support clean ASGI shutdown.
 
-    The pooled psycopg connections are shared with request threads. The health
-    function itself serializes only the network portion of each check.
+    Presence is intentionally not globally cleared here: with multiple ASGI
+    workers or rolling container restarts that would erase live users owned by
+    another worker. Stale entries expire through the 30-second Redis TTL and
+    the admin consumer's prune loop.
     """
     await receive()
-    try:
-        from apps.presence.services import reset_presence_state
-
-        await asyncio.to_thread(reset_presence_state)
-    except Exception:
-        # Presence TTL still clears stale keys even if Redis is unavailable.
-        pass
     task = asyncio.create_task(_keepalive_loop())
     await send({"type": "lifespan.startup.complete"})
     while True:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import time
 
 from django.conf import settings
 from django.http import JsonResponse
@@ -10,6 +11,25 @@ from .health import cached_snapshot
 
 logger = logging.getLogger("apps.monitoring")
 _EXEMPT_PREFIXES = ("/health/", "/static/", "/media/", "/favicon.ico")
+
+
+class RequestMetricsMiddleware:
+    """Record low-cardinality HTTP counters in Redis for the admin dashboard."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        started = time.perf_counter()
+        response = self.get_response(request)
+        if not request.path.startswith(_EXEMPT_PREFIXES):
+            try:
+                from .metrics import record_http_request
+
+                record_http_request(response.status_code, time.perf_counter() - started)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("Request metric skipped: %s", type(exc).__name__)
+        return response
 
 
 class DatabaseHealthMiddleware:

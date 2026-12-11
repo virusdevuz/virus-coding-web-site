@@ -19,6 +19,8 @@ media/
 private_media/
 certificates_local/
 backups/
+!apps/backups/
+!apps/backups/**
 logs/
 tests/
 docs/

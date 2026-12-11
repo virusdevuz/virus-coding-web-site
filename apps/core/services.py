@@ -89,6 +89,12 @@ def anonymize_deleted_user(user_uuid) -> None:
         MessageReadReceipt,
         MessageRequest,
     )
+    from apps.classrooms.models import (
+        AssignmentSubmission,
+        ClassAnnouncement,
+        ClassGroup,
+        ClassMembership,
+    )
     from apps.community.models import QuestionAnswer, QuestionPost, Vote
     from apps.coding.models import CodeSubmission
     from apps.core.models import Report
@@ -100,9 +106,7 @@ def anonymize_deleted_user(user_uuid) -> None:
 
     marker = "O‘chirilgan foydalanuvchi"
     with transaction.atomic(using="default"):
-        Message.objects.filter(sender_uuid=user_uuid).update(
-            sender_uuid=None, sender_username=marker, is_deleted=True, content="[deleted]"
-        )
+        Message.objects.filter(sender_uuid=user_uuid).delete()
         MessageReaction.objects.filter(user_uuid=user_uuid).delete()
         MessageReadReceipt.objects.filter(user_uuid=user_uuid).delete()
         ChatMembership.objects.filter(user_uuid=user_uuid).delete()
@@ -120,6 +124,10 @@ def anonymize_deleted_user(user_uuid) -> None:
         )
         Vote.objects.filter(user_uuid=user_uuid).delete()
         Notification.objects.filter(recipient_uuid=user_uuid).delete()
+        AssignmentSubmission.objects.filter(student_uuid=user_uuid).delete()
+        ClassMembership.objects.filter(student_uuid=user_uuid).delete()
+        ClassGroup.objects.filter(teacher_uuid=user_uuid).delete()
+        ClassAnnouncement.objects.filter(teacher_uuid=user_uuid).delete()
         CodeSubmission.objects.filter(user_uuid=user_uuid).delete()
         GameResult.objects.filter(user_uuid=user_uuid).delete()
         UserAchievement.objects.filter(user_uuid=user_uuid).delete()

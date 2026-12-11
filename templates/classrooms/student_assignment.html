@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ assignment.title }} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="max-width:760px;padding:2rem 0 5rem;">
+    <div class="breadcrumbs"><a href="{% url 'classrooms:student_class_detail' assignment.class_group.pk %}">{{ assignment.class_group.name }}</a> {% icon "chevron-right" 12 %}<span>{{ assignment.title }}</span></div>
+    <div class="flex-between mb-2" style="flex-wrap:wrap;gap:1rem;"><div><h1 style="font-size:1.6rem;margin:0;">{{ assignment.title }}</h1><p class="small-meta">{{ assignment.get_kind_display }} · {{ assignment.target_label }}{% if assignment.due_at %} · Deadline: {{ assignment.due_at|date:"d.m.Y H:i" }}{% endif %}</p></div>{% if submission and submission.score is not None %}<span class="badge green">{{ submission.score }}/{{ assignment.max_score }}</span>{% endif %}</div>
+    {% if assignment.instructions %}<div class="glass-panel" style="padding:1.2rem;margin-bottom:1rem;"><p style="font-size:.8rem;white-space:pre-line;">{{ assignment.instructions }}</p></div>{% endif %}
+    {% if submission.teacher_comment %}<div class="alert info" style="margin-bottom:1rem;">{% icon "message-square" 16 %}<div><strong>O‘qituvchi izohi:</strong> {{ submission.teacher_comment }}</div></div>{% endif %}
+    {% if submission and submission.status == 'graded' %}<div class="glass-card panel-card"><h2>Natija</h2><p>Baho: <strong>{{ submission.score }}/{{ assignment.max_score }}</strong></p><p class="small-meta">Yuborilgan: {{ submission.submitted_at|date:"d.m.Y H:i" }}</p></div>{% else %}
+    <div class="glass-panel" style="padding:1.4rem;"><form method="post">{% csrf_token %}{% for field in form %}<div class="form-group"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-primary" type="submit">{% if submission %}Qayta yuborish{% else %}Javobni yuborish{% endif %}</button></form></div>
+    {% endif %}
+</div>
+{% endblock %}

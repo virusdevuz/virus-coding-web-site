@@ -21,7 +21,7 @@
             <form method="post" action="{% url 'control_panel:mute_user' %}">
                 {% csrf_token %}
                 <div class="form-group"><label class="form-label" for="{{ mute_form.room.id_for_label }}">{% trans "Kanal" %}</label>{{ mute_form.room }}</div>
-                <div class="form-group"><label class="form-label" for="{{ mute_form.username.id_for_label }}">Username</label>{{ mute_form.username }}</div>
+                <div class="form-group"><label class="form-label" for="{{ mute_form.username.id_for_label }}">Username</label>{{ mute_form.username }}<datalist id="mute-username-options">{% for username in mute_usernames %}<option value="{{ username }}"></option>{% endfor %}</datalist></div>
                 <div class="form-group"><label class="form-label" for="{{ mute_form.minutes.id_for_label }}">{% trans "Daqiqa" %}</label>{{ mute_form.minutes }}</div>
                 <div class="form-group"><label class="form-label" for="{{ mute_form.reason.id_for_label }}">{% trans "Sabab" %}</label>{{ mute_form.reason }}</div>
                 <button class="btn btn-primary btn-sm" type="submit">{% trans "Mute qilish" %}</button>

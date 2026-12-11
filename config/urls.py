@@ -15,6 +15,7 @@ urlpatterns = [
     path("", include("apps.core.urls")),
     path("", include("apps.accounts.urls")),
     path("", include("apps.courses.teacher_urls")),
+    path("", include("apps.classrooms.urls")),
     path("", include("apps.lessons.urls")),
     path("", include("apps.quizzes.urls")),
     path("", include("apps.coding.urls")),

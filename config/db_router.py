@@ -33,6 +33,8 @@ MAIN_APP_LABELS = {
     "control_panel",
     "translations",
     "monitoring",
+    "backups",
+    "classrooms",
 }
 
 

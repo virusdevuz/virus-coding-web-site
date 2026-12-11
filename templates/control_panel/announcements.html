@@ -1,0 +1,22 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}E’lonlar{% endblock %}
+{% block panel_content %}
+<div class="panel-head">
+    <div><h1>E’lonlar</h1><p>Banner, audience va rejalashtirilgan e’lonlar boshqaruvi.</p></div>
+    <a href="{% url 'control_panel:announcement_create' %}" class="btn btn-primary btn-sm">{% icon "plus" 14 %} Yangi e’lon</a>
+</div>
+<div class="glass-card panel-card">
+    <form method="get" class="flex gap-1" style="flex-wrap:wrap;margin-bottom:1rem;">
+        <input class="glass-input" style="max-width:260px;" type="search" name="q" value="{{ query }}" placeholder="Sarlavha bo‘yicha qidirish">
+        <select class="glass-input glass-select" name="status" style="max-width:180px;"><option value="">Barchasi</option><option value="published" {% if status == 'published' %}selected{% endif %}>Published</option><option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option><option value="active" {% if status == 'active' %}selected{% endif %}>Faol</option></select>
+        <button class="btn btn-ghost btn-sm" type="submit">{% icon "search" 14 %} Filtrlash</button>
+    </form>
+    <div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>Sarlavha</th><th>Turi</th><th>Audience</th><th>Boshlanish</th><th>Tugash</th><th>Holat</th><th>Ko‘rgan</th><th></th></tr></thead><tbody>
+    {% for item in announcements %}
+    <tr><td><strong>{{ item.title }}</strong><br><span class="small-meta">{{ item.body|truncatechars:80 }}</span></td><td><span class="badge">{{ item.get_kind_display }}</span></td><td>{{ item.get_audience_display }}</td><td class="small-meta">{{ item.starts_at|date:"d.m.Y H:i"|default:"—" }}</td><td class="small-meta">{{ item.ends_at|date:"d.m.Y H:i"|default:"—" }}</td><td>{% if item.is_published %}<span class="badge green">Published</span>{% else %}<span class="badge amber">Draft</span>{% endif %}{% if item.is_pinned %} <span class="badge purple">Pinned</span>{% endif %}</td><td>{{ item.dismiss_count }}</td><td><div class="flex gap-1"><a href="{% url 'control_panel:announcement_edit' item.pk %}" class="btn btn-ghost btn-sm">Tahrirlash</a><form method="post" action="{% url 'control_panel:announcement_toggle' item.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% if item.is_published %}Draft{% else %}Publish{% endif %}</button></form><form method="post" action="{% url 'control_panel:announcement_delete' item.pk %}" onsubmit="return confirm('O‘chirilsinmi?');">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">{% icon "x" 12 %}</button></form></div></td></tr>
+    {% empty %}<tr><td colspan="8" class="small-meta">E’lonlar yo‘q.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if page_obj.has_other_pages %}<div class="pagination">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">←</a>{% endif %}<span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">→</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

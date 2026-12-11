@@ -20,9 +20,16 @@ ACTIVE_KEY = "presence:active"
 META_PREFIX = "presence:meta:"
 TABS_PREFIX = "presence:tabs:"
 REVOKED_PREFIX = "presence:revoked:"
+UNIQUE_PREFIX = "presence:unique:"
+PEAK_PREFIX = "presence:peak:"
 RESET_LOCK_KEY = "presence:reset-lock"
+DAILY_STATS_TTL_SECONDS = 172800
 GUEST_ID_RE = re.compile(r"^[a-f0-9]{16,64}$")
 AVATAR_RE = re.compile(r"^(https?://|/)[^\s\"'<>]{1,490}$")
+
+
+def _day(timestamp: float) -> str:
+    return datetime.fromtimestamp(timestamp, tz=datetime_timezone.utc).strftime("%Y-%m-%d")
 
 
 def _clock(now: float | None = None) -> float:
@@ -88,9 +95,16 @@ def _metadata(kind: str, data: dict, now: float) -> dict:
     }
 
 
-def _snapshot_from_entries(entries: list[tuple[str, dict]], now: float) -> dict:
+def _snapshot_from_entries(
+    entries: list[tuple[str, dict, float]],
+    now: float,
+    *,
+    unique_today: int = 0,
+    peak_today: int = 0,
+    available: bool = True,
+) -> dict:
     participants = []
-    for presence_id, meta in entries:
+    for presence_id, meta, last_seen in entries:
         if not isinstance(meta, dict):
             continue
         kind = "user" if meta.get("kind") == "user" else "guest"
@@ -104,6 +118,7 @@ def _snapshot_from_entries(entries: list[tuple[str, dict]], now: float) -> dict:
                 "short_id": _text(meta.get("short_id"), 12),
                 "initials": _text(meta.get("initials"), 3) or "?",
                 "online_since": _text(meta.get("online_since"), 40),
+                "last_seen": _iso(last_seen),
             }
         )
     participants.sort(
@@ -114,22 +129,32 @@ def _snapshot_from_entries(entries: list[tuple[str, dict]], now: float) -> dict:
     )
     registered = sum(1 for item in participants if item["kind"] == "user")
     return {
+        "available": available,
         "total": len(participants),
         "registered": registered,
         "guests": len(participants) - registered,
+        "unique_today": unique_today,
+        "peak_today": peak_today,
         "users": participants[:PRESENCE_LIST_LIMIT],
         "updated_at": _iso(now),
     }
 
 
-def empty_snapshot() -> dict:
+def empty_snapshot(available: bool = True, now: float | None = None) -> dict:
     return {
-        "total": 0,
-        "registered": 0,
-        "guests": 0,
+        "available": available,
+        "total": 0 if available else None,
+        "registered": 0 if available else None,
+        "guests": 0 if available else None,
+        "unique_today": 0 if available else None,
+        "peak_today": 0 if available else None,
         "users": [],
-        "updated_at": _iso(_clock()),
+        "updated_at": _iso(_clock(now)),
     }
+
+
+def unavailable_snapshot(now: float | None = None) -> dict:
+    return empty_snapshot(available=False, now=now)
 
 
 class _MemoryBackend:
@@ -138,6 +163,8 @@ class _MemoryBackend:
     def __init__(self) -> None:
         self._entries: dict[str, dict] = {}
         self._revoked: dict[str, float] = {}
+        self._unique: dict[str, set[str]] = {}
+        self._peak: dict[str, int] = {}
         self._lock = RLock()
 
     def _is_revoked(self, presence_id: str, now: float) -> bool:
@@ -165,6 +192,9 @@ class _MemoryBackend:
                     "expires": now + PRESENCE_TTL_SECONDS,
                     "meta": meta,
                 }
+            day = _day(now)
+            self._unique.setdefault(day, set()).add(presence_id)
+            self._peak[day] = max(self._peak.get(day, 0), len(self._entries))
             return dict(meta)
 
     def heartbeat(self, presence_id: str, kind: str, meta: dict, now: float | None = None):
@@ -184,6 +214,9 @@ class _MemoryBackend:
                 "expires": now + PRESENCE_TTL_SECONDS,
                 "meta": meta,
             }
+            day = _day(now)
+            self._unique.setdefault(day, set()).add(presence_id)
+            self._peak[day] = max(self._peak.get(day, 0), len(self._entries))
             return dict(meta)
 
     def disconnect(self, presence_id: str, now: float | None = None) -> bool:
@@ -215,16 +248,33 @@ class _MemoryBackend:
             ]
             for presence_id in expired:
                 self._entries.pop(presence_id, None)
+            day = _day(now)
+            self._unique.setdefault(day, set()).update(self._entries.keys())
+            self._peak[day] = max(self._peak.get(day, 0), len(self._entries))
             entries = [
-                (presence_id, dict(entry["meta"]))
+                (
+                    presence_id,
+                    dict(entry["meta"]),
+                    entry["expires"] - PRESENCE_TTL_SECONDS,
+                )
                 for presence_id, entry in self._entries.items()
             ]
-        return _snapshot_from_entries(entries, now)
+            unique_today = len(self._unique.get(day, set()))
+            peak_today = self._peak.get(day, 0)
+        return _snapshot_from_entries(
+            entries,
+            now,
+            unique_today=unique_today,
+            peak_today=peak_today,
+        )
 
-    def reset(self) -> bool:
+    def reset(self, clear_daily: bool = True) -> bool:
         with self._lock:
             self._entries.clear()
             self._revoked.clear()
+            if clear_daily:
+                self._unique.clear()
+                self._peak.clear()
         return True
 
 
@@ -262,6 +312,31 @@ class _RedisBackend:
     def _revoked_key(presence_id: str) -> str:
         return f"{REVOKED_PREFIX}{presence_id}"
 
+    @staticmethod
+    def _unique_key(day: str) -> str:
+        return f"{UNIQUE_PREFIX}{day}"
+
+    @staticmethod
+    def _peak_key(day: str) -> str:
+        return f"{PEAK_PREFIX}{day}"
+
+    def _mark_daily(self, presence_id: str, day: str) -> None:
+        pipe = self.client.pipeline()
+        pipe.sadd(self._unique_key(day), presence_id)
+        pipe.expire(self._unique_key(day), DAILY_STATS_TTL_SECONDS)
+        pipe.execute()
+        try:
+            current = int(self.client.zcard(ACTIVE_KEY))
+            peak = int(self.client.get(self._peak_key(day)) or 0)
+            if current > peak:
+                self.client.set(
+                    self._peak_key(day),
+                    current,
+                    ex=DAILY_STATS_TTL_SECONDS,
+                )
+        except Exception:  # noqa: BLE001
+            pass
+
     def _is_revoked(self, presence_id: str) -> bool:
         try:
             return bool(self.client.exists(self._revoked_key(presence_id)))
@@ -273,6 +348,7 @@ class _RedisBackend:
         if self._is_revoked(presence_id):
             return None
         meta = _metadata(kind, meta, now)
+        day = _day(now)
         try:
             pipe = self.client.pipeline()
             pipe.incr(self._tabs_key(presence_id))
@@ -284,6 +360,7 @@ class _RedisBackend:
                 json.dumps(meta, ensure_ascii=False),
             )
             pipe.execute()
+            self._mark_daily(presence_id, day)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Presence connect failed: %s", type(exc).__name__)
             return None
@@ -294,6 +371,7 @@ class _RedisBackend:
         if self._is_revoked(presence_id):
             return None
         meta = _metadata(kind, meta, now)
+        day = _day(now)
         try:
             pipe = self.client.pipeline()
             pipe.zadd(ACTIVE_KEY, {presence_id: now + PRESENCE_TTL_SECONDS})
@@ -311,6 +389,8 @@ class _RedisBackend:
                 ex=PRESENCE_META_TTL_SECONDS,
                 nx=True,
             )
+            pipe.sadd(self._unique_key(day), presence_id)
+            pipe.expire(self._unique_key(day), DAILY_STATS_TTL_SECONDS)
             pipe.execute()
         except Exception as exc:  # noqa: BLE001
             logger.warning("Presence heartbeat failed: %s", type(exc).__name__)
@@ -362,6 +442,7 @@ class _RedisBackend:
 
     def snapshot(self, now: float | None = None) -> dict:
         now = _clock(now)
+        day = _day(now)
         try:
             expired = self.client.zrangebyscore(
                 ACTIVE_KEY, "-inf", now, start=0, num=1000
@@ -372,16 +453,28 @@ class _RedisBackend:
                 pipe.delete(*(self._meta_key(pid) for pid in expired))
                 pipe.delete(*(self._tabs_key(pid) for pid in expired))
                 pipe.execute()
-            members = self.client.zrangebyscore(ACTIVE_KEY, now, "+inf")
+            members = self.client.zrangebyscore(
+                ACTIVE_KEY, now, "+inf", withscores=True
+            )
+            unique_today = int(self.client.scard(self._unique_key(day)))
+            peak_today = int(self.client.get(self._peak_key(day)) or 0)
             if not members:
-                return empty_snapshot()
-            metas = self.client.mget(*(self._meta_key(pid) for pid in members))
+                return _snapshot_from_entries(
+                    [],
+                    now,
+                    unique_today=unique_today,
+                    peak_today=peak_today,
+                )
+            presence_ids = [presence_id for presence_id, _score in members]
+            metas = self.client.mget(
+                *(self._meta_key(pid) for pid in presence_ids)
+            )
         except Exception as exc:  # noqa: BLE001
             logger.warning("Presence snapshot failed: %s", type(exc).__name__)
-            return empty_snapshot()
-        entries: list[tuple[str, dict]] = []
+            return unavailable_snapshot(now)
+        entries: list[tuple[str, dict, float]] = []
         missing: list[str] = []
-        for presence_id, raw in zip(members, metas):
+        for (presence_id, score), raw in zip(members, metas):
             if not raw:
                 missing.append(presence_id)
                 continue
@@ -391,7 +484,9 @@ class _RedisBackend:
                 missing.append(presence_id)
                 continue
             if isinstance(meta, dict):
-                entries.append((presence_id, meta))
+                entries.append(
+                    (presence_id, meta, float(score) - PRESENCE_TTL_SECONDS)
+                )
             else:
                 missing.append(presence_id)
         if missing:
@@ -399,24 +494,38 @@ class _RedisBackend:
                 self.client.zrem(ACTIVE_KEY, *missing)
             except Exception:  # noqa: BLE001
                 pass
-        return _snapshot_from_entries(entries, now)
+        return _snapshot_from_entries(
+            entries,
+            now,
+            unique_today=unique_today,
+            peak_today=peak_today,
+        )
 
-    def reset(self) -> bool:
+    def reset(self, clear_daily: bool = True) -> bool:
         token = uuid.uuid4().hex
         try:
             if not self.client.set(RESET_LOCK_KEY, token, nx=True, ex=10):
                 return False
+            patterns = [
+                ACTIVE_KEY,
+                f"{META_PREFIX}*",
+                f"{TABS_PREFIX}*",
+                f"{REVOKED_PREFIX}*",
+            ]
+            if clear_daily:
+                patterns.extend([f"{UNIQUE_PREFIX}*", f"{PEAK_PREFIX}*"])
             try:
-                cursor = 0
-                while True:
-                    cursor, keys = self.client.scan(
-                        cursor=cursor, match="presence:*", count=500
-                    )
-                    keys = [key for key in keys if key != RESET_LOCK_KEY]
-                    if keys:
-                        self.client.unlink(*keys)
-                    if cursor == 0:
-                        break
+                for pattern in patterns:
+                    cursor = 0
+                    while True:
+                        cursor, keys = self.client.scan(
+                            cursor=cursor, match=pattern, count=500
+                        )
+                        keys = [key for key in keys if key != RESET_LOCK_KEY]
+                        if keys:
+                            self.client.unlink(*keys)
+                        if cursor == 0:
+                            break
                 return True
             finally:
                 self.client.delete(RESET_LOCK_KEY)
@@ -479,5 +588,5 @@ def forget_user(user_uuid) -> bool:
     return forget(user_presence_id(user_uuid))
 
 
-def reset_presence_state() -> bool:
-    return get_backend().reset()
+def reset_presence_state(clear_daily: bool = True) -> bool:
+    return get_backend().reset(clear_daily=clear_daily)

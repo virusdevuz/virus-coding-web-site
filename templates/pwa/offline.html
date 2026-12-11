@@ -1,0 +1,24 @@
+{% load static i18n %}<!doctype html>
+<html lang="{{ current_language|default:'uz' }}" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#050816">
+    <title>{% trans "Offline" %} — Virus-Coding</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v={{ asset_version }}">
+</head>
+<body>
+    <main class="container" style="min-height:100vh;display:grid;place-items:center;padding:2rem;">
+        <section class="glass-panel" style="max-width:520px;padding:2.2rem;text-align:center;">
+            <img src="{% static 'images/logo-mark.png' %}" alt="Virus-Coding" width="64" height="64" style="border-radius:16px;">
+            <span class="eyebrow" style="display:block;margin-top:1rem;">Offline</span>
+            <h1 style="font-size:1.7rem;">Internet aloqasi yo‘q</h1>
+            <p class="text-muted" style="font-size:.86rem;line-height:1.7;">Virus-Coding’ning offline sahifasidasiz. Login, kod topshirish, chat va boshqa serverga yozuvchi amallar internet qaytgach ishlaydi.</p>
+            <button class="btn btn-primary" type="button" onclick="window.location.reload()">Qayta urinish</button>
+            <p class="small-meta" style="margin-top:1.2rem;">Code • Build • Innovate</p>
+        </section>
+    </main>
+</body>
+</html>

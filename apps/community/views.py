@@ -272,6 +272,7 @@ def report_content(request):
         reporter_uuid=request.user.uuid,
         reporter_username=request.user.username,
         target_type=target_type,
+        severity=Report.severity_for_reason(reason),
         target_uuid=target_uuid,
         reason=reason,
         details=(request.POST.get("details") or "")[:2000],

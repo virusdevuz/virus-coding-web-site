@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}O‘qituvchi kabineti — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1150px;">
+    <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+        <div><span class="eyebrow">Teacher</span><h1 style="font-size:1.9rem;margin:0;">O‘qituvchi kabineti</h1><p class="text-muted" style="font-size:.8rem;margin:.35rem 0 0;">Sinflar, topshiriqlar va o‘quvchilar progressi.</p></div>
+        <div class="btn-group"><a href="{% url 'teacher:dashboard' %}" class="btn btn-ghost">Kurslarim</a><a href="{% url 'classrooms:teacher_class_create' %}" class="btn btn-primary">{% icon "plus" 15 %} Yangi sinf</a></div>
+    </div>
+    <div class="panel-stat-grid">
+        <div class="glass-card panel-stat"><div class="icon">{% icon "users" 17 %}</div><div class="value">{{ classes|length }}</div><div class="label">Sinflar</div></div>
+        <div class="glass-card panel-stat"><div class="icon">{% icon "user" 17 %}</div><div class="value">{{ total_students }}</div><div class="label">O‘quvchilar</div></div>
+        <div class="glass-card panel-stat"><div class="icon">{% icon "book-open" 17 %}</div><div class="value">{{ active_assignments }}</div><div class="label">Faol topshiriqlar</div></div>
+        <div class="glass-card panel-stat"><div class="icon">{% icon "award" 17 %}</div><div class="value">{{ avg_score }}</div><div class="label">O‘rtacha baho</div></div>
+    </div>
+    <div class="grid-2 mt-2">
+        {% for class in classes %}
+        <article class="glass-card">
+            <div class="flex-between mb-1"><h2 style="font-size:1.05rem;margin:0;">{{ class.name }}</h2>{% if class.is_archived %}<span class="badge amber">Arxiv</span>{% else %}<span class="badge green">Faol</span>{% endif %}</div>
+            <p class="small-meta">{{ class.description|truncatechars:120|default:"Tavsif kiritilmagan." }}</p>
+            <div class="flex gap-1" style="flex-wrap:wrap;margin:.8rem 0;">
+                <span class="badge">{{ class.student_total }} o‘quvchi</span><span class="badge">{{ class.assignment_total }} topshiriq</span>
+                <span class="badge purple">Kod: {{ class.invite_code }}</span>
+            </div>
+            <a href="{% url 'classrooms:teacher_class_detail' class.pk %}" class="btn btn-ghost btn-sm">Sinfni ochish {% icon "arrow-right" 13 %}</a>
+        </article>
+        {% empty %}
+        <div class="glass-card" style="grid-column:1/-1;text-align:center;padding:2.5rem;"><div class="empty-illustration">{% icon "users" 28 %}</div><h2 style="font-size:1.2rem;">Hali sinf yaratilmagan</h2><p class="text-muted" style="font-size:.8rem;">Birinchi sinfingizni yaratib, o‘quvchilarni taklif kodi bilan qo‘shing.</p><a href="{% url 'classrooms:teacher_class_create' %}" class="btn btn-primary">Sinf yaratish</a></div>
+        {% endfor %}
+    </div>
+    <div class="glass-card panel-card mt-2"><h2>{% icon "file-text" 16 %} So‘nggi javoblar</h2>
+        {% for submission in recent_submissions %}<div class="health-row"><span><strong style="font-size:.72rem;">{{ submission.student_username }}</strong><br><span class="small-meta">{{ submission.assignment.title }} · {{ submission.assignment.class_group.name }}</span></span><span class="badge {% if submission.status == 'graded' %}green{% else %}amber{% endif %}">{{ submission.get_status_display }}</span></div>{% empty %}<p class="small-meta">Hali javob yo‘q.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

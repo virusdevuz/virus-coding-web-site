@@ -1,0 +1,9 @@
+{% extends "control_panel/base.html" %}
+{% load i18n virus_ui %}
+{% block panel_title %}O‘qituvchilar{% endblock %}
+{% block panel_content %}
+<div class="panel-head"><div><h1>O‘qituvchilar</h1><p>Teacher roli, sinflar va o‘quvchilar soni.</p></div><a href="{% url 'control_panel:users' %}?role=teacher" class="btn btn-ghost btn-sm">Foydalanuvchilarda ochish</a></div>
+<div class="glass-card panel-card"><div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>Username</th><th>Email</th><th>Sinflar</th><th>O‘quvchilar</th><th>Holat</th></tr></thead><tbody>
+{% for teacher in teachers %}<tr><td><strong>{{ teacher.username }}</strong><br><span class="small-meta">{{ teacher.get_full_name|default:"—" }}</span></td><td>{{ teacher.email }}</td><td>{{ teacher.class_total }}</td><td>{{ teacher.student_total }}</td><td>{% if teacher.is_active %}<span class="badge green">Faol</span>{% else %}<span class="badge red">Faol emas</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="small-meta">O‘qituvchilar yo‘q.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -36,6 +36,10 @@
 - Template autoescaping plus sanitised Markdown (`bleach`) and plain-text chat construction.
 - Avatar file extension/type/size validation.
 - OAuth state validation and PKCE handled by django-allauth; login starts with a CSRF-protected POST, only `openid email profile` is requested, and Google access/refresh tokens are not stored. Administrator accounts cannot be silently auto-linked.
+- Presence admin WebSocket is staff-only, guest IDs are validated and only sanitized username/avatar metadata is exposed. Stale presence expires after 30 seconds.
+- Teacher classes are filtered by `teacher_uuid`; students can access only their own memberships. Teacher pages never expose email, IP, OAuth tokens or other students' grades.
+- Backups are written only under a private `BACKUP_ROOT`, never public media/static; `.env` is excluded, checksums are recorded and optional Fernet encryption uses a key outside the archive. There is no web restore endpoint.
+- PWA service worker excludes auth, admin, teacher, dashboard, profile, chat, API, media, notification, certificate, settings, search and health paths from Cache Storage.
 
 ### Database
 

@@ -1,17 +1,136 @@
 {% extends "control_panel/base.html" %}
 {% load i18n virus_ui %}
-{% block panel_title %}Monitoring{% endblock %}
+{% block panel_title %}Server monitoring{% endblock %}
 {% block panel_content %}
-<div class="panel-head"><div><h1>{% trans "Database monitoring" %}</h1><p>{% trans "Strict health, Redis va so‘nggi snapshotlar." %}</p></div><form method="post" action="{% url 'control_panel:health_refresh' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% icon "refresh" 14 %} Refresh</button></form></div>
+<div class="panel-head">
+    <div>
+        <h1>{% trans "Server monitoring" %}</h1>
+        <p>{% trans "Resurslar, servislar, database latency va HTTP statistikasi." %}</p>
+    </div>
+    <form method="post" action="{% url 'control_panel:health_refresh' %}">
+        {% csrf_token %}
+        <button class="btn btn-ghost btn-sm" type="submit">{% icon "refresh" 14 %} {% trans "Yangilash" %}</button>
+    </form>
+</div>
+
+{% if not metrics.host_available %}
+<div class="alert info" style="margin-bottom:1rem;">
+    {% icon "info" 17 %}
+    <div>{% trans "Host monitoring ma'lumoti mavjud emas. Ko'rsatkichlar application/container doirasida; host qiymatlari taxmin qilinmaydi." %}</div>
+</div>
+{% endif %}
+
 <div class="panel-stat-grid">
-    <div class="glass-card panel-stat"><div class="label">TiDB — main</div><div class="value" style="font-size:1.2rem;"><span class="status-pill {{ snapshot.databases.default }}">{{ snapshot.databases.default|upper }}</span></div></div>
-    <div class="glass-card panel-stat"><div class="label">Neon — auth</div><div class="value" style="font-size:1.2rem;"><span class="status-pill {{ snapshot.databases.auth }}">{{ snapshot.databases.auth|upper }}</span></div></div>
-    <div class="glass-card panel-stat"><div class="label">Redis</div><div class="value" style="font-size:1.2rem;"><span class="status-pill {{ redis_status }}">{{ redis_status|upper }}</span></div></div>
-    <div class="glass-card panel-stat"><div class="label">{% trans "Strict mode" %}</div><div class="value" style="font-size:1.2rem;"><span class="status-pill up">ENABLED</span></div><div class="small-meta">503 if either DB fails</div></div>
+    <div class="glass-card panel-stat">
+        <div class="icon">{% icon "cpu" 17 %}</div>
+        <div class="value">{{ metrics.cpu }}%</div>
+        <div class="label">CPU</div>
+        <div class="metric-bar"><span data-monitor-fill="cpu" style="width:{{ metrics.cpu }}%;"></span></div>
+    </div>
+    <div class="glass-card panel-stat">
+        <div class="icon">{% icon "activity" 17 %}</div>
+        <div class="value">{{ metrics.memory }}%</div>
+        <div class="label">RAM</div>
+        <div class="metric-bar"><span data-monitor-fill="memory" style="width:{{ metrics.memory }}%;"></span></div>
+    </div>
+    <div class="glass-card panel-stat">
+        <div class="icon">{% icon "database" 17 %}</div>
+        <div class="value">{{ metrics.disk }}%</div>
+        <div class="label">Disk</div>
+        <div class="metric-bar"><span data-monitor-fill="disk" style="width:{{ metrics.disk }}%;"></span></div>
+    </div>
+    <div class="glass-card panel-stat">
+        <div class="icon">{% icon "clock" 17 %}</div>
+        <div class="value" style="font-size:1.1rem;">{{ metrics.app_uptime_human }}</div>
+        <div class="label">{% trans "Application uptime" %}</div>
+        <div class="small-meta">Host: {{ metrics.host_uptime_human }}</div>
+    </div>
 </div>
+
 <div class="panel-grid-2 mt-2">
-    <div class="glass-card panel-card"><h2>{% icon "database" 16 %} {% trans "Health snapshotlar" %}</h2><div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>{% trans "Vaqt" %}</th><th>Main</th><th>Auth</th><th>Redis</th><th>Status</th></tr></thead><tbody>{% for row in snapshots %}<tr><td class="small-meta">{{ row.checked_at|date:"d.m H:i:s" }}</td><td>{{ row.main_db }}</td><td>{{ row.auth_db }}</td><td>{{ row.redis }}</td><td>{% if row.is_operational %}<span class="badge green">OK</span>{% else %}<span class="badge red">DOWN</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="small-meta">{% trans "Snapshotlar yo‘q. Celery beat taskni yoqing." %}</td></tr>{% endfor %}</tbody></table></div></div>
-    <div class="glass-card panel-card"><h2>{% icon "alert-triangle" 16 %} {% trans "Error events" %}</h2>{% for error in errors %}<div class="health-row"><span><strong style="font-size:.7rem;">{{ error.exception_type }}</strong><br><span class="small-meta">{{ error.path|truncatechars:55 }}</span></span><span class="small-meta">{{ error.created_at|date:"d.m H:i" }}</span></div>{% empty %}<p class="small-meta">Xatolar yo‘q.</p>{% endfor %}</div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "activity" 16 %} {% trans "Resurs tarixi" %}</h2>
+        <p class="small-meta">{% trans "CPU, RAM va diskning 1 soatlik ko'rinishi." %}</p>
+        <div class="monitor-chart">
+            {% for point in metrics.history.hour %}
+            <div class="monitor-col">
+                <div class="monitor-bar cpu" style="height:{{ point.cpu }}%;" title="CPU {{ point.cpu }}%"></div>
+                <div class="monitor-bar memory" style="height:{{ point.memory }}%;" title="RAM {{ point.memory }}%"></div>
+                <div class="monitor-bar disk" style="height:{{ point.disk }}%;" title="Disk {{ point.disk }}%"></div>
+                <span>{{ point.label }}</span>
+            </div>
+            {% empty %}<p class="small-meta">{% trans "Tarix hali yig'ilmagan." %}</p>{% endfor %}
+        </div>
+        <div class="flex gap-2 mt-2 small-meta"><span><i class="legend-dot cpu"></i> CPU</span><span><i class="legend-dot memory"></i> RAM</span><span><i class="legend-dot disk"></i> Disk</span></div>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "server" 16 %} {% trans "Servis holati" %}</h2>
+        <div class="health-row"><span>Django ASGI</span><span class="status-pill {{ metrics.django }}">{{ metrics.django|upper }}</span></div>
+        <div class="health-row"><span>Redis</span><span class="status-pill {{ metrics.redis }}">{{ metrics.redis|upper }}</span></div>
+        <div class="health-row"><span>Celery Worker</span><span class="status-pill {{ metrics.celery_worker }}">{{ metrics.celery_worker|upper }}</span></div>
+        <div class="health-row"><span>Celery Beat</span><span class="status-pill {{ metrics.celery_beat }}">{{ metrics.celery_beat|upper }}</span></div>
+        <div class="health-row"><span>TiDB latency</span><span>{% if metrics.main_db_latency is not None %}{{ metrics.main_db_latency }} ms{% else %}<span class="status-pill unavailable">N/A</span>{% endif %}</span></div>
+        <div class="health-row"><span>Neon latency</span><span>{% if metrics.auth_db_latency is not None %}{{ metrics.auth_db_latency }} ms{% else %}<span class="status-pill unavailable">N/A</span>{% endif %}</span></div>
+        <div class="health-row"><span>{% trans "Load average" %}</span><span class="mono">{{ metrics.load_1|default:"—" }} / {{ metrics.load_5|default:"—" }} / {{ metrics.load_15|default:"—" }}</span></div>
+        <div class="health-row"><span>{% trans "App RSS" %}</span><span>{{ metrics.app_rss_mb }} MB</span></div>
+        <div class="health-row"><span>{% trans "Oxirgi tekshiruv" %}</span><span class="small-meta" data-monitor-checked>{{ metrics.checked_at }}</span></div>
+    </div>
 </div>
-<div class="glass-card panel-card mt-2"><h2>{% icon "shield" 16 %} {% trans "Health endpointlar" %}</h2><div class="flex gap-2" style="flex-wrap:wrap;"><a href="{% url 'control_panel:database_maintenance' %}" class="btn btn-primary btn-sm">Database Maintenance</a><a href="{% url 'core:health' %}" target="_blank" class="mono small-meta">/health/</a><a href="{% url 'core:health_live' %}" target="_blank" class="mono small-meta">/health/live/</a><a href="{% url 'core:health_ready' %}" target="_blank" class="mono small-meta">/health/ready/</a></div></div>
+
+<div class="panel-grid-2 mt-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "globe" 16 %} HTTP</h2>
+        <div class="health-row"><span>{% trans "So'nggi 7 kunlik request" %}</span><span>{{ metrics.http.requests }}</span></div>
+        <div class="health-row"><span>4xx / 5xx</span><span><span class="badge amber">{{ metrics.http.4xx }}</span> <span class="badge red">{{ metrics.http.5xx }}</span></span></div>
+        <div class="health-row"><span>{% trans "O'rtacha response" %}</span><span>{{ metrics.http.avg_ms }} ms</span></div>
+        <div class="health-row"><span>{% trans "24 soatlik xatolar" %}</span><span>{{ metrics.errors_24h }} / 5xx: {{ metrics.errors_5xx }}</span></div>
+        <div class="health-row"><span>{% trans "Oxirgi backup" %}</span><span>{% if metrics.backup %}{{ metrics.backup.status }} · {{ metrics.backup.started_at|slice:":19" }}{% else %}<span class="small-meta">{% trans "Backup tarixi yo'q" %}</span>{% endif %}</span></div>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "alert-triangle" 16 %} {% trans "So'nggi application xatolari" %}</h2>
+        {% for error in errors %}<div class="health-row"><span><strong style="font-size:.7rem;">{{ error.exception_type }}</strong><br><span class="small-meta">{{ error.path|truncatechars:55 }}</span></span><span class="small-meta">{{ error.created_at|date:"d.m H:i" }}</span></div>{% empty %}<p class="small-meta">{% trans "Xatoliklar yo'q." %}</p>{% endfor %}
+    </div>
+</div>
+
+<div class="panel-grid-2 mt-2">
+    <div class="glass-card panel-card">
+        <h2>{% icon "bar-chart" 16 %} {% trans "24 soatlik tarix" %}</h2>
+        <div class="monitor-chart">
+            {% for point in metrics.history.day %}
+            <div class="monitor-col"><div class="monitor-bar cpu" style="height:{{ point.cpu }}%;" title="CPU {{ point.cpu }}%"></div><span>{{ point.label }}</span></div>
+            {% empty %}<p class="small-meta">{% trans "Tarix hali yig'ilmagan." %}</p>{% endfor %}
+        </div>
+    </div>
+    <div class="glass-card panel-card">
+        <h2>{% icon "database" 16 %} {% trans "Health snapshotlar" %}</h2>
+        <div class="table-wrap" style="border:0;"><table class="data-table"><thead><tr><th>{% trans "Vaqt" %}</th><th>Main</th><th>Auth</th><th>Redis</th><th>Status</th></tr></thead><tbody>{% for row in snapshots %}<tr><td class="small-meta">{{ row.checked_at|date:"d.m H:i:s" }}</td><td>{{ row.main_db }}</td><td>{{ row.auth_db }}</td><td>{{ row.redis }}</td><td>{% if row.is_operational %}<span class="badge green">OK</span>{% else %}<span class="badge red">DOWN</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="small-meta">{% trans "Snapshotlar yo'q." %}</td></tr>{% endfor %}</tbody></table></div>
+        <a href="{% url 'control_panel:database_maintenance' %}" class="btn btn-ghost btn-sm mt-2">{% trans "Database maintenance" %}</a>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ block.super }}
+<script nonce="{{ csp_nonce }}">
+(() => {
+    const panel = document.querySelector("[data-monitor-fill]");
+    if (!panel || !("fetch" in window)) return;
+    const update = (data) => {
+        ["cpu", "memory", "disk"].forEach((key) => {
+            const text = document.querySelector(`[data-monitor-fill="${key}"]`)?.closest(".panel-stat")?.querySelector(".value");
+            if (text) text.textContent = `${data[key]}%`;
+            document.querySelectorAll(`[data-monitor-fill="${key}"]`).forEach((el) => { el.style.width = `${data[key]}%`; });
+        });
+        const checked = document.querySelector("[data-monitor-checked]");
+        if (checked) checked.textContent = data.checked_at || "";
+    };
+    const poll = () => {
+        if (document.hidden) return;
+        fetch("{% url 'control_panel:monitoring_metrics' %}", { credentials: "same-origin", headers: { "Accept": "application/json" } })
+            .then((response) => response.ok ? response.json() : null)
+            .then((data) => { if (data) update(data); })
+            .catch(() => {});
+    };
+    window.setInterval(poll, 30000);
+})();
+</script>
 {% endblock %}

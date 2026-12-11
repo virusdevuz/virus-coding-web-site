@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{{ class_group.name }} — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1000px;">
+    <div class="breadcrumbs"><a href="{% url 'classrooms:student_classes' %}">Mening sinflarim</a> {% icon "chevron-right" 12 %}<span>{{ class_group.name }}</span></div>
+    <h1 style="font-size:1.8rem;margin:.5rem 0;">{{ class_group.name }}</h1>
+    <p class="text-muted" style="font-size:.8rem;">{{ class_group.description }}</p>
+    <div class="glass-card panel-card mt-2"><h2>{% icon "file-text" 16 %} Topshiriqlar</h2>
+        {% for assignment in assignments %}
+        <div class="health-row"><span><strong style="font-size:.78rem;">{{ assignment.title }}</strong><br><span class="small-meta">{{ assignment.get_kind_display }} · {{ assignment.target_label }}{% if assignment.due_at %} · {{ assignment.due_at|date:"d.m.Y H:i" }}{% endif %}</span></span><a href="{% url 'classrooms:student_assignment' assignment.pk %}" class="btn btn-ghost btn-sm">{% if submissions|get_item:assignment.pk %}Ko‘rish{% else %}Boshlash{% endif %}</a></div>
+        {% empty %}<p class="small-meta">Hozircha topshiriq yo‘q.</p>{% endfor %}
+    </div>
+    <div class="glass-card panel-card mt-2"><h2>{% icon "bell" 16 %} E’lonlar</h2>{% for item in announcements %}<div class="health-row"><span><strong style="font-size:.75rem;">{{ item.title }}</strong><br><span class="small-meta">{{ item.body|truncatechars:150 }}</span></span><span class="small-meta">{{ item.created_at|date:"d.m H:i" }}</span></div>{% empty %}<p class="small-meta">E’lon yo‘q.</p>{% endfor %}</div>
+</div>
+{% endblock %}

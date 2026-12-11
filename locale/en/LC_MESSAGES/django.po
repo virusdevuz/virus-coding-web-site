@@ -292,12 +292,12 @@ msgstr "Permanently delete account"
 
 msgid ""
 "Bu amalni ortga qaytarish mumkin emas. Profil, sessiyalar, progress, "
-"sertifikatlar va shaxsiy ma’lumotlar o‘chiriladi; ommaviy javoblaringiz "
-"anonimlashtiriladi."
+"sertifikatlar, chat xabarlari va shaxsiy ma’lumotlar o‘chiriladi; ommaviy "
+"javoblaringiz anonimlashtiriladi."
 msgstr ""
 "This action cannot be undone. Your profile, sessions, progress, "
-"certificates, and personal data will be deleted; your public answers will be"
-" anonymized."
+"certificates, chat messages, and personal data will be deleted; your public "
+"answers will be anonymized."
 
 msgid "Tasdiqlash uchun DELETE yozing"
 msgstr "Type DELETE to confirm"
@@ -5023,3 +5023,171 @@ msgstr "Guest"
 
 msgid "Hozircha onlayn foydalanuvchi yo'q."
 msgstr "No users are online yet."
+
+msgid "Bugungi unikal"
+msgstr "Unique today"
+
+msgid "Eng yuqori bir vaqtda"
+msgstr "Peak concurrent"
+
+msgid "Username bo'yicha qidirish"
+msgstr "Search by username"
+
+msgid "Monitoring mavjud emas"
+msgstr "Monitoring unavailable"
+
+msgid "Monitoring mavjud emas."
+msgstr "Monitoring is unavailable."
+
+msgid "24 soatlik tarix"
+msgstr "24-hour history"
+
+msgid "24 soatlik xatolar"
+msgstr "Errors in 24h"
+
+msgid "App RSS"
+msgstr "App RSS"
+
+msgid "Application uptime"
+msgstr "Application uptime"
+
+msgid ""
+"Backup arxivlari BACKUP_ROOT ichida saqlanadi; static yoki public media "
+"ichiga yozilmaydi. Restore faqat CLI orqali, alohida tasdiq bilan."
+msgstr ""
+"Backup archives live under BACKUP_ROOT, never public media/static. Restore "
+"is CLI-only with explicit approval."
+
+msgid "Backup boshqaruvi"
+msgstr "Backup management"
+
+msgid "Backup plani"
+msgstr "Backup plan"
+
+msgid "Backup tarixi"
+msgstr "Backup history"
+
+msgid "Backup tarixi bo'sh."
+msgstr "Backup history is empty."
+
+msgid "Backup tarixi yo'q"
+msgstr "No backup history"
+
+msgid "Bo'sh disk"
+msgstr "Free disk"
+
+msgid "CPU, RAM va diskning 1 soatlik ko'rinishi."
+msgstr "CPU, RAM and disk for the last hour."
+
+msgid "Config fayllar"
+msgstr "Config files"
+
+msgid "Database dump"
+msgstr "Database dump"
+
+msgid "Database maintenance"
+msgstr "Database maintenance"
+
+msgid "Davomiylik"
+msgstr "Duration"
+
+msgid "Fayl"
+msgstr "File"
+
+msgid "Haftalik"
+msgstr "Weekly"
+
+msgid "Hajm"
+msgstr "Size"
+
+msgid "Hali backup yaratilmagan."
+msgstr "No backup has been created yet."
+
+msgid ""
+"Host monitoring ma'lumoti mavjud emas. Ko'rsatkichlar application/container "
+"doirasida; host qiymatlari taxmin qilinmaydi."
+msgstr ""
+"Host monitoring data is unavailable. Metrics cover the "
+"application/container; host values are not guessed."
+
+msgid "Ilovani o'rnatish"
+msgstr "Install app"
+
+msgid "Kunlik"
+msgstr "Daily"
+
+msgid "Load average"
+msgstr "Load average"
+
+msgid "O'rtacha response"
+msgstr "Average response"
+
+msgid "Oxirgi backup"
+msgstr "Last backup"
+
+msgid "Oxirgi tekshiruv"
+msgstr "Last check"
+
+msgid "Oylik"
+msgstr "Monthly"
+
+msgid "Private backup arxivlari, checksum, retention va oxirgi natijalar."
+msgstr "Private backup archives, checksums, retention and latest results."
+
+msgid "Private media"
+msgstr "Private media"
+
+msgid "Public media"
+msgstr "Public media"
+
+msgid ""
+"Qiymatlar BACKUP_DAILY_RETENTION, BACKUP_WEEKLY_RETENTION va "
+"BACKUP_MONTHLY_RETENTION environment o'zgaruvchilari orqali boshqariladi."
+msgstr ""
+"Values are controlled by BACKUP_DAILY_RETENTION, BACKUP_WEEKLY_RETENTION and"
+" BACKUP_MONTHLY_RETENTION."
+
+msgid "Qo'lda backup"
+msgstr "Manual backup"
+
+msgid "Resurs tarixi"
+msgstr "Resource history"
+
+msgid "Resurslar, servislar, database latency va HTTP statistikasi."
+msgstr "Resources, services, database latency and HTTP statistics."
+
+msgid "Retention (kun/hafta/oy)"
+msgstr "Retention (day/week/month)"
+
+msgid "Retention siyosati"
+msgstr "Retention policy"
+
+msgid "Server monitoring"
+msgstr "Server monitoring"
+
+msgid "Servis holati"
+msgstr "Service status"
+
+msgid "Shifrlash"
+msgstr "Encryption"
+
+msgid "Snapshotlar yo'q."
+msgstr "No snapshots yet."
+
+msgid "So'nggi 7 kunlik request"
+msgstr "Requests in the last 7 days"
+
+msgid "So'nggi application xatolari"
+msgstr "Recent application errors"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Tarix hali yig'ilmagan."
+msgstr "History has not been collected yet."
+
+msgid "Turi"
+msgstr "Type"
+
+msgid "Xatoliklar yo'q."
+msgstr "No errors."

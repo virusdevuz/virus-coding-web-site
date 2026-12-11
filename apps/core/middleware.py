@@ -66,6 +66,8 @@ class ManualMaintenanceMiddleware:
         "/favicon.",
         "/robots.txt",
         "/sitemap.xml",
+        "/service-worker.js",
+        "/offline/",
         "/control-panel/",
         "/django-admin/",
         "/auth/",
@@ -78,9 +80,14 @@ class ManualMaintenanceMiddleware:
         if request.path.startswith(self.EXEMPT_PREFIXES):
             return self.get_response(request)
         try:
-            from .models import SiteSettings
+            from django.core.cache import cache
 
-            site = SiteSettings.load()
+            site = cache.get("site-settings")
+            if site is None:
+                from .models import SiteSettings
+
+                site = SiteSettings.load()
+                cache.set("site-settings", site, 30)
         except Exception:  # noqa: BLE001
             return self.get_response(request)
         if not site.maintenance_active:

@@ -415,6 +415,27 @@
     }
   });
 
+  document.querySelectorAll("[data-mute-countdown]").forEach((el) => {
+    const until = new Date(el.dataset.muteUntil).getTime();
+    if (Number.isNaN(until)) return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.floor((until - Date.now()) / 1000));
+      if (remaining <= 0) {
+        el.textContent = "0:00";
+        window.location.reload();
+        return;
+      }
+      const hours = Math.floor(remaining / 3600);
+      const minutes = Math.floor((remaining % 3600) / 60);
+      const seconds = remaining % 60;
+      el.textContent = hours
+        ? `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
+        : `${minutes}:${String(seconds).padStart(2, "0")}`;
+    };
+    tick();
+    window.setInterval(tick, 1000);
+  });
+
   /* ----------------------------------------------------------- Notifications */
   const notificationSocketUrl = body.dataset.notificationsWs;
   if (body.dataset.authenticated === "true" && notificationSocketUrl && "WebSocket" in window) {
@@ -536,5 +557,59 @@
     };
     textarea.addEventListener("input", grow);
     grow();
+  });
+
+  /* ------------------------------------------------------------------- PWA */
+  const installButton = document.querySelector("[data-install-app]");
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    if (installButton) installButton.hidden = false;
+  });
+  installButton?.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    try {
+      await installPrompt.userChoice;
+    } catch {
+      /* noop */
+    }
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    if (installButton) installButton.hidden = true;
+  });
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/service-worker.js", { scope: "/" }).then((registration) => {
+        registration.addEventListener("updatefound", () => {
+          const worker = registration.installing;
+          if (!worker) return;
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              worker.postMessage({ type: "SKIP_WAITING" });
+            }
+          });
+        });
+      }).catch(() => {});
+    });
+  }
+  document.querySelectorAll('a[href*="/auth/logout/"], form[action*="/auth/logout/"]').forEach((element) => {
+    element.addEventListener("click", () => {
+      navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_PRIVATE_CACHES" });
+    });
+    if (element.tagName === "FORM") {
+      element.addEventListener("submit", () => {
+        navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_PRIVATE_CACHES" });
+      });
+    }
   });
 })();
