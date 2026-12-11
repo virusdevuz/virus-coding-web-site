@@ -208,7 +208,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.
 - [x] Long English/Russian header breakpoint behavior.
-- [x] Both `.po` catalogs (English and Russian) compiled with 1,509 entries and no empty msgstr.
+- [x] Both `.po` catalogs (English and Russian) compiled with 1,517 entries and no empty msgstr.
 - [x] Monaco code render + JavaScript execution.
 - [x] HTML preview inline script under sandbox + CSP nonce.
 - [x] Settings POST persisted to the database.
