@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}Davomat — {{ class_group.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:980px;">
+    <div class="breadcrumbs"><a href="{% url 'classrooms:teacher_dashboard' %}">O‘qituvchi kabineti</a> {% icon "chevron-right" 12 %}<a href="{% url 'classrooms:teacher_class_detail' class_group.pk %}">{{ class_group.name }}</a> {% icon "chevron-right" 12 %}<span>Davomat</span></div>
+    <div class="flex-between mb-2" style="flex-wrap:wrap;gap:.7rem;">
+        <div><h1 style="font-size:1.7rem;margin:0;">Davomat</h1><p class="small-meta">{{ class_group.name }} · {{ day|date:"d.m.Y" }}</p></div>
+        <form method="get" class="flex gap-1"><input class="glass-input" type="date" name="date" value="{{ day|date:'Y-m-d' }}" aria-label="Sana"><button class="btn btn-ghost btn-sm" type="submit">Ko‘rish</button></form>
+    </div>
+    <form method="post" class="glass-panel" style="padding:1rem;">
+        {% csrf_token %}<input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>O‘quvchi</th><th>Holat</th><th>Izoh</th></tr></thead><tbody>
+        {% for member in members %}
+        {% with item=existing|get_item:member.student_uuid %}
+        <tr><td><strong style="font-size:.75rem;">{{ member.student_username }}</strong></td><td><select class="glass-input glass-select" name="status_{{ member.student_uuid }}" aria-label="{{ member.student_username }} holati">{% for value,label in statuses %}<option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td><td><input class="glass-input" name="note_{{ member.student_uuid }}" value="{{ item.note|default:'' }}" maxlength="300" placeholder="Izoh" aria-label="{{ member.student_username }} izohi"></td></tr>
+        {% endwith %}
+        {% empty %}<tr><td colspan="3"><div class="empty-state">O‘quvchi yo‘q.</div></td></tr>{% endfor %}
+        </tbody></table></div>
+        <button class="btn btn-primary btn-sm mt-2" type="submit">Davomatni saqlash</button>
+    </form>
+</div>
+{% endblock %}

@@ -13,8 +13,15 @@ class VirusLocaleMiddleware(LocaleMiddleware):
     """
 
     def process_request(self, request):
-        cookie_language = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
         supported = dict(settings.LANGUAGES)
+        query_language = (request.GET.get("lang") or "").strip()
+        if query_language in supported:
+            translation.activate(query_language)
+            request.LANGUAGE_CODE = query_language
+            request.detected_language = None
+            return
+
+        cookie_language = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
         if cookie_language in supported:
             request.detected_language = None
             return super().process_request(request)

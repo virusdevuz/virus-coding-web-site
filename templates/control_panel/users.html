@@ -11,12 +11,20 @@
     </form>
     <div class="small-meta">{% trans "Faqat saytga ro‘yxatdan o‘tgan foydalanuvchilar ko‘rsatiladi." %}</div>
 </div>
+{% if can_manage_users %}
+<form method="post" action="{% url 'control_panel:bulk_user_action' %}" id="bulk-users-form" class="flex gap-1 mb-2" style="flex-wrap:wrap;">
+    {% csrf_token %}
+    <select name="action" class="glass-input glass-select" style="max-width:190px;" aria-label="Bulk amal"><option value="deactivate">{% trans "Tanlanganlarni bloklash" %}</option><option value="activate">{% trans "Tanlanganlarni faollashtirish" %}</option></select>
+    <button class="btn btn-ghost btn-sm" type="submit">{% trans "Qo‘llash" %}</button>
+</form>
+{% endif %}
 <div class="glass-panel table-wrap">
     <table class="data-table">
-        <thead><tr><th>{% trans "Foydalanuvchi" %}</th><th>{% trans "Tug‘ilgan sana" %}</th><th>Email</th><th>{% trans "Jins" %}</th><th>{% trans "Huquq" %}</th><th>{% trans "Holat" %}</th><th>{% trans "Amallar" %}</th></tr></thead>
+        <thead><tr>{% if can_manage_users %}<th><span class="sr-only">{% trans "Tanlash" %}</span></th>{% endif %}<th>{% trans "Foydalanuvchi" %}</th><th>{% trans "Tug‘ilgan sana" %}</th><th>Email</th><th>{% trans "Jins" %}</th><th>{% trans "Huquq" %}</th><th>{% trans "Holat" %}</th><th>{% trans "Amallar" %}</th></tr></thead>
         <tbody>
         {% for account in users %}
         <tr>
+            {% if can_manage_users %}<td>{% if not account.is_superuser %}<input type="checkbox" name="selected" value="{{ account.pk }}" form="bulk-users-form" aria-label="{{ account.username }}">{% endif %}</td>{% endif %}
             <td><div class="user-cell">{% include "partials/avatar.html" with avatar_url=account.avatar_url name=account.username size="sm" %}<div class="info"><strong><a href="{% url 'dashboard:profile' account.username %}">{{ account.get_full_name|default:account.username }}</a></strong><small>@{{ account.username }}</small></div></div></td>
             <td class="small-meta">{{ account.profile.date_of_birth|date:"d.m.Y"|default:"—" }}</td>
             <td class="small-meta">{{ account.email }}</td>

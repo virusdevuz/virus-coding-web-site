@@ -12,7 +12,14 @@ from apps.lessons.services import get_or_create_progress, is_lesson_unlocked
 from apps.translations.content import apply_translations, localize_quiz
 
 from .models import Quiz, QuizAttempt
-from .services import QuizError, attempt_questions, grade_attempt, start_attempt
+from .services import (
+    QuizError,
+    attempt_questions,
+    due_review_items,
+    grade_attempt,
+    schedule_review_items,
+    start_attempt,
+)
 
 
 def _lesson_quiz(course_slug, lesson_slug):
@@ -30,6 +37,51 @@ def _lesson_quiz(course_slug, lesson_slug):
     if not quiz:
         raise Http404("Test topilmadi.")
     return quiz
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def review_queue(request):
+    from django.utils import timezone
+
+    from .models import ReviewItem
+
+    if request.method == "POST":
+        item = (
+            ReviewItem.objects.filter(
+                pk=request.POST.get("item_id"),
+                user_uuid=request.user.uuid,
+            )
+            .select_related("question")
+            .first()
+        )
+        if not item:
+            messages.error(request, _("Takrorlash savoli topilmadi."))
+            return redirect("quizzes:review")
+        selected_id = request.POST.get("answer_id") or ""
+        correct = item.question.answers.filter(pk=selected_id, is_correct=True).exists() if selected_id else False
+        schedule_review_items(
+            request.user.uuid,
+            [{"question": item.question, "is_correct": correct}],
+            now=timezone.now(),
+        )
+        if correct:
+            messages.success(request, _("To‘g‘ri! Keyingi takrorlash uzoqroq muddatga belgilandi."))
+        else:
+            messages.warning(request, _("Noto‘g‘ri. Bu savol ertaga yana takrorlanadi."))
+        return redirect("quizzes:review")
+
+    items = list(due_review_items(request.user.uuid)[:20])
+    language_code = request.LANGUAGE_CODE
+    rows = []
+    for item in items:
+        question = item.question
+        apply_translations(question, ["text", "explanation"], language_code)
+        answers = list(question.answers.all())
+        for answer in answers:
+            apply_translations(answer, ["text"], language_code)
+        rows.append({"item": item, "question": question, "answers": answers})
+    return render(request, "quizzes/review.html", {"rows": rows})
 
 
 @login_required

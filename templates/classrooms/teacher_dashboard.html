@@ -5,7 +5,7 @@
 <div class="container" style="padding:2rem 0 5rem;max-width:1150px;">
     <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
         <div><span class="eyebrow">Teacher</span><h1 style="font-size:1.9rem;margin:0;">O‘qituvchi kabineti</h1><p class="text-muted" style="font-size:.8rem;margin:.35rem 0 0;">Sinflar, topshiriqlar va o‘quvchilar progressi.</p></div>
-        <div class="btn-group"><a href="{% url 'teacher:dashboard' %}" class="btn btn-ghost">Kurslarim</a><a href="{% url 'classrooms:teacher_class_create' %}" class="btn btn-primary">{% icon "plus" 15 %} Yangi sinf</a></div>
+        <div class="btn-group"><a href="{% url 'classrooms:teacher_templates' %}" class="btn btn-ghost">Shablonlar</a><a href="{% url 'teacher:dashboard' %}" class="btn btn-ghost">Kurslarim</a><a href="{% url 'classrooms:teacher_class_create' %}" class="btn btn-primary">{% icon "plus" 15 %} Yangi sinf</a></div>
     </div>
     <div class="panel-stat-grid">
         <div class="glass-card panel-stat"><div class="icon">{% icon "users" 17 %}</div><div class="value">{{ classes|length }}</div><div class="label">Sinflar</div></div>

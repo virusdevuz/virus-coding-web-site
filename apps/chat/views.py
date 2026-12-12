@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db.models import Count, Q
-from django.http import Http404, JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -15,6 +15,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.utils.translation import gettext as _
 
 from apps.core.models import Report
+from apps.core.reports import ReportError, create_report
 from apps.core.services import sanitize_plain_text
 
 from .models import (
@@ -22,6 +23,7 @@ from .models import (
     ChatMembership,
     ChatRoom,
     Message,
+    MessageAttachment,
     MessageReaction,
     MessageRequest,
 )
@@ -39,6 +41,7 @@ from .services import (
     message_payload,
     respond_message_request,
     room_for_slug,
+    send_attachment_message,
     send_message,
     send_message_request,
     toggle_reaction,
@@ -113,7 +116,7 @@ def room_detail(request, room_uuid):
         membership.mute_reason = ""
         membership.save(update_fields=["muted_until", "mute_reason", "updated_at"])
     query = request.GET.get("q", "").strip()
-    messages_qs = room.messages.select_related("reply_to").prefetch_related("reactions")
+    messages_qs = room.messages.select_related("reply_to").prefetch_related("reactions", "attachments")
     if query:
         messages_qs = messages_qs.filter(content__icontains=query, is_deleted=False).order_by("-created_at")[:80]
         messages_qs = reversed(list(messages_qs))
@@ -206,6 +209,51 @@ def send_message_http(request, room_uuid):
     except ChatError as exc:
         messages.error(request, _(str(exc)))
     return redirect("chat:room", room_uuid=room.pk)
+
+
+@login_required
+@require_POST
+def send_attachment_view(request, room_uuid):
+    room = _get_room_or_404(room_uuid)
+    _can_access(request.user, room)
+    reply_to = None
+    if request.POST.get("reply_to"):
+        reply_to = Message.objects.filter(pk=request.POST.get("reply_to"), room=room).first()
+    try:
+        message = send_attachment_message(
+            request.user,
+            room,
+            request.FILES.get("attachment"),
+            content=request.POST.get("content", ""),
+            reply_to=reply_to,
+        )
+        broadcast_room_event(
+            room.pk,
+            {"type": "chat.message", "payload": message_payload(message, viewer_uuid=None)},
+        )
+        messages.success(request, _("Fayl yuborildi."))
+    except ChatError as exc:
+        messages.error(request, _(str(exc)))
+    return redirect("chat:room", room_uuid=room.pk)
+
+
+@login_required
+@require_GET
+def attachment_download(request, attachment_id):
+    attachment = get_object_or_404(
+        MessageAttachment.objects.select_related("message", "message__room"),
+        pk=attachment_id,
+    )
+    _can_access(request.user, attachment.message.room)
+    response = FileResponse(
+        attachment.file.open("rb"),
+        as_attachment=True,
+        filename=attachment.original_name,
+        content_type="application/octet-stream",
+    )
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @login_required
@@ -372,15 +420,17 @@ def report_message(request, message_id):
     reason = request.POST.get("reason", Report.Reason.SPAM)
     if reason not in dict(Report.Reason.choices):
         reason = Report.Reason.OTHER
-    Report.objects.create(
-        reporter_uuid=request.user.uuid,
-        reporter_username=request.user.username,
-        target_type=Report.TargetType.MESSAGE,
-        severity=Report.severity_for_reason(reason),
-        target_uuid=message.pk,
-        reason=reason,
-        details=sanitize_plain_text(request.POST.get("details", ""))[:2000],
-    )
+    try:
+        create_report(
+            reporter=request.user,
+            target_type=Report.TargetType.MESSAGE,
+            target_uuid=message.pk,
+            reason=reason,
+            details=sanitize_plain_text(request.POST.get("details", ""))[:2000],
+        )
+    except ReportError as exc:
+        messages.error(request, _(str(exc)))
+        return redirect("chat:room", room_uuid=message.room_id)
     messages.success(request, _("Xabar moderatsiyaga yuborildi."))
     return redirect("chat:room", room_uuid=message.room_id)
 

@@ -6,6 +6,7 @@ from django.utils import translation
 
 from . import seo
 from .announcements import for_request as announcements_for_request
+from .reports import SITE_REPORT_UUID
 
 
 def _safe_announcements(request):
@@ -58,6 +59,17 @@ def site_context(request):
         unread_notifications = unread_count(request.user.uuid)
 
     current_language = translation.get_language() or settings.LANGUAGE_CODE
+    alternates = []
+    for language_code, _language_name in settings.LANGUAGES:
+        params = request.GET.copy()
+        params["lang"] = language_code
+        alternates.append((language_code, f"{seo.absolute_url(request.path)}?{params.urlencode()}"))
+    default_params = request.GET.copy()
+    default_params.pop("lang", None)
+    default_url = seo.absolute_url(request.path)
+    if default_params:
+        default_url = f"{default_url}?{default_params.urlencode()}"
+    alternates.append(("x-default", default_url))
     if user_xp and getattr(user_xp, "rank", None):
         from apps.translations.content import apply_translations
 
@@ -88,7 +100,9 @@ def site_context(request):
         ),
         "seo_site_name": site.site_name if site else "Virus-Coding",
         "seo_locale": {"uz": "uz_UZ", "en": "en_US", "ru": "ru_RU"}.get(current_language, "uz_UZ"),
+        "seo_alternates": alternates,
         "seo_json_ld": seo.default_json_ld(),
+        "site_report_uuid": SITE_REPORT_UUID,
         "active_announcements": _safe_announcements(request),
         "available_languages": settings.LANGUAGES,
         "current_language": current_language,

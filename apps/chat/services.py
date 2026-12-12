@@ -6,6 +6,7 @@ import re
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -17,6 +18,7 @@ from .models import (
     ChatMembership,
     ChatRoom,
     Message,
+    MessageAttachment,
     MessageReaction,
     MessageReadReceipt,
     MessageRequest,
@@ -33,6 +35,9 @@ SUSPICIOUS_URL_RE = re.compile(
 )
 EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 PHONE_RE = re.compile(r"(?<!\d)(?:\+?998[\s-]?)?(?:90|91|93|94|95|97|98|99|88|33)[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)")
+MENTION_RE = re.compile(r"(?<![\w@])@([A-Za-z0-9_.-]{3,150})")
+ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024
+ATTACHMENT_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf", ".txt", ".md", ".zip"}
 
 
 class ChatError(Exception):
@@ -141,6 +146,17 @@ def _flag_reason(content: str) -> str:
     return ""
 
 
+def _mentions(content: str) -> list[str]:
+    names = []
+    for match in MENTION_RE.finditer(content):
+        username = match.group(1)
+        if username not in names:
+            names.append(username)
+        if len(names) >= 5:
+            break
+    return names
+
+
 def send_message(user, room: ChatRoom, content: str, *, reply_to=None, message_type="text", code_language=""):
     content = sanitize_plain_text(content)
     if not content:
@@ -156,6 +172,7 @@ def send_message(user, room: ChatRoom, content: str, *, reply_to=None, message_t
         reply_to = None
     if message_type not in {Message.Type.TEXT, Message.Type.CODE}:
         message_type = Message.Type.TEXT
+    mentioned = _mentions(content)
     message = Message.objects.create(
         room=room,
         sender_uuid=user.uuid,
@@ -164,10 +181,28 @@ def send_message(user, room: ChatRoom, content: str, *, reply_to=None, message_t
         message_type=message_type,
         code_language=code_language[:30] if message_type == Message.Type.CODE else "",
         reply_to=reply_to,
+        mentions=mentioned,
         is_flagged=bool(_flag_reason(content)),
         flag_reason=_flag_reason(content),
     )
     ChatRoom.objects.filter(pk=room.pk).update(last_message_at=message.created_at)
+    for username in mentioned:
+        if username.lower() == user.username.lower():
+            continue
+        mentioned_user = User.objects.using("auth").filter(username__iexact=username, is_active=True).first()
+        if not mentioned_user or not can_access_room(mentioned_user, room):
+            continue
+        try:
+            create_notification(
+                mentioned_user.uuid,
+                "message",
+                f"{user.username} sizni eslatdi",
+                content[:180],
+                f"/chat/room/{room.pk}/",
+                {"room": str(room.pk), "message": str(message.pk)},
+            )
+        except Exception:  # noqa: BLE001
+            logger.debug("Mention notification skipped")
     if room.kind == ChatRoom.Kind.CHANNEL:
         ChatMembership.objects.get_or_create(room=room, user_uuid=user.uuid)
     ChatMembership.objects.filter(room=room, user_uuid=user.uuid).update(last_read_at=timezone.now())
@@ -184,6 +219,28 @@ def send_message(user, room: ChatRoom, content: str, *, reply_to=None, message_t
                 )
             except Exception:  # noqa: BLE001
                 logger.debug("Private message notification skipped")
+    return message
+
+
+def send_attachment_message(user, room: ChatRoom, upload, *, content: str = "", reply_to=None):
+    if not upload:
+        raise ChatError("Fayl tanlanmagan.")
+    name = (upload.name or "file")[:255]
+    suffix = ("." + name.rsplit(".", 1)[-1].lower()) if "." in name else ""
+    if suffix not in ATTACHMENT_EXTENSIONS:
+        raise ChatError("Bu fayl turi qo‘llab-quvvatlanmaydi.")
+    if upload.size <= 0 or upload.size > ATTACHMENT_MAX_BYTES:
+        raise ChatError("Fayl hajmi 5 MB dan oshmasligi kerak.")
+    text = sanitize_plain_text(content)[:4000] or f"📎 {name}"
+    with transaction.atomic(using="default"):
+        message = send_message(user, room, text, reply_to=reply_to)
+        MessageAttachment.objects.create(
+            message=message,
+            file=upload,
+            original_name=name,
+            content_type=(getattr(upload, "content_type", "") or "")[:120],
+            size=upload.size,
+        )
     return message
 
 
@@ -213,6 +270,7 @@ def message_payload(message: Message, viewer_uuid=None) -> dict:
         "content": message.content,
         "message_type": message.message_type,
         "code_language": message.code_language,
+        "mentions": message.mentions,
         "created_at": message.created_at.isoformat(),
         "edited": bool(message.edited_at),
         "reply_to": (
@@ -225,6 +283,15 @@ def message_payload(message: Message, viewer_uuid=None) -> dict:
             else None
         ),
         "reactions": reactions,
+        "attachments": [
+            {
+                "id": str(attachment.pk),
+                "name": attachment.original_name,
+                "size": attachment.size,
+                "url": f"/chat/attachments/{attachment.pk}/",
+            }
+            for attachment in message.attachments.all()
+        ],
         "is_deleted": message.is_deleted,
         "is_flagged": message.is_flagged,
         "is_mine": bool(viewer_uuid and message.sender_uuid == viewer_uuid),
@@ -249,6 +316,7 @@ def delete_message(user, message: Message) -> Message:
     is_moderator = user.is_administrator
     if not is_moderator and (not message.sender_uuid or message.sender_uuid != user.uuid):
         raise ChatError("Bu xabarni o‘chirishga ruxsatingiz yo‘q.")
+    message.attachments.all().delete()
     message.is_deleted = True
     message.deleted_at = timezone.now()
     message.content = "[deleted]"

@@ -17,8 +17,28 @@
             <h1 style="font-size:1.7rem;">Internet aloqasi yo‘q</h1>
             <p class="text-muted" style="font-size:.86rem;line-height:1.7;">Virus-Coding’ning offline sahifasidasiz. Login, kod topshirish, chat va boshqa serverga yozuvchi amallar internet qaytgach ishlaydi.</p>
             <button class="btn btn-primary" type="button" onclick="window.location.reload()">Qayta urinish</button>
+            <div id="offline-lesson" hidden style="text-align:left;margin-top:1.2rem;"></div>
             <p class="small-meta" style="margin-top:1.2rem;">Code • Build • Innovate</p>
         </section>
     </main>
+    <script nonce="{{ csp_nonce }}">
+        (() => {
+            try {
+                const saved = JSON.parse(localStorage.getItem("virus-offline-lesson") || "null");
+                if (!saved || !saved.html) return;
+                const host = document.getElementById("offline-lesson");
+                host.hidden = false;
+                const title = document.createElement("h2");
+                title.textContent = saved.title || "Offline lesson";
+                title.style.fontSize = "1.1rem";
+                const body = document.createElement("div");
+                body.className = "markdown-body";
+                body.innerHTML = saved.html;
+                host.append(title, body);
+            } catch (error) {
+                /* ignore corrupt local snapshot */
+            }
+        })();
+    </script>
 </body>
 </html>

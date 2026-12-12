@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+from datetime import date
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -8,6 +9,7 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -18,6 +20,7 @@ from apps.notifications.services import create_notification
 
 from .forms import (
     AssignmentForm,
+    AssignmentTemplateForm,
     ClassAnnouncementForm,
     ClassGroupForm,
     GradeForm,
@@ -27,6 +30,8 @@ from .forms import (
 from .models import (
     Assignment,
     AssignmentSubmission,
+    AssignmentTemplate,
+    Attendance,
     ClassAnnouncement,
     ClassGroup,
     ClassMembership,
@@ -126,6 +131,19 @@ def class_detail(request, class_id):
         submission_total=Count("submissions", distinct=True)
     )
     members = class_group.memberships.all()
+    submissions = AssignmentSubmission.objects.filter(assignment__class_group=class_group)
+    graded = submissions.filter(status=AssignmentSubmission.Status.GRADED)
+    avg_score = (
+        round(sum(item.score or 0 for item in graded) / graded.count(), 1)
+        if graded.count()
+        else 0
+    )
+    assignment_total = len(assignments)
+    completion_rate = (
+        round(submissions.values("student_uuid").distinct().count() * 100 / (members.count() * assignment_total))
+        if members.count() and assignment_total
+        else 0
+    )
     context = {
         "class_group": class_group,
         "assignments": assignments,
@@ -133,6 +151,9 @@ def class_detail(request, class_id):
         "announcement_form": ClassAnnouncementForm(),
         "announcements": class_group.announcements.all()[:6],
         "student_count": members.count(),
+        "avg_score": avg_score,
+        "completion_rate": min(100, completion_rate),
+        "template_count": AssignmentTemplate.objects.filter(teacher_uuid=request.user.uuid).count(),
     }
     return render(request, "classrooms/class_detail.html", context)
 
@@ -176,11 +197,27 @@ def archive_class(request, class_id):
 @require_http_methods(["GET", "POST"])
 def assignment_create(request, class_id):
     class_group = _teacher_class(request, class_id)
-    form = AssignmentForm(request.POST or None)
+    template = None
+    template_id = request.GET.get("template") or request.POST.get("template_id")
+    if template_id:
+        template = AssignmentTemplate.objects.filter(
+            pk=template_id,
+            teacher_uuid=request.user.uuid,
+        ).first()
+    initial = {}
+    if template:
+        initial = {
+            "title": template.title,
+            "instructions": template.instructions,
+            "kind": template.kind,
+            "max_score": template.max_score,
+        }
+    form = AssignmentForm(request.POST or None, initial=initial, teacher_uuid=request.user.uuid)
     if request.method == "POST" and form.is_valid():
         assignment = form.save(commit=False)
         assignment.class_group = class_group
         assignment.teacher_uuid = request.user.uuid
+        assignment.template = template or form.cleaned_data.get("template")
         assignment.save()
         for membership in class_group.memberships.all():
             create_notification(
@@ -195,7 +232,7 @@ def assignment_create(request, class_id):
     return render(
         request,
         "classrooms/assignment_form.html",
-        {"form": form, "class_group": class_group, "title": "Yangi topshiriq"},
+        {"form": form, "class_group": class_group, "template": template, "title": "Yangi topshiriq"},
     )
 
 
@@ -302,6 +339,156 @@ def export_class_csv(request, class_id):
             ]
         )
     return response
+
+
+@teacher_required
+@require_GET
+def gradebook(request, class_id):
+    class_group = _teacher_class(request, class_id)
+    members = list(class_group.memberships.all())
+    assignments = list(
+        class_group.assignments.select_related("lesson", "quiz", "coding_task").order_by("created_at")
+    )
+    submissions = AssignmentSubmission.objects.filter(assignment__in=assignments)
+    by_student = {}
+    for submission in submissions:
+        by_student.setdefault(submission.student_uuid, {})[submission.assignment_id] = submission
+    rows = []
+    for member in members:
+        student_submissions = by_student.get(member.student_uuid, {})
+        graded = [item for item in student_submissions.values() if item.score is not None]
+        total_score = sum(item.score or 0 for item in graded)
+        max_total = sum(item.assignment.max_score for item in graded)
+        rows.append(
+            {
+                "member": member,
+                "cells": [
+                    {
+                        "assignment": assignment,
+                        "submission": student_submissions.get(assignment.pk),
+                    }
+                    for assignment in assignments
+                ],
+                "graded_count": len(graded),
+                "average": round(total_score * 100 / max_total) if max_total else 0,
+                "completion": round(len(student_submissions) * 100 / len(assignments)) if assignments else 0,
+            }
+        )
+    return render(
+        request,
+        "classrooms/gradebook.html",
+        {
+            "class_group": class_group,
+            "assignments": assignments,
+            "rows": rows,
+        },
+    )
+
+
+@teacher_required
+@require_POST
+def bulk_grade(request, class_id):
+    class_group = _teacher_class(request, class_id)
+    submissions = AssignmentSubmission.objects.select_related("assignment").filter(
+        assignment__class_group=class_group
+    )
+    by_id = {str(item.pk): item for item in submissions}
+    updated = 0
+    for key, raw_score in request.POST.items():
+        if not key.startswith("score_"):
+            continue
+        submission = by_id.get(key.removeprefix("score_"))
+        if submission is None:
+            continue
+        try:
+            score = int(raw_score)
+        except (TypeError, ValueError):
+            continue
+        if score < 0:
+            continue
+        submission.score = min(score, submission.assignment.max_score)
+        submission.teacher_comment = (request.POST.get(f"comment_{submission.pk}") or "")[:4000]
+        submission.status = AssignmentSubmission.Status.GRADED
+        submission.graded_at = timezone.now()
+        submission.save(update_fields=["score", "teacher_comment", "status", "graded_at"])
+        updated += 1
+    messages.success(request, f"{updated} ta baho saqlandi.")
+    return redirect("classrooms:teacher_gradebook", class_id=class_group.pk)
+
+
+@teacher_required
+@require_http_methods(["GET", "POST"])
+def attendance(request, class_id):
+    class_group = _teacher_class(request, class_id)
+    selected_date = request.GET.get("date") or request.POST.get("date")
+    try:
+        day = date.fromisoformat(selected_date) if selected_date else timezone.localdate()
+    except (TypeError, ValueError):
+        day = timezone.localdate()
+    members = list(class_group.memberships.all())
+    existing = {
+        item.student_uuid: item
+        for item in Attendance.objects.filter(class_group=class_group, date=day)
+    }
+    if request.method == "POST":
+        for member in members:
+            status = request.POST.get(f"status_{member.student_uuid}")
+            if status not in dict(Attendance.Status.choices):
+                continue
+            Attendance.objects.update_or_create(
+                class_group=class_group,
+                student_uuid=member.student_uuid,
+                date=day,
+                defaults={
+                    "student_username": member.student_username,
+                    "status": status,
+                    "note": (request.POST.get(f"note_{member.student_uuid}") or "")[:300],
+                },
+            )
+        messages.success(request, "Davomat saqlandi.")
+        return redirect(f"{reverse('classrooms:teacher_attendance', args=[class_group.pk])}?date={day.isoformat()}")
+    return render(
+        request,
+        "classrooms/attendance.html",
+        {
+            "class_group": class_group,
+            "members": members,
+            "day": day,
+            "existing": existing,
+            "statuses": Attendance.Status.choices,
+        },
+    )
+
+
+@teacher_required
+@require_http_methods(["GET", "POST"])
+def template_list(request):
+    templates = AssignmentTemplate.objects.filter(teacher_uuid=request.user.uuid)
+    form = AssignmentTemplateForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        template = form.save(commit=False)
+        template.teacher_uuid = request.user.uuid
+        template.save()
+        messages.success(request, "Shablon saqlandi.")
+        return redirect("classrooms:teacher_templates")
+    return render(
+        request,
+        "classrooms/templates.html",
+        {"templates": templates, "form": form},
+    )
+
+
+@teacher_required
+@require_POST
+def template_delete(request, template_id):
+    template = get_object_or_404(
+        AssignmentTemplate,
+        pk=template_id,
+        teacher_uuid=request.user.uuid,
+    )
+    template.delete()
+    messages.success(request, "Shablon o‘chirildi.")
+    return redirect("classrooms:teacher_templates")
 
 
 @login_required

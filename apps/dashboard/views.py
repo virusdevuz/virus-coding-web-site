@@ -35,6 +35,7 @@ from apps.leaderboard.services import build_leaderboard
 from apps.lessons.models import Enrollment, Lesson, UserProgress
 from apps.lessons.services import get_or_create_progress
 from apps.notifications.models import Notification
+from apps.quizzes.services import due_review_items
 from apps.translations.content import apply_many, apply_translations
 from apps.translations.services import localize_course
 
@@ -173,6 +174,10 @@ def dashboard_home(request):
     apply_translations(next_rank, ["name"], language_code)
     recommended = list(recommended)
     continue_learning = _continue_learning(user.uuid)
+    try:
+        review_due = due_review_items(user.uuid).count()
+    except Exception:  # noqa: BLE001
+        review_due = 0
     apply_many(recommended, ["title", "summary"], language_code)
     for card in continue_learning:
         apply_translations(card["course"], ["title", "subtitle", "description"], language_code)
@@ -194,6 +199,7 @@ def dashboard_home(request):
         "weekly_activity_json": weekly_activity,
         "continue_learning": continue_learning,
         "recommended": recommended,
+        "review_due": review_due,
         "daily_goal": getattr(getattr(user, "profile", None), "daily_goal_minutes", 30),
         "today_activity": weekly_activity[-1]["xp"] if weekly_activity else 0,
         "today_label": weekly_activity[-1]["label"] if weekly_activity else "",

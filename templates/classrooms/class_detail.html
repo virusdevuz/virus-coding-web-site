@@ -6,7 +6,13 @@
     <div class="breadcrumbs"><a href="{% url 'classrooms:teacher_dashboard' %}">O‘qituvchi kabineti</a> {% icon "chevron-right" 12 %}<span>{{ class_group.name }}</span></div>
     <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
         <div><h1 style="font-size:1.8rem;margin:0;">{{ class_group.name }}</h1><p class="text-muted" style="font-size:.8rem;">{{ class_group.description|default:"Tavsif kiritilmagan." }}</p></div>
-        <div class="btn-group"><a href="{% url 'classrooms:teacher_class_edit' class_group.pk %}" class="btn btn-ghost btn-sm">Tahrirlash</a><a href="{% url 'classrooms:teacher_export' class_group.pk %}" class="btn btn-ghost btn-sm">CSV eksport</a><a href="{% url 'classrooms:teacher_assignment_create' class_group.pk %}" class="btn btn-primary btn-sm">Yangi topshiriq</a></div>
+        <div class="btn-group"><a href="{% url 'classrooms:teacher_gradebook' class_group.pk %}" class="btn btn-ghost btn-sm">Gradebook</a><a href="{% url 'classrooms:teacher_attendance' class_group.pk %}" class="btn btn-ghost btn-sm">Davomat</a><a href="{% url 'classrooms:teacher_templates' %}" class="btn btn-ghost btn-sm">Shablonlar</a><a href="{% url 'classrooms:teacher_class_edit' class_group.pk %}" class="btn btn-ghost btn-sm">Tahrirlash</a><a href="{% url 'classrooms:teacher_export' class_group.pk %}" class="btn btn-ghost btn-sm">CSV eksport</a><a href="{% url 'classrooms:teacher_assignment_create' class_group.pk %}" class="btn btn-primary btn-sm">Yangi topshiriq</a></div>
+    </div>
+    <div class="panel-stat-grid mb-2">
+        <div class="glass-card panel-stat"><div class="icon">{% icon "users" 17 %}</div><div class="value">{{ student_count }}</div><div class="label">O‘quvchilar</div></div>
+        <div class="glass-card panel-stat"><div class="icon">{% icon "file-text" 17 %}</div><div class="value">{{ assignments|length }}</div><div class="label">Topshiriqlar</div></div>
+        <div class="glass-card panel-stat"><div class="icon">{% icon "award" 17 %}</div><div class="value">{{ avg_score }}</div><div class="label">O‘rtacha baho</div></div>
+        <div class="glass-card panel-stat"><div class="icon">{% icon "bar-chart" 17 %}</div><div class="value">{{ completion_rate }}%</div><div class="label">Topshirish darajasi</div></div>
     </div>
     <div class="glass-panel" style="padding:1.2rem;margin-bottom:1rem;">
         <div class="flex-between" style="flex-wrap:wrap;gap:1rem;">

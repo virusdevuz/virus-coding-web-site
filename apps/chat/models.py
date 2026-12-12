@@ -1,12 +1,20 @@
 from __future__ import annotations
 
 import uuid
+from pathlib import Path
 
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.accounts.storage import private_document_storage
 from apps.core.models import TimeStampedUUIDModel
+
+
+def chat_attachment_path(instance, filename):
+    suffix = Path(filename or "file").suffix.lower()[:10]
+    day = timezone.now().strftime("%Y/%m")
+    return f"chat/{day}/{uuid.uuid4().hex}{suffix}"
 
 
 class ChatRoom(TimeStampedUUIDModel):
@@ -68,6 +76,7 @@ class Message(TimeStampedUUIDModel):
     message_type = models.CharField(max_length=10, choices=Type.choices, default=Type.TEXT)
     code_language = models.CharField(max_length=30, blank=True)
     content = models.TextField(max_length=4000)
+    mentions = models.JSONField(default=list, blank=True)
     reply_to = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True, related_name="replies")
     edited_at = models.DateTimeField(null=True, blank=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
@@ -113,6 +122,21 @@ class MessageReadReceipt(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["message", "user_uuid"], name="uniq_message_read_receipt")
         ]
+
+
+class MessageAttachment(models.Model):
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField(storage=private_document_storage, upload_to=chat_attachment_path)
+    original_name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=120, blank=True)
+    size = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self) -> str:
+        return self.original_name
 
 
 class MessageRequest(TimeStampedUUIDModel):

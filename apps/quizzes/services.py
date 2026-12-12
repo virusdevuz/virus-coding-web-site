@@ -13,7 +13,7 @@ from apps.lessons.models import Lesson, UserProgress
 from apps.lessons.services import get_or_create_progress, is_lesson_unlocked, maybe_complete_lesson
 from apps.translations.content import apply_translations
 
-from .models import Answer, Question, Quiz, QuizAttempt, random_attempt_orders
+from .models import Answer, Question, Quiz, QuizAttempt, ReviewItem, random_attempt_orders
 
 logger = logging.getLogger("apps.quizzes.services")
 
@@ -60,6 +60,45 @@ def attempt_questions(attempt: QuizAttempt):
         answers = [answers_map[aid] for aid in attempt.answer_orders.get(str(qid), []) if aid in answers_map]
         ordered.append({"question": question, "answers": answers})
     return ordered
+
+
+def schedule_review_items(user_uuid, detail, now=None):
+    """Queue wrong answers for spaced repetition; extend intervals on success."""
+    from datetime import timedelta
+
+    now = now or timezone.now()
+    for item in detail:
+        question = item.get("question")
+        if not question:
+            continue
+        review = ReviewItem.objects.filter(user_uuid=user_uuid, question=question).first()
+        if item.get("is_correct"):
+            if not review:
+                continue
+            review.interval_days = min(30, max(1, review.interval_days * 2))
+            review.correct_streak += 1
+            review.last_reviewed_at = now
+            review.due_at = now + timedelta(days=review.interval_days)
+            review.save(update_fields=["interval_days", "correct_streak", "last_reviewed_at", "due_at", "updated_at"])
+        else:
+            ReviewItem.objects.update_or_create(
+                user_uuid=user_uuid,
+                question=question,
+                defaults={
+                    "due_at": now + timedelta(days=1),
+                    "interval_days": 1,
+                    "correct_streak": 0,
+                },
+            )
+
+
+def due_review_items(user_uuid):
+    return (
+        ReviewItem.objects.filter(user_uuid=user_uuid, due_at__lte=timezone.now())
+        .select_related("question__quiz__lesson__course")
+        .prefetch_related("question__answers")
+        .order_by("due_at")
+    )
 
 
 def grade_attempt(user_uuid, attempt: QuizAttempt, selected: dict) -> dict:
@@ -120,6 +159,7 @@ def grade_attempt(user_uuid, attempt: QuizAttempt, selected: dict) -> dict:
         progress.quiz_passed = progress.quiz_passed or attempt.passed
         progress.best_quiz_score = max(progress.best_quiz_score, correct)
         progress.save(update_fields=["quiz_passed", "best_quiz_score", "updated_at"])
+        schedule_review_items(user_uuid, detail)
         if attempt.passed:
             xp_result = award_xp(
                 user_uuid,

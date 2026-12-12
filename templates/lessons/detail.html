@@ -30,6 +30,7 @@
                     <span>{% icon "check-circle" 14 %} 5 {% trans "savol" %}</span>
                     <span>{% icon "code" 14 %} {{ tasks|length }} {% trans "coding vazifa" %}</span>
                 </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-offline-lesson data-offline-title="{{ localized.title|escape }}" data-offline-url="{{ request.path }}">{% icon "download" 14 %} {% trans "Offline saqlash" %}</button>
                 {% if localized.objectives %}
                 <div class="objectives">
                     <strong style="font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);">{% trans "Bu darsda o‘rganasiz" %}</strong>

@@ -18,12 +18,15 @@ Production: **https://coding.virusdev.uz** · Runner: **https://runner.virusdev.
 - XP himoyasi: bir vazifa uchun XP faqat bir marta beriladi; qiyinlik o‘zgarsa ham reference_id bo‘yicha dublikat bloklanadi. Run mashqi XP bermaydi, XP faqat serverdagi yashirin testlar muvaffaqiyatli o‘tgach beriladi.
 - 15 ta backend tomonida tekshiriladigan o‘yin, 45 level.
 - Django Channels + Redis orqali global/private chat, real-time notifications va admin panel uchun WebSocket onlayn foydalanuvchilar hisoblagichi (registered/guest, tab dedupe, 30s TTL).
-- O‘qituvchi kabineti: sinflar, 10 belgili taklif kodi, o‘quvchilar, kurs biriktirish, lesson/quiz/coding/custom topshiriqlar, deadline, baholash/izoh, CSV eksport va sinf e’lonlari.
+- O‘qituvchi kabineti: sinflar, 10 belgili taklif kodi, o‘quvchilar, kurs biriktirish, lesson/quiz/coding/custom topshiriqlar, deadline, baholash/izoh, CSV eksport, sinf e’lonlari, gradebook, ommaviy baholash, davomat va topshiriq shablonlari.
 - Server monitoring: CPU/RAM/disk/load/uptime, Neon/TiDB latency, Redis/Celery holati, HTTP 4xx/5xx/response time va 7 kunlik cheklangan tarix.
 - Private backup tizimi: pg_dump, media/config, SHA256 manifest, ixtiyoriy Fernet shifrlash, retention va admin tarixi. Restore faqat CLI.
-- PWA: manifest, service worker, install tugmasi va xavfsiz offline sahifa. Auth/admin/private sahifalar cache qilinmaydi.
+- PWA: manifest, service worker, install tugmasi, install analitikasi, xavfsiz offline sahifa va ixtiyoriy lokal offline dars snapshoti. Auth/admin/private sahifalar cache qilinmaydi.
 - Announcement tizimi: audience, schedule, pin, dismiss, banner va admin CRUD.
 - Q&A: savol, javob, ovoz, accepted answer, tag va report.
+- Global qidiruv: kurs, dars, test, coding task, o‘yin, Q&A va ommaviy chat xabarlari.
+- Privacy-friendly analytics: DAU/WAU/MAU, learning funnel, kurs completion, qidiruv va PWA install ko‘rsatkichlari.
+- Chat: typing, reply, reaction, edit/delete, read receipt, @mention va 5 MB gacha himoyalangan private fayl biriktirish; xato quiz savollari uchun spaced-repetition review navbati.
 - PDF sertifikat, QR verification va unikal certificate ID.
 - Ommaviy profil: email, telefon, davlat, tug‘ilgan sana (voyaga yetmaganlarda oy/yil), daraja, sertifikatlar, tugatgan kurslar, bio va malakalar; aloqa ma’lumotlarini ko‘rsatish/yashirish sozlamasi.
 - Profilda 6 oylik kunlik faollik heatmap’i (dars, test, coding, o‘yin va daqiqalar asosida); 6 oydan eski ma’lumotlar avtomatik tozalanadi.
@@ -310,9 +313,9 @@ python manage.py audit_content --execute-solutions
 python manage.py translate_content --language en --language ru
 ```
 
-Oxirgi jamlangan natija: **132 test o‘tdi, 0 xato** (to‘rtta guruhda: 35 + 42 + 38 + 17; barcha 14 test moduli). Har bir guruh `--keepdb` bilan izolyatsiyalangan `test_virus_coding_main` / `test_virus_coding_auth` bazalarida ishga tushirildi; production jadvallariga yozilmadi. Bundan tashqari **300/300 reference solution 900 test case** bo‘yicha muvaffaqiyatli tekshirilgan.
+Oxirgi jamlangan natija: **145 test o‘tdi, 0 xato** (to‘rtta guruhda: 50 + 41 + 42 + 12; barcha 15 test moduli). Har bir guruh `--keepdb` bilan izolyatsiyalangan `test_virus_coding_main` / `test_virus_coding_auth` bazalarida ishga tushirildi; production jadvallariga yozilmadi. Bundan tashqari **300/300 reference solution 900 test case** bo‘yicha muvaffaqiyatli tekshirilgan.
 
-Qamrov: registration, login, 2FA, email verification va branded reset email, router, health/503, scheduled maintenance, quiz grading, progress, browser runner/OnlineCompiler submit guardlari, XP idempotency, leaderboard, game scoring, chat permissions va mute countdown, account deletion/anonymisation, real-time presence (restart-safe), server monitoring, backup dry-run, teacher classes, announcements, PWA, XSS, admin RBAC, barcha control-panel sahifalari/kontent formalari, course translation editor, uch til (uz/en/ru), responsive CSS contract, certificate PDF/verification, teacher applications va unauthenticated WebSocket.
+Qamrov: registration, login, 2FA, email verification va branded reset email, router, health/503, scheduled maintenance, quiz grading, progress, review queue/spaced repetition, browser runner/OnlineCompiler submit guardlari, XP idempotency, leaderboard, game scoring, chat permissions, mute countdown, @mention va private attachment, account deletion/anonymisation, real-time presence (restart-safe), server monitoring, backup dry-run, teacher classes/gradebook/attendance/templates, report assignment/events/dedupe, global search, hreflang, PWA install analytics/offline snapshot, analytics funnel, announcements, XSS, admin RBAC/bulk actions/audit filters, barcha control-panel sahifalari/kontent formalari, course translation editor, uch til (uz/en/ru), responsive CSS contract, certificate PDF/verification, teacher applications va unauthenticated WebSocket.
 
 Batafsil: [`docs/TESTING.md`](docs/TESTING.md).
 

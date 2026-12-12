@@ -197,6 +197,7 @@ class PreferredLanguageMiddleware:
             and request.user.is_authenticated
             and user_language in dict(settings.LANGUAGES)
             and not request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
+            and not request.GET.get("lang")
         ):
             translation.activate(user_language)
             request.LANGUAGE_CODE = user_language

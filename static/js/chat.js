@@ -124,6 +124,14 @@
     if (data.is_deleted) {
       bubble.textContent = "[deleted]";
     }
+    (data.attachments || []).forEach((attachment) => {
+      const link = document.createElement("a");
+      link.className = "chat-attachment";
+      link.href = attachment.url;
+      link.rel = "nofollow";
+      link.textContent = `📎 ${attachment.name}`;
+      bubble.append(document.createElement("br"), link);
+    });
     const reactions = document.createElement("div");
     reactions.className = "message-reactions";
     reactions.dataset.reactions = "true";

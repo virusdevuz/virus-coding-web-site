@@ -13,6 +13,7 @@ admin.site.index_title = "Server administration"
 urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("", include("apps.core.urls")),
+    path("", include("apps.analytics.urls")),
     path("", include("apps.accounts.urls")),
     path("", include("apps.courses.teacher_urls")),
     path("", include("apps.classrooms.urls")),

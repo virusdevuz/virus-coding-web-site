@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}Topshiriq shablonlari — Virus-Coding{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1000px;">
+    <div class="breadcrumbs"><a href="{% url 'classrooms:teacher_dashboard' %}">O‘qituvchi kabineti</a> {% icon "chevron-right" 12 %}<span>Shablonlar</span></div>
+    <div class="flex-between mb-2"><div><h1 style="font-size:1.7rem;margin:0;">Topshiriq shablonlari</h1><p class="small-meta">Bir marta tayyorlab, bir nechta sinfda qayta ishlating.</p></div></div>
+    <div class="grid-2" style="align-items:start;">
+        <div class="glass-card panel-card">
+            <h2>{% icon "plus" 16 %} Yangi shablon</h2>
+            <form method="post">{% csrf_token %}{% for field in form %}<div class="form-group"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-primary btn-sm" type="submit">Saqlash</button></form>
+        </div>
+        <div class="glass-card panel-card">
+            <h2>{% icon "file-text" 16 %} Shablonlar</h2>
+            {% for template in templates %}
+            <div class="health-row"><span><strong style="font-size:.75rem;">{{ template.title }}</strong><br><span class="small-meta">{{ template.get_kind_display }} · {{ template.max_score }} ball</span></span><div class="flex gap-1"><a class="btn btn-ghost btn-sm" href="{% url 'classrooms:teacher_templates' %}?use={{ template.pk }}">Ko‘rish</a><form method="post" action="{% url 'classrooms:teacher_template_delete' template.pk %}">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">O‘chirish</button></form></div></div>
+            {% empty %}<p class="small-meta">Shablon yo‘q.</p>{% endfor %}
+            {% if request.GET.use %}<p class="small-meta">Shablonni topshiriq yaratishda tanlang.</p>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

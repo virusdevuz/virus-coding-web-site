@@ -5215,3 +5215,102 @@ msgstr "Low"
 
 msgid "High"
 msgstr "High"
+
+msgid "Chat xabarlari"
+msgstr "Chat messages"
+
+msgid "Saytda xatolik bormi?"
+msgstr "Is there a site issue?"
+
+msgid "Qisqa tavsif?"
+msgstr "Short description?"
+
+msgid "Barcha huquqlar"
+msgstr "All roles"
+
+msgid "Faqat saytga ro?yxatdan o?tgan foydalanuvchilar ko?rsatiladi."
+msgstr "Only registered users are shown."
+
+msgid "Tanlanganlarni bloklash"
+msgstr "Block selected"
+
+msgid "Tanlanganlarni faollashtirish"
+msgstr "Activate selected"
+
+msgid "Qo?llash"
+msgstr "Apply"
+
+msgid "Tanlash"
+msgstr "Select"
+
+msgid "Huquq"
+msgstr "Role"
+
+msgid "Barcha action"
+msgstr "All actions"
+
+msgid "Biriktirilgan"
+msgstr "Assigned"
+
+msgid "Biriktirish"
+msgstr "Assign"
+
+msgid "Takrorlash navbati"
+msgstr "Review queue"
+
+msgid ""
+"Xato qilgan savollaringiz qayta uchrashadi. To?g?ri javob keyingi muddatni "
+"uzaytiradi."
+msgstr ""
+"Questions you got wrong will return. A correct answer extends the interval."
+
+msgid "Javobni tekshirish"
+msgstr "Check answer"
+
+msgid "Hozircha takrorlash yo?q"
+msgstr "No reviews due yet"
+
+msgid "Testlarda xato qilgan savollar shu yerda paydo bo?ladi."
+msgstr "Questions you answered incorrectly will appear here."
+
+msgid "Kurslarga o?tish"
+msgstr "Go to courses"
+
+msgid "Maks. 5 MB"
+msgstr "Max. 5 MB"
+
+msgid "Siz ushbu suhbatda vaqtincha jimlantirilgansiz."
+msgstr "You are temporarily muted in this conversation."
+
+msgid "Faqat saytga ro‘yxatdan o‘tgan foydalanuvchilar ko‘rsatiladi."
+msgstr "Only registered users are shown."
+
+msgid "Qo‘llash"
+msgstr "Apply"
+
+msgid ""
+"Xato qilgan savollaringiz qayta uchrashadi. To‘g‘ri javob keyingi muddatni "
+"uzaytiradi."
+msgstr ""
+"Questions you got wrong will return. A correct answer extends the interval."
+
+msgid "Hozircha takrorlash yo‘q"
+msgstr "No reviews due yet"
+
+msgid "Testlarda xato qilgan savollar shu yerda paydo bo‘ladi."
+msgstr "Questions you answered incorrectly will appear here."
+
+msgid "Kurslarga o‘tish"
+msgstr "Go to courses"
+
+msgid "Qisqa tavsif…"
+msgstr "Short description…"
+
+msgid "Offline saqlash"
+msgstr "Save offline"
+
+msgid "Dars offline saqlandi."
+msgstr "Lesson saved offline."
+
+msgid "Offline saqlash imkoni yo?q."
+msgstr "Offline saving is unavailable."

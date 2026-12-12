@@ -105,6 +105,10 @@
             </div>
 
             <div class="glass-panel mt-2" style="padding:1.2rem;">
+                <div class="flex-between mb-2"><h2 style="font-size:.95rem;margin:0;">{% trans "Takrorlash navbati" %}</h2>{% if review_due %}<a href="{% url 'quizzes:review' %}" class="link-arrow" style="font-size:.68rem;">{{ review_due }} {% trans "savol" %} {% icon "arrow-right" 12 %}</a>{% endif %}</div>
+                {% if review_due %}<a href="{% url 'quizzes:review' %}" class="continue-card"><span class="course-icon">{% icon "rotate" 16 %}</span><div><strong style="font-size:.72rem;">{{ review_due }} ta savol takrorlashni kutmoqda</strong><small>Spaced repetition · xato javoblardan</small></div>{% icon "arrow-right" 14 %}</a>{% else %}<p class="small-meta" style="margin:0;">Hozircha takrorlash yo‘q. Testlarda xato qilgan savollar shu yerda paydo bo‘ladi.</p>{% endif %}
+            </div>
+            <div class="glass-panel mt-2" style="padding:1.2rem;">
                 <div class="flex-between mb-2"><h2 style="font-size:.95rem;margin:0;">{% trans "Tavsiya etilgan darslar" %}</h2><a href="{% url 'core:courses' %}" class="link-arrow" style="font-size:.68rem;">{% trans "Barchasi" %}</a></div>
                 <div class="grid-2">
                     {% for lesson in recommended %}

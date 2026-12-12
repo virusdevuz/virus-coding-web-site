@@ -31,7 +31,7 @@
                 <div class="empty-state" style="padding:2rem 1rem;"><div class="empty-icon">{% icon "message-square" 28 %}</div><h3>{% trans "Suhbat hali boshlanmagan" %}</h3><p>{% trans "Birinchi xabarni yuboring." %}</p></div>
                 {% endfor %}
             </div>
-            <div class="typing-indicator" id="typing-indicator"></div>
+            <div class="typing-indicator" id="typing-indicator" role="status" aria-live="polite"></div>
             {% if can_post_message %}
             <div class="chat-composer">
                 <form method="post" action="{% url 'chat:send_http' room.pk %}" id="message-form">
@@ -51,10 +51,16 @@
                     </div>
                     <div class="message-send-error" id="message-error"></div>
                 </form>
+                <form method="post" action="{% url 'chat:send_attachment' room.pk %}" enctype="multipart/form-data" class="chat-attachment-form" style="margin-top:.45rem;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;">
+                    {% csrf_token %}
+                    <label class="btn btn-ghost btn-sm" style="cursor:pointer;">{% icon "paperclip" 14 %} {% trans "Fayl" %}<input type="file" name="attachment" accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.md,.zip" style="display:none;" onchange="this.form.querySelector('[data-file-name]').textContent=this.files[0]?.name||''"></label>
+                    <span class="small-meta" data-file-name></span>
+                    <button class="btn btn-ghost btn-sm" type="submit">{% trans "Yuborish" %}</button>
+                    <span class="small-meta">{% trans "Maks. 5 MB" %}</span>
+                </form>
             </div>
             {% else %}
-            <div class="chat-permission">
-                {% icon "lock" 15 %}
+            <div class="chat-permission">{% icon "lock" 15 %}
                 {% if muted_until %}
                     <span>{% trans "Siz ushbu suhbatda vaqtincha jimlantirilgansiz." %}{% if mute_reason %} · {{ mute_reason }}{% endif %}</span>
                     <strong class="mono" data-mute-countdown data-mute-until="{{ muted_until|date:'c' }}">—</strong>

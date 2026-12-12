@@ -1,0 +1,19 @@
+{% load i18n virus_ui %}
+{% if request.user.is_authenticated %}
+<details class="footer-report">
+    <summary class="footer-report-toggle">{% icon "flag" 13 %} {% trans "Saytda xatolik bormi?" %}</summary>
+    <form method="post" action="{% url 'community:report' %}" class="footer-report-form">
+        {% csrf_token %}
+        <input type="hidden" name="target_type" value="site">
+        <input type="hidden" name="target_id" value="{{ site_report_uuid }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <select class="glass-input glass-select" name="reason" aria-label="{% trans 'Sabab' %}">
+            <option value="technical">{% trans "Technical issue" %}</option>
+            <option value="error">{% trans "Content error" %}</option>
+            <option value="other">{% trans "Other" %}</option>
+        </select>
+        <textarea class="glass-input" name="details" rows="2" maxlength="2000" placeholder="{% trans 'Qisqa tavsif…' %}"></textarea>
+        <button class="btn btn-ghost btn-sm" type="submit">{% trans "Yuborish" %}</button>
+    </form>
+</details>
+{% endif %}

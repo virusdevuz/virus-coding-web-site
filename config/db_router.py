@@ -35,6 +35,7 @@ MAIN_APP_LABELS = {
     "monitoring",
     "backups",
     "classrooms",
+    "analytics",
 }
 
 

@@ -1544,3 +1544,16 @@ details.faq .faq-answer { color: var(--muted); font-size: .82rem; padding-bottom
   .language-hint-actions form { flex: 1; }
   .language-hint-actions .btn { width: 100%; }
 }
+
+
+.footer-report { margin-top: .9rem; max-width: 420px; }
+.footer-report-toggle { cursor: pointer; list-style: none; color: var(--muted); font-size: .7rem; display: inline-flex; align-items: center; gap: .35rem; }
+.footer-report-toggle::-webkit-details-marker { display: none; }
+.footer-report-form { display: grid; gap: .4rem; margin-top: .5rem; padding: .7rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
+.footer-report-form textarea { min-height: 60px; font-size: .72rem; }
+
+
+.chat-mention { color: var(--cyan); background: rgba(34,211,238,.12); border-radius: 4px; padding: 0 .15rem; }
+
+
+.chat-attachment { display:inline-flex; align-items:center; gap:.35rem; margin-top:.35rem; padding:.3rem .55rem; border:1px solid var(--line); border-radius:8px; font-size:.7rem; color:var(--cyan); }

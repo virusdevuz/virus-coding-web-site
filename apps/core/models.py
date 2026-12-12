@@ -191,6 +191,8 @@ class Report(TimeStampedUUIDModel):
     reviewed_by_uuid = models.UUIDField(null=True, blank=True)
     resolution_note = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
+    assigned_to_uuid = models.UUIDField(null=True, blank=True, db_index=True)
+    assigned_to_username = models.CharField(max_length=150, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -198,6 +200,28 @@ class Report(TimeStampedUUIDModel):
 
     def __str__(self) -> str:
         return f"{self.reason} → {self.target_type}:{self.target_uuid}"
+
+
+class ReportEvent(models.Model):
+    class Action(models.TextChoices):
+        CREATED = "created", _("Created")
+        STATUS = "status", _("Status changed")
+        ASSIGNED = "assigned", _("Assigned")
+        NOTE = "note", _("Note")
+
+    report = models.ForeignKey(Report, on_delete=models.CASCADE, related_name="events")
+    actor_uuid = models.UUIDField(null=True, blank=True)
+    actor_username = models.CharField(max_length=150, blank=True)
+    action = models.CharField(max_length=20, choices=Action.choices, default=Action.NOTE)
+    note = models.TextField(blank=True, max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [models.Index(fields=["report", "created_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.report_id}: {self.action}"
 
 
 class Announcement(TimeStampedUUIDModel):

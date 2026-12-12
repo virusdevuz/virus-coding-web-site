@@ -7,7 +7,7 @@ from apps.courses.models import Course
 from apps.lessons.models import Lesson
 from apps.quizzes.models import Quiz
 
-from .models import Assignment, ClassAnnouncement, ClassGroup
+from .models import Assignment, AssignmentTemplate, ClassAnnouncement, ClassGroup
 
 
 class ClassGroupForm(forms.ModelForm):
@@ -24,6 +24,12 @@ class JoinClassForm(forms.Form):
 
 
 class AssignmentForm(forms.ModelForm):
+    template = forms.ModelChoiceField(
+        queryset=AssignmentTemplate.objects.none(),
+        required=False,
+        label="Shablon",
+    )
+
     class Meta:
         model = Assignment
         fields = [
@@ -44,7 +50,12 @@ class AssignmentForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        teacher_uuid = kwargs.pop("teacher_uuid", None)
         super().__init__(*args, **kwargs)
+        if teacher_uuid:
+            self.fields["template"].queryset = AssignmentTemplate.objects.filter(
+                teacher_uuid=teacher_uuid
+            )
         self.fields["due_at"].input_formats = ["%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S"]
         self.fields["quiz"].queryset = Quiz.objects.all()[:500]
         self.fields["lesson"].queryset = Lesson.objects.select_related("course").all()[:1000]
@@ -61,6 +72,13 @@ class AssignmentForm(forms.ModelForm):
         if kind != Assignment.Kind.CUSTOM and not target:
             raise forms.ValidationError("Tanlangan topshiriq turi uchun resurs biriktirilishi kerak.")
         return cleaned
+
+
+class AssignmentTemplateForm(forms.ModelForm):
+    class Meta:
+        model = AssignmentTemplate
+        fields = ["title", "instructions", "kind", "max_score"]
+        widgets = {"instructions": forms.Textarea(attrs={"rows": 4})}
 
 
 class SubmissionForm(forms.Form):

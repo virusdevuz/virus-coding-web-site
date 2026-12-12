@@ -222,6 +222,7 @@ class TestEmailForm(PanelFormMixin, forms.Form):
 class ReportActionForm(PanelFormMixin, forms.Form):
     status = forms.ChoiceField(choices=Report.Status.choices)
     note = forms.CharField(max_length=1000, required=False)
+    assignee = forms.CharField(max_length=150, required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

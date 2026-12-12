@@ -454,9 +454,20 @@ def dismiss_announcement(request, announcement_id):
 
 def search(request):
     query = request.GET.get("q", "").strip()
-    results = {"courses": [], "lessons": [], "questions": [], "games": []}
+    results = {
+        "courses": [],
+        "lessons": [],
+        "quizzes": [],
+        "coding": [],
+        "questions": [],
+        "games": [],
+        "chat": [],
+    }
     total = 0
     if len(query) >= 2:
+        from apps.coding.models import CodingTask
+        from apps.quizzes.models import Quiz
+
         from apps.courses.services import course_queryset_with_counts
 
         results["courses"] = list(
@@ -464,25 +475,81 @@ def search(request):
             .filter(is_published=True)
             .filter(Q(title__icontains=query) | Q(description__icontains=query))[:8]
         )
-        results["lessons"] = Lesson.objects.filter(is_published=True).filter(
-            Q(title__icontains=query) | Q(summary__icontains=query)
-        ).select_related("course")[:10]
-        results["games"] = Game.objects.filter(is_published=True).filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
-        )[:6]
+        results["lessons"] = list(
+            Lesson.objects.filter(is_published=True)
+            .filter(Q(title__icontains=query) | Q(summary__icontains=query))
+            .select_related("course")[:10]
+        )
+        results["quizzes"] = list(
+            Quiz.objects.filter(
+                is_published=True,
+                lesson__is_published=True,
+                lesson__course__is_published=True,
+            )
+            .filter(Q(title__icontains=query) | Q(instructions__icontains=query))
+            .select_related("lesson__course")[:8]
+        )
+        results["coding"] = list(
+            CodingTask.objects.filter(
+                is_published=True,
+                lesson__is_published=True,
+                lesson__course__is_published=True,
+            )
+            .filter(Q(title__icontains=query) | Q(description__icontains=query))
+            .select_related("lesson__course")[:8]
+        )
+        results["games"] = list(
+            Game.objects.filter(is_published=True)
+            .filter(Q(title__icontains=query) | Q(description__icontains=query))[:6]
+        )
         try:
             from apps.community.models import QuestionPost
 
-            results["questions"] = QuestionPost.objects.filter(
-                Q(title__icontains=query) | Q(body__icontains=query)
-            )[:8]
+            results["questions"] = list(
+                QuestionPost.objects.filter(
+                    Q(title__icontains=query) | Q(body__icontains=query)
+                )[:8]
+            )
         except Exception:  # noqa: BLE001
             pass
+        if getattr(request.user, "is_authenticated", False):
+            try:
+                from apps.chat.models import ChatRoom, Message
+
+                results["chat"] = list(
+                    Message.objects.filter(
+                        room__kind=ChatRoom.Kind.CHANNEL,
+                        room__is_active=True,
+                        is_deleted=False,
+                        content__icontains=query,
+                    )
+                    .select_related("room")
+                    .order_by("-created_at")[:8]
+                )
+            except Exception:  # noqa: BLE001
+                pass
         total = sum(len(value) for value in results.values())
         language_code = request.LANGUAGE_CODE
         apply_many(results["courses"], ["title", "subtitle", "description"], language_code)
         apply_many(results["lessons"], ["title", "summary"], language_code)
         apply_many(results["games"], ["title", "description"], language_code)
+        for quiz in results["quizzes"]:
+            apply_translations(quiz, ["title"], language_code)
+            apply_translations(quiz.lesson, ["title"], language_code)
+        for task in results["coding"]:
+            apply_translations(task, ["title"], language_code)
+            apply_translations(task.lesson, ["title"], language_code)
+        try:
+            if getattr(request.user, "is_authenticated", False):
+                from apps.analytics.services import track_event
+
+                track_event(
+                    request,
+                    "search",
+                    metadata={"results": total, "length": len(query)},
+                )
+        except Exception:  # noqa: BLE001
+            pass
     return render(request, "core/search.html", {"query": query, "results": results, "total": total})
 
 

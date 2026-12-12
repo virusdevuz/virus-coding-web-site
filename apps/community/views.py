@@ -18,6 +18,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.utils.translation import gettext as _
 
 from apps.core.models import Report
+from apps.core.reports import ReportError, create_report
 from apps.notifications.services import create_notification
 
 from .forms import AnswerForm, AskQuestionForm
@@ -270,15 +271,17 @@ def report_content(request):
     except (ValueError, TypeError):
         messages.error(request, _("Obyekt topilmadi."))
         return redirect("community:list")
-    Report.objects.create(
-        reporter_uuid=request.user.uuid,
-        reporter_username=request.user.username,
-        target_type=target_type,
-        severity=Report.severity_for_reason(reason),
-        target_uuid=target_uuid,
-        reason=reason,
-        details=(request.POST.get("details") or "")[:2000],
-    )
+    try:
+        create_report(
+            reporter=request.user,
+            target_type=target_type,
+            target_uuid=target_uuid,
+            reason=reason,
+            details=(request.POST.get("details") or "")[:2000],
+        )
+    except ReportError as exc:
+        messages.error(request, _(str(exc)))
+        return redirect("community:list")
     messages.success(request, _("Xabar moderatsiyaga yuborildi."))
     next_url = request.POST.get("next") or ""
     if not url_has_allowed_host_and_scheme(

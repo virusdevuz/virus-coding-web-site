@@ -91,21 +91,23 @@ def anonymize_deleted_user(user_uuid) -> None:
     )
     from apps.classrooms.models import (
         AssignmentSubmission,
+        AssignmentTemplate,
         ClassAnnouncement,
         ClassGroup,
         ClassMembership,
     )
     from apps.community.models import QuestionAnswer, QuestionPost, Vote
     from apps.coding.models import CodeSubmission
-    from apps.core.models import Report
+    from apps.core.models import Announcement, AuditLog, Report, ReportEvent
+    from apps.analytics.models import AnalyticsEvent
     from apps.certificates.models import Certificate
     from apps.games.models import GameResult
     from apps.gamification.models import DailyActivity, UserAchievement, UserXP, XPTransaction
     from apps.lessons.models import Enrollment, UserProgress
     from apps.notifications.models import Notification
+    from apps.quizzes.models import ReviewItem
 
     from apps.chat.models import BlockedUser
-    from apps.core.models import Announcement, AuditLog, Report
 
     marker = "O‘chirilgan foydalanuvchi"
     with transaction.atomic(using="default"):
@@ -129,6 +131,7 @@ def anonymize_deleted_user(user_uuid) -> None:
         ClassMembership.objects.filter(student_uuid=user_uuid).delete()
         ClassGroup.objects.filter(teacher_uuid=user_uuid).delete()
         ClassAnnouncement.objects.filter(teacher_uuid=user_uuid).delete()
+        AssignmentTemplate.objects.filter(teacher_uuid=user_uuid).delete()
         CodeSubmission.objects.filter(user_uuid=user_uuid).delete()
         GameResult.objects.filter(user_uuid=user_uuid).delete()
         UserAchievement.objects.filter(user_uuid=user_uuid).delete()
@@ -142,6 +145,12 @@ def anonymize_deleted_user(user_uuid) -> None:
             reporter_uuid=DELETED_USER_UUID,
             reporter_username=marker,
         )
+        ReportEvent.objects.filter(actor_uuid=user_uuid).update(
+            actor_uuid=DELETED_USER_UUID,
+            actor_username=marker,
+        )
+        ReviewItem.objects.filter(user_uuid=user_uuid).delete()
+        AnalyticsEvent.objects.filter(user_uuid=user_uuid).update(user_uuid=None)
         AuditLog.objects.filter(actor_uuid=user_uuid).update(
             actor_uuid=DELETED_USER_UUID,
             actor_username=marker,

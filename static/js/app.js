@@ -560,18 +560,59 @@
   });
 
   /* ------------------------------------------------------------------- PWA */
+  const offlineLessonButton = document.querySelector("[data-offline-lesson]");
+  offlineLessonButton?.addEventListener("click", () => {
+    const article = document.querySelector(".lesson-content");
+    if (!article) return;
+    const clone = article.cloneNode(true);
+    clone.querySelectorAll("form, script, button, input, textarea, select, details").forEach((node) => node.remove());
+    try {
+      localStorage.setItem(
+        "virus-offline-lesson",
+        JSON.stringify({
+          title: offlineLessonButton.dataset.offlineTitle || document.title,
+          url: offlineLessonButton.dataset.offlineUrl || location.pathname,
+          html: clone.innerHTML,
+          savedAt: new Date().toISOString(),
+        }),
+      );
+      window.Virus?.toast("Dars offline saqlandi.", "success");
+    } catch {
+      window.Virus?.toast("Offline saqlash imkoni yo‘q.", "warning");
+    }
+  });
   const installButton = document.querySelector("[data-install-app]");
   let installPrompt = null;
+  const trackPwa = (eventName) => {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content;
+    if (!token) return;
+    fetch("/api/analytics/pwa/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": token },
+      body: JSON.stringify({ event: eventName }),
+      credentials: "same-origin",
+      keepalive: true,
+    }).catch(() => {});
+  };
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     installPrompt = event;
     if (installButton) installButton.hidden = false;
+    try {
+      if (!sessionStorage.getItem("virus-pwa-prompt-tracked")) {
+        sessionStorage.setItem("virus-pwa-prompt-tracked", "1");
+        trackPwa("prompt");
+      }
+    } catch {
+      /* storage can be disabled */
+    }
   });
   installButton?.addEventListener("click", async () => {
     if (!installPrompt) return;
     installPrompt.prompt();
     try {
-      await installPrompt.userChoice;
+      const choice = await installPrompt.userChoice;
+      trackPwa(choice?.outcome === "accepted" ? "installed" : "dismissed");
     } catch {
       /* noop */
     }
@@ -580,6 +621,7 @@
   });
   window.addEventListener("appinstalled", () => {
     if (installButton) installButton.hidden = true;
+    trackPwa("installed");
   });
   if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
     let refreshing = false;

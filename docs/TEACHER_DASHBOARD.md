@@ -12,6 +12,9 @@ never automatically receives staff/superuser rights.
 `/teacher/classes/` provides class creation, invite-code rotation/revocation,
 student lists, course attachment, assignments (lesson/quiz/coding/custom),
 deadlines, submissions, grading/comments, class announcements and CSV export.
+Each class has a gradebook with bulk grading, a daily attendance register and
+reusable assignment templates. Teacher-level analytics show class average,
+submission/completion rate and student-level percentages.
 All teacher queries are scoped by `teacher_uuid=request.user.uuid`.
 
 ## Student cabinet

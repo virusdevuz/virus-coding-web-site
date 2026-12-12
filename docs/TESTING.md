@@ -13,13 +13,13 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest aggregate result: **132 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (35 + 42 + 38 + 17); all 14 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest aggregate result: **145 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (50 + 41 + 42 + 12); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
 
 ```powershell
-python manage.py test tests.test_presence tests.test_major_features tests.test_i18n --keepdb -v 1
-python manage.py test tests.test_auth tests.test_google_oauth tests.test_security_websocket tests.test_teacher_applications --keepdb -v 1
-python manage.py test tests.test_coding tests.test_learning tests.test_platform --keepdb -v 1
-python manage.py test tests.test_maintenance_mode tests.test_page_smoke tests.test_seo tests.test_translation_admin --keepdb -v 1
+python manage.py test tests.test_improvements tests.test_page_smoke tests.test_i18n tests.test_platform --keepdb -v 1
+python manage.py test tests.test_auth tests.test_major_features tests.test_learning tests.test_coding --keepdb -v 1
+python manage.py test tests.test_google_oauth tests.test_security_websocket tests.test_teacher_applications tests.test_maintenance_mode tests.test_seo tests.test_translation_admin --keepdb -v 1
+python manage.py test tests.test_presence --keepdb -v 1
 ```
 
 Reference-solution audit:
@@ -96,6 +96,18 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 - English/Russian navigation & fallback
 - responsive/a11y CSS contract
 - chat permission rules, minor safety, XSS escaping, IDOR-ish private room access
+
+`tests/test_improvements.py`
+
+- global search includes quizzes, coding tasks and public chat messages; guest search hides chat
+- `?lang=en` language override and `hreflang` alternates
+- privacy-friendly PWA install event endpoint and invalid-event rejection
+- report site form deduplication, assignment and `ReportEvent` history
+- teacher gradebook bulk grading, attendance and reusable templates
+- spaced-repetition review queue for incorrect quiz answers
+- chat @mention notification and private attachment upload/download
+- admin bulk user action, audit action filter and role/module matrix
+- analytics dashboard funnel/PWA rendering
 
 `tests/test_security_websocket.py`
 

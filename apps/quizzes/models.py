@@ -71,6 +71,27 @@ class Answer(TimeStampedUUIDModel):
                 raise ValidationError(_("A question can only have one correct answer."))
 
 
+class ReviewItem(models.Model):
+    user_uuid = models.UUIDField(db_index=True)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="review_items")
+    due_at = models.DateTimeField(db_index=True)
+    interval_days = models.PositiveSmallIntegerField(default=1)
+    correct_streak = models.PositiveSmallIntegerField(default=0)
+    last_reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user_uuid", "question"], name="uniq_user_review_question"),
+        ]
+        indexes = [models.Index(fields=["user_uuid", "due_at"])]
+        ordering = ["due_at"]
+
+    def __str__(self) -> str:
+        return f"{self.user_uuid}: {self.question_id} due {self.due_at:%Y-%m-%d}"
+
+
 class QuizAttempt(TimeStampedUUIDModel):
     user_uuid = models.UUIDField(db_index=True)
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name="attempts")

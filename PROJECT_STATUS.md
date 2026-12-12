@@ -64,8 +64,9 @@
 - [x] Leaderboard podium, current position and privacy opt-out.
 - [x] Q&A with tags/categories/search/votes/accepted answer/report/related questions.
 - [x] Global chat channels + private requests + accept/reject.
-- [x] WebSocket chat with typing, replies, reactions, edit/delete, read receipts, search.
+- [x] WebSocket chat with typing, replies, reactions, edit/delete, read receipts, search, @mentions and secure 5 MB private attachments.
 - [x] Real-time notification socket, notification list/mark-read.
+- [x] Global search across courses, lessons, quizzes, coding tasks, games, Q&A and public chat messages.
 - [x] Stable XSS-safe rendering and link/personal-info flagging.
 - [x] Minor-safe private messaging defaults.
 - [x] Configuration/account deletion and privacy settings.
@@ -85,12 +86,17 @@
 - [x] User-focused homepage overview: who the platform is for, four-step learning journey, complete feature set, certificate/profile results and support links, with no admin/control-panel references.
 - [x] Practice and community navigation is hidden from guests and appears after login.
 - [x] Teacher cabinet: classes, invite codes, assignments, deadlines, grading, CSV export and class announcements with teacher-level server-side isolation.
+- [x] Teacher gradebook with bulk grading, daily attendance register, reusable assignment templates and class completion analytics.
 - [x] Server monitoring and private backup management: psutil metrics, cached history, Celery/Redis/DB status, SHA256 manifests, optional encryption and retention.
-- [x] PWA: installable manifest, service worker, offline page and privacy-safe cache exclusions.
+- [x] PWA: installable manifest, service worker, offline page, privacy-safe cache exclusions, install analytics and a local read-only offline lesson snapshot.
 - [x] Announcement admin: audiences, scheduling, pinning, dismissals and banner delivery.
-- [x] Admin navigation: Live users, teachers, classes, announcements, server monitoring and backups integrated into the existing panel.
+- [x] Admin navigation: Live users, teachers, classes, announcements, server monitoring, analytics and backups integrated into the existing panel.
+- [x] Admin bulk user activation/blocking, audit-log action filters and a role/module permission matrix.
+- [x] Report moderation: assignment, `ReportEvent` status history, duplicate/rate-limit protection and a site-issue footer form.
+- [x] Privacy-friendly analytics dashboard: DAU/WAU/MAU, learning funnel, course completion, search totals, PWA conversion.
+- [x] Learning review queue and spaced repetition for incorrect quiz answers.
 - [x] Footer ostida sayt dizayniga mos katta gradient “VIRUS CODING” wordmark; 320px’dan boshlab responsive, dark/light mavzuda ishlaydi.
-- [x] SEO: dynamic `sitemap.xml` and `robots.txt`, canonical URLs, Open Graph/Twitter metadata, JSON-LD (WebSite, EducationalOrganization, Course, LearningResource, FAQPage), Google Search Console verification, Uzbek SEO copy, and noindex protection for private/admin/chat/API pages.
+- [x] SEO: dynamic `sitemap.xml` and `robots.txt`, canonical URLs, hreflang alternates (`uz`, `en`, `ru`, `x-default`), Open Graph/Twitter metadata, JSON-LD (WebSite, EducationalOrganization, Course, LearningResource, FAQPage), Google Search Console verification, Uzbek SEO copy, and noindex protection for private/admin/chat/API/review pages.
 - [x] Six-month daily activity heatmap on profiles with automatic retention cleanup.
 - [x] Teacher applications: user form with identity documents, skills, experience, subject and motivation; admin “Ustozlikka nomzodlar” review with accept/reject reasons; automatic teacher access on approval; 3-month DB retention and private passport storage.
 - [x] Custom 403/404/500 and 503 maintenance pages; the premium localized 404 includes animated 404 art, search, quick links and a terminal card, and replaces Django's technical page even with `DEBUG=True`.
@@ -140,7 +146,7 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Latest aggregate test result: **132 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (35 + 42 + 38 + 17); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, account deletion and chat mute expiry, teacher applications/classes, admin/control-panel RBAC and all panel/content forms, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
+Latest aggregate test result: **145 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (50 + 41 + 42 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
 
 Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures**. Exact seed counts were re-verified as 20 courses (10 frontend + 10 backend), 100 lessons, 100 quizzes, 500 questions, 300 coding tasks, 900 test cases, 15 games/45 levels, 13 ranks, 15 achievements and 3 languages. Distribution checks confirmed every lesson has exactly 5 quiz questions and exactly 3 coding tasks, every task exactly 3 test cases, and every game exactly 3 levels.
 
@@ -203,12 +209,12 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] `scripts/check_connections.py` PostgreSQL wire check.
 - [x] Exact seed inventory counts.
 - [x] All 300 reference solutions vs 900 hidden test cases.
-- [x] Full automated suite: 132/132 passed (four grouped runs).
+- [x] Full automated suite: 145/145 passed (four grouped runs).
 - [x] Browser check: homepage, login, dashboard, chat, editor, game page.
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.
 - [x] Long English/Russian header breakpoint behavior.
-- [x] Both `.po` catalogs (English and Russian) compiled with 1,517 entries and no empty msgstr.
+- [x] Both `.po` catalogs (English and Russian) compiled with 1,548 entries and no empty msgstr.
 - [x] Monaco code render + JavaScript execution.
 - [x] HTML preview inline script under sandbox + CSP nonce.
 - [x] Settings POST persisted to the database.

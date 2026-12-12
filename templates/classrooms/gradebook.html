@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}Gradebook — {{ class_group.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding:2rem 0 5rem;max-width:1250px;">
+    <div class="breadcrumbs"><a href="{% url 'classrooms:teacher_dashboard' %}">O‘qituvchi kabineti</a> {% icon "chevron-right" 12 %}<a href="{% url 'classrooms:teacher_class_detail' class_group.pk %}">{{ class_group.name }}</a> {% icon "chevron-right" 12 %}<span>Gradebook</span></div>
+    <div class="flex-between mb-2" style="flex-wrap:wrap;gap:.7rem;">
+        <div><h1 style="font-size:1.7rem;margin:0;">Gradebook</h1><p class="small-meta">{{ class_group.name }} · {{ rows|length }} o‘quvchi · {{ assignments|length }} topshiriq</p></div>
+        <div class="btn-group"><a href="{% url 'classrooms:teacher_attendance' class_group.pk %}" class="btn btn-ghost btn-sm">Davomat</a><a href="{% url 'classrooms:teacher_export' class_group.pk %}" class="btn btn-ghost btn-sm">CSV</a></div>
+    </div>
+    <form method="post" action="{% url 'classrooms:teacher_bulk_grade' class_group.pk %}">
+        {% csrf_token %}
+        <div class="glass-panel table-wrap">
+            <table class="data-table">
+                <thead><tr><th>O‘quvchi</th>{% for assignment in assignments %}<th>{{ assignment.title }}<br><span class="small-meta">/{{ assignment.max_score }}</span></th>{% endfor %}<th>O‘rtacha</th><th>Topshirish</th></tr></thead>
+                <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td><strong style="font-size:.72rem;">{{ row.member.student_username }}</strong></td>
+                    {% for cell in row.cells %}
+                    <td>
+                        {% if cell.submission %}
+                        <input class="glass-input" type="number" min="0" max="{{ cell.assignment.max_score }}" name="score_{{ cell.submission.pk }}" value="{{ cell.submission.score|default_if_none:'' }}" aria-label="{{ row.member.student_username }} — {{ cell.assignment.title }}" style="width:72px;min-height:30px;padding:.2rem .35rem;font-size:.66rem;">
+                        <input type="hidden" name="comment_{{ cell.submission.pk }}" value="{{ cell.submission.teacher_comment }}">
+                        {% else %}<span class="small-meta">—</span>{% endif %}
+                    </td>
+                    {% endfor %}
+                    <td><span class="badge">{{ row.average }}%</span></td>
+                    <td><span class="badge {% if row.completion >= 80 %}green{% else %}amber{% endif %}">{{ row.completion }}%</span></td>
+                </tr>
+                {% empty %}<tr><td colspan="{{ assignments|length|add:3 }}"><div class="empty-state">O‘quvchi yo‘q.</div></td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="flex-between mt-2" style="flex-wrap:wrap;gap:.6rem;"><span class="small-meta">Baholarni o‘zgartirib, bir martada saqlang.</span><button class="btn btn-primary btn-sm" type="submit">Baholarni saqlash</button></div>
+    </form>
+</div>
+{% endblock %}

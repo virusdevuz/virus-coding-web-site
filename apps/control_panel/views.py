@@ -27,12 +27,14 @@ from django.utils.translation import gettext as _
 
 from apps.accounts.models import AuthSecurityLog, LoginHistory, TeacherApplication
 from apps.accounts.forms import TeacherApplicationRejectForm
+from apps.analytics.dashboard import dashboard_data
 from apps.certificates.models import Certificate
 from apps.core.email import email_branding
 from apps.chat.models import ChatMembership, ChatRoom, Message
 from apps.chat.services import delete_message
 from apps.community.models import QuestionAnswer, QuestionPost
-from apps.core.models import AuditLog, ContactMessage, Report, SiteSettings
+from apps.core.models import AuditLog, ContactMessage, Report, ReportEvent, SiteSettings
+from apps.core.reports import assign_report, record_report_event
 from apps.core.services import audit
 from apps.courses.teacher_services import SubmissionError, approve_submission, parse_payload, reject_submission, update_submission
 from apps.coding.models import CodeSubmission
@@ -93,6 +95,7 @@ PANEL_MODULES = [
     ("service_mode", "Texnik xizmat", "clock"),
     ("email", "Email sozlamalari", "mail"),
     ("monitoring", "Server monitoring", "database"),
+    ("analytics", "Analytics", "bar-chart"),
     ("backups", "Backup boshqaruvi", "download"),
     ("security", "Xavfsizlik loglari", "shield"),
 ]
@@ -252,6 +255,28 @@ def user_list(request):
         }
     )
     return render(request, "control_panel/users.html", context)
+
+
+@panel_required("users")
+@require_POST
+def bulk_user_action(request):
+    if not request.user.is_administrator:
+        raise PermissionDenied
+    action = request.POST.get("action")
+    ids = request.POST.getlist("selected")
+    if action not in {"activate", "deactivate"} or not ids:
+        messages.error(request, _("Amal yoki foydalanuvchilar tanlanmagan."))
+        return redirect("control_panel:users")
+    qs = User.objects.using("auth").filter(pk__in=ids).exclude(is_superuser=True).exclude(pk=request.user.pk)
+    updated = qs.update(is_active=action == "activate")
+    audit(
+        request,
+        AuditLog.Action.UPDATE,
+        target_type="user",
+        description=f"Bulk {action}: {updated} users",
+    )
+    messages.success(request, _("%(count)s ta foydalanuvchi yangilandi.") % {"count": updated})
+    return redirect("control_panel:users")
 
 
 @panel_required("users")
@@ -784,14 +809,23 @@ def classes_panel(request):
 def reports(request):
     status_filter = request.GET.get("status", "pending")
     severity = request.GET.get("severity", "")
+    assigned_filter = request.GET.get("assigned", "")
     query = request.GET.get("q", "").strip()
-    reports_qs = Report.objects.all().order_by("-created_at")
+    reports_qs = Report.objects.all().prefetch_related("events").order_by("-created_at")
     if status_filter in dict(Report.Status.choices):
         reports_qs = reports_qs.filter(status=status_filter)
     if severity in {"low", "medium", "high", "critical"}:
         reports_qs = reports_qs.filter(severity=severity)
+    if assigned_filter == "mine":
+        reports_qs = reports_qs.filter(assigned_to_uuid=request.user.uuid)
+    elif assigned_filter == "unassigned":
+        reports_qs = reports_qs.filter(assigned_to_uuid__isnull=True)
     if query:
-        reports_qs = reports_qs.filter(Q(reporter_username__icontains=query) | Q(details__icontains=query))
+        reports_qs = reports_qs.filter(
+            Q(reporter_username__icontains=query)
+            | Q(details__icontains=query)
+            | Q(assigned_to_username__icontains=query)
+        )
     paginator = Paginator(reports_qs, 25)
     page = paginator.get_page(request.GET.get("page"))
     context = _panel_context(request)
@@ -801,6 +835,7 @@ def reports(request):
             "page_obj": page,
             "status_filter": status_filter,
             "severity": severity,
+            "assigned_filter": assigned_filter,
             "query": query,
             "statuses": Report.Status.choices,
             "action_form": ReportActionForm(),
@@ -815,11 +850,32 @@ def resolve_report(request, report_uuid):
     report = get_object_or_404(Report, pk=report_uuid)
     form = ReportActionForm(request.POST)
     if form.is_valid():
+        assignee_name = (form.cleaned_data.get("assignee") or "").strip()
+        if assignee_name:
+            target = User.objects.using("auth").filter(username__iexact=assignee_name).first()
+            if target:
+                assign_report(report, request.user, target)
+            else:
+                messages.warning(request, _("Biriktirish uchun foydalanuvchi topilmadi."))
         report.status = form.cleaned_data["status"]
         report.resolution_note = form.cleaned_data["note"]
         report.reviewed_by_uuid = request.user.uuid
         report.resolved_at = timezone.now()
-        report.save(update_fields=["status", "resolution_note", "reviewed_by_uuid", "resolved_at", "updated_at"])
+        report.save(
+            update_fields=[
+                "status",
+                "resolution_note",
+                "reviewed_by_uuid",
+                "resolved_at",
+                "updated_at",
+            ]
+        )
+        record_report_event(
+            report,
+            ReportEvent.Action.STATUS,
+            actor=request.user,
+            note=f"{report.get_status_display()}: {report.resolution_note}".strip(),
+        )
         audit(request, AuditLog.Action.MODERATE, target_type="report", target_uuid=report.pk, description=report.status)
         try:
             create_notification(
@@ -869,6 +925,18 @@ def moderate_delete_message(request, message_id):
         messages.success(request, _("Xabar o‘chirildi."))
     except Exception as exc:  # noqa: BLE001
         messages.error(request, _(str(exc)))
+    return redirect(request.POST.get("next") or "control_panel:chat_moderation")
+
+
+@panel_required("moderation")
+@require_POST
+def moderate_approve_message(request, message_id):
+    message = get_object_or_404(Message, pk=message_id)
+    message.is_flagged = False
+    message.flag_reason = ""
+    message.save(update_fields=["is_flagged", "flag_reason", "updated_at"])
+    audit(request, AuditLog.Action.MODERATE, target_type="message", target_uuid=message.pk, description="Flag cleared")
+    messages.success(request, _("Xabar tekshirildi va flag olib tashlandi."))
     return redirect(request.POST.get("next") or "control_panel:chat_moderation")
 
 
@@ -1288,12 +1356,15 @@ def monitoring_metrics_json(request):
 def security_logs(request):
     query = request.GET.get("q", "").strip()
     severity = request.GET.get("severity", "").strip()
+    action = request.GET.get("action", "").strip()
     auth_logs = AuthSecurityLog.objects.all().order_by("-created_at")
     if severity in dict(AuthSecurityLog.Severity.choices):
         auth_logs = auth_logs.filter(severity=severity)
     if query:
         auth_logs = auth_logs.filter(Q(event__icontains=query))
     audit_logs = AuditLog.objects.all().order_by("-created_at")
+    if action in dict(AuditLog.Action.choices):
+        audit_logs = audit_logs.filter(action=action)
     if query:
         audit_logs = audit_logs.filter(Q(actor_username__icontains=query) | Q(description__icontains=query))
     context = _panel_context(request)
@@ -1303,10 +1374,20 @@ def security_logs(request):
             "audit_logs": audit_logs[:100],
             "severity": severity,
             "severities": AuthSecurityLog.Severity.choices,
+            "action": action,
+            "actions": AuditLog.Action.choices,
             "query": query,
         }
     )
     return render(request, "control_panel/security.html", context)
+
+
+@panel_required("analytics")
+@require_GET
+def analytics_dashboard(request):
+    context = _panel_context(request)
+    context.update(dashboard_data())
+    return render(request, "control_panel/analytics.html", context)
 
 
 @panel_required("xp")

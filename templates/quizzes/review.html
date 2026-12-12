@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n virus_ui %}
+{% block title %}{% trans "Takrorlash navbati" %} — Virus-Coding{% endblock %}
+{% block robots_meta %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px;padding:2rem 0 5rem;">
+    <div class="flex-between mb-2" style="flex-wrap:wrap;gap:.7rem;"><div><span class="eyebrow">Spaced repetition</span><h1 style="font-size:1.8rem;margin:0;">{% trans "Takrorlash navbati" %}</h1><p class="small-meta">{% trans "Xato qilgan savollaringiz qayta uchrashadi. To‘g‘ri javob keyingi muddatni uzaytiradi." %}</p></div><a href="{% url 'dashboard:home' %}" class="btn btn-ghost btn-sm">Dashboard</a></div>
+    {% for row in rows %}
+    <form method="post" class="glass-card mb-2" style="padding:1rem;">
+        {% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ row.item.pk }}">
+        <div class="flex-between mb-1"><strong style="font-size:.85rem;">{{ row.question.text|striptags|truncatechars:180 }}</strong><span class="badge">{{ row.question.quiz.title|truncatechars:30 }}</span></div>
+        <div class="answer-list">
+            {% for answer in row.answers %}
+            <label class="answer-option"><input type="radio" name="answer_id" value="{{ answer.pk }}" required> <span>{{ answer.text }}</span></label>
+            {% endfor %}
+        </div>
+        <button class="btn btn-primary btn-sm mt-2" type="submit">{% trans "Javobni tekshirish" %}</button>
+    </form>
+    {% empty %}
+    <div class="empty-state glass-card"><div class="empty-icon">{% icon "check-circle" 28 %}</div><h3>{% trans "Hozircha takrorlash yo‘q" %}</h3><p>{% trans "Testlarda xato qilgan savollar shu yerda paydo bo‘ladi." %}</p><a href="{% url 'core:courses' %}" class="btn btn-primary">{% trans "Kurslarga o‘tish" %}</a></div>
+    {% endfor %}
+</div>
+{% endblock %}

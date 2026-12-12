@@ -19,6 +19,36 @@
         {% endfor %}
     </div>
     {% endif %}
+    {% if results.quizzes %}
+    <h2 style="font-size:1.2rem;margin:2rem 0 .8rem;">{% icon "help-circle" 18 %} {% trans "Testlar" %}</h2>
+    <div class="glass-panel" style="padding:.5rem 1rem;">
+        {% for quiz in results.quizzes %}
+        <a href="{% url 'quizzes:take' quiz.lesson.course.slug quiz.lesson.slug %}" class="continue-card" style="border:0;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:.8rem .2rem;">
+            <span class="course-icon">{% icon "check-circle" 16 %}</span><div><strong>{{ quiz.title }}</strong><small>{{ quiz.lesson.course.title }} · {{ quiz.lesson.title }}</small></div>{% icon "arrow-right" 14 %}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if results.coding %}
+    <h2 style="font-size:1.2rem;margin:2rem 0 .8rem;">{% icon "code" 18 %} {% trans "Coding vazifalar" %}</h2>
+    <div class="glass-panel" style="padding:.5rem 1rem;">
+        {% for task in results.coding %}
+        <a href="{% url 'coding:editor' task.pk %}" class="continue-card" style="border:0;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:.8rem .2rem;">
+            <span class="course-icon">{% icon "terminal" 16 %}</span><div><strong>{{ task.title }}</strong><small>{{ task.lesson.course.title }} · {{ task.get_difficulty_display }} · +{{ task.xp_reward }} XP</small></div>{% icon "arrow-right" 14 %}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if results.chat %}
+    <h2 style="font-size:1.2rem;margin:2rem 0 .8rem;">{% icon "message-square" 18 %} {% trans "Chat xabarlari" %}</h2>
+    <div class="glass-panel" style="padding:.5rem 1rem;">
+        {% for message in results.chat %}
+        <a href="{% url 'chat:room' message.room_id %}" class="continue-card" style="border:0;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:.8rem .2rem;">
+            <span class="course-icon">{% icon "hash" 16 %}</span><div><strong>{{ message.room.name }}</strong><small>{{ message.sender_username }} · {{ message.content|truncatechars:120 }}</small></div>{% icon "arrow-right" 14 %}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
     {% if results.games %}
     <h2 style="font-size:1.2rem;margin:2rem 0 .8rem;">{% icon "gamepad" 18 %} {% trans "O‘yinlar" %}</h2>
     <div class="grid-3">{% for game in results.games %}<a href="{% url 'games:detail' game.slug %}" class="glass-card hover course-card"><div class="course-glyph" style="--accent:{{ game.accent }};">{% icon game.icon 22 %}</div><h3>{{ game.title }}</h3><p class="course-desc">{{ game.description }}</p><span class="badge cyan">+{{ game.xp_reward }} XP</span></a>{% endfor %}</div>

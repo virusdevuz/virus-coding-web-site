@@ -11,7 +11,7 @@
         <div class="surface-soft" style="padding:.75rem;margin-bottom:.6rem;">
             <div class="flex-between"><div class="flex gap-1" style="align-items:center;"><span class="badge red">{{ message.flag_reason|default:"flagged" }}</span><span class="badge">{{ message.room.name }}</span></div><span class="small-meta">{{ message.created_at|date:"d.m H:i" }}</span></div>
             <div style="font-size:.75rem;margin:.5rem 0;">{{ message.sender_username }}: {{ message.content|truncatechars:220 }}</div>
-            <div class="table-actions"><form method="post" action="{% url 'control_panel:moderate_delete_message' message.pk %}" data-confirm="Xabar o‘chiriladi." data-danger="true">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">{% icon "trash" 13 %} {% trans "O‘chirish" %}</button></form><a class="btn btn-ghost btn-sm" href="{% url 'chat:room' message.room_id %}">{% icon "external-link" 13 %} Room</a></div>
+            <div class="table-actions"><form method="post" action="{% url 'control_panel:moderate_approve_message' message.pk %}">{% csrf_token %}<button class="btn btn-success btn-sm" type="submit">{% icon "check" 13 %} {% trans "Tasdiqlash" %}</button></form><form method="post" action="{% url 'control_panel:moderate_delete_message' message.pk %}" data-confirm="Xabar o‘chiriladi." data-danger="true">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">{% icon "trash" 13 %} {% trans "O‘chirish" %}</button></form><a class="btn btn-ghost btn-sm" href="{% url 'chat:room' message.room_id %}">{% icon "external-link" 13 %} Room</a></div>
         </div>
         {% empty %}<p class="small-meta">{% trans "Flag qilingan xabar yo‘q." %}</p>{% endfor %}
     </div>

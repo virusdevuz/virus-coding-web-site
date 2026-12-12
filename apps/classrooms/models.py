@@ -75,6 +75,13 @@ class Assignment(TimeStampedUUIDModel):
 
     class_group = models.ForeignKey(ClassGroup, on_delete=models.CASCADE, related_name="assignments")
     teacher_uuid = models.UUIDField(db_index=True)
+    template = models.ForeignKey(
+        "AssignmentTemplate",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assignments",
+    )
     title = models.CharField(max_length=200)
     instructions = models.TextField(blank=True, max_length=5000)
     kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.CUSTOM)
@@ -135,6 +142,56 @@ class AssignmentSubmission(models.Model):
 
     def __str__(self) -> str:
         return f"{self.student_username} → {self.assignment.title}"
+
+
+class AssignmentTemplate(TimeStampedUUIDModel):
+    class Kind(models.TextChoices):
+        LESSON = "lesson", _("Dars")
+        QUIZ = "quiz", _("Test")
+        CODING = "coding", _("Coding vazifa")
+        CUSTOM = "custom", _("Erkin topshiriq")
+
+    teacher_uuid = models.UUIDField(db_index=True)
+    title = models.CharField(max_length=200)
+    instructions = models.TextField(blank=True, max_length=5000)
+    kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.CUSTOM)
+    max_score = models.PositiveSmallIntegerField(default=100)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["teacher_uuid", "kind"])]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Attendance(models.Model):
+    class Status(models.TextChoices):
+        PRESENT = "present", _("Bor")
+        ABSENT = "absent", _("Yo‘q")
+        LATE = "late", _("Kechikdi")
+        EXCUSED = "excused", _("Sababli")
+
+    class_group = models.ForeignKey(ClassGroup, on_delete=models.CASCADE, related_name="attendance")
+    student_uuid = models.UUIDField(db_index=True)
+    student_username = models.CharField(max_length=150)
+    date = models.DateField(db_index=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PRESENT)
+    note = models.CharField(max_length=300, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["class_group", "student_uuid", "date"],
+                name="uniq_class_attendance",
+            )
+        ]
+        indexes = [models.Index(fields=["class_group", "date"])]
+        ordering = ["-date", "student_username"]
+
+    def __str__(self) -> str:
+        return f"{self.student_username} {self.date}: {self.status}"
 
 
 class ClassAnnouncement(TimeStampedUUIDModel):

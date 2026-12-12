@@ -14,8 +14,11 @@
             {% if message.message_type == 'code' %}
             <div class="chat-code"><span class="lang-label">{{ message.code_language|default:"code" }}</span><pre style="border:0;padding:0;margin:0;background:none;"><code class="language-{{ message.code_language }}">{{ message.content }}</code></pre></div>
             {% else %}
-            {{ message.content|linebreaksbr }}
+            {{ message.content|mentionify|linebreaksbr }}
             {% endif %}
+            {% for attachment in message.attachments.all %}
+            <a class="chat-attachment" href="{% url 'chat:attachment_download' attachment.pk %}" rel="nofollow">{% icon "paperclip" 13 %} {{ attachment.original_name }} <span class="small-meta">{{ attachment.size|filesizeformat }}</span></a>
+            {% endfor %}
             {% if message.is_deleted %}<em class="text-muted">[deleted]</em>{% endif %}
         </div>
         <div class="message-reactions" data-reactions="true">

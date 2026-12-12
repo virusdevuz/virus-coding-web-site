@@ -122,6 +122,7 @@ INSTALLED_APPS = [
     "apps.control_panel.apps.ControlPanelConfig",
     "apps.translations.apps.TranslationsConfig",
     "apps.monitoring.apps.MonitoringConfig",
+    "apps.analytics.apps.AnalyticsConfig",
     "apps.backups.apps.BackupsConfig",
     "apps.classrooms.apps.ClassroomsConfig",
 ]
@@ -371,7 +372,7 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / "locale"]
 FORMAT_MODULE_PATH = None
 
-ASSET_VERSION = "2026.12.10.2"
+ASSET_VERSION = "2026.12.12.1"
 SITE_NAME = "Virus-Coding"
 SITE_SLOGAN = "Code • Build • Innovate"
 SITE_URL = env("SITE_URL", "http://127.0.0.1:8000")

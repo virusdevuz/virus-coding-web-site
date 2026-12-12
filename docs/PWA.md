@@ -21,17 +21,26 @@ never enter Cache Storage. Logout sends a cache-clear message.
 ## Install and update
 
 `beforeinstallprompt` reveals the header install button on supported browsers.
-Unsupported browsers simply keep the button hidden. A new service worker asks
-the old controller to skip waiting and reloads once after activation. No push
-notification permission is requested automatically.
+Unsupported browsers simply keep the button hidden. Prompt/install/dismiss
+events are recorded as privacy-friendly analytics (no IP or user-agent). A new
+service worker asks the old controller to skip waiting and reloads once after
+activation. No push notification permission is requested automatically.
+
+## Offline lesson snapshot
+
+The lesson page has an **Offline saqlash** button. It stores only the rendered
+lesson article locally in `localStorage` after removing forms, scripts, inputs
+and other interactive/CSRF-bearing markup. The offline page renders this local
+read-only snapshot. It is device-specific and never uploaded to the server.
 
 ## Offline limitations
 
 Server-side login, submissions, chat and code execution need connectivity and
 the offline page states this explicitly. Public dynamic lesson pages are **not**
-cached because they contain per-session CSRF/session markup; this is a security
-choice. A future read-only lesson JSON endpoint can provide safe offline lesson
-copies without caching authenticated HTML.
+cached because they contain per-session CSRF/session markup; instead the
+**Offline saqlash** button stores a sanitized read-only lesson snapshot in the
+device's `localStorage`. This is a security choice, not a full offline course
+download.
 
 ## Verification
 

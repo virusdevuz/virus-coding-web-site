@@ -180,6 +180,7 @@ class ControlPanelPageSmokeTests(DualDBTestCase):
             reverse("control_panel:translation_editor", args=[course.pk]),
             reverse("control_panel:reports"),
             reverse("control_panel:monitoring"),
+            reverse("control_panel:analytics"),
             reverse("control_panel:backups"),
             reverse("control_panel:announcements"),
             reverse("control_panel:teachers"),
