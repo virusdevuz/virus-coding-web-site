@@ -5,6 +5,7 @@ import uuid
 from datetime import timedelta
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
 
@@ -21,7 +22,7 @@ from apps.classrooms.models import (
 )
 from apps.coding.models import CodingTask
 from apps.core.models import Report
-from apps.core.reports import SITE_REPORT_UUID, create_report
+from apps.core.reports import SITE_REPORT_UUID, ReportError, create_report
 from apps.notifications.models import Notification
 from apps.quizzes.models import Answer, Question, Quiz, ReviewItem
 from apps.quizzes.services import schedule_review_items
@@ -34,7 +35,7 @@ class SearchImprovementTests(DualDBTestCase):
         user = make_user(username="search_user")
         course = make_course()
         lesson = make_lesson(course)
-        quiz = Quiz.objects.create(lesson=lesson, title="Searchable quiz")
+        Quiz.objects.create(lesson=lesson, title="Searchable quiz")
         task = CodingTask.objects.create(
             lesson=lesson,
             title="Searchable coding task",
@@ -156,13 +157,43 @@ class ReportImprovementTests(DualDBTestCase):
             target_uuid=target,
             reason=Report.Reason.ERROR,
         )
-        with self.assertRaises(Exception):
+        with self.assertRaises(ReportError):
             create_report(
                 reporter=self.reporter,
                 target_type=Report.TargetType.LESSON,
                 target_uuid=target,
                 reason=Report.Reason.ERROR,
             )
+
+    def test_assigned_moderator_receives_notification(self):
+        other_admin = make_user(
+            username="report_assignee",
+            role="administrator",
+            is_staff=True,
+            is_superuser=True,
+        )
+        report = create_report(
+            reporter=self.reporter,
+            target_type=Report.TargetType.SITE,
+            target_uuid=uuid.uuid4(),
+            reason=Report.Reason.TECHNICAL,
+        )
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("control_panel:resolve_report", args=[report.pk]),
+            {
+                "status": Report.Status.REVIEWED,
+                "note": "Please investigate",
+                "assignee": other_admin.username,
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            Notification.objects.filter(
+                recipient_uuid=other_admin.uuid,
+                title__icontains="report",
+            ).exists()
+        )
 
 
 class TeacherGradebookTests(DualDBTestCase):
@@ -338,3 +369,23 @@ class AnalyticsDashboardTests(DualDBTestCase):
         self.assertContains(response, "Learning funnel")
         self.assertContains(response, "PWA install")
         self.assertContains(response, reverse("control_panel:analytics"))
+
+
+class AnalyticsRetentionTests(DualDBTestCase):
+    def test_purge_command_removes_only_old_events(self):
+        old = AnalyticsEvent.objects.create(kind=AnalyticsEvent.Kind.PWA_PROMPT)
+        new = AnalyticsEvent.objects.create(kind=AnalyticsEvent.Kind.PWA_INSTALLED)
+        AnalyticsEvent.objects.filter(pk=old.pk).update(
+            created_at=timezone.now() - timedelta(days=200)
+        )
+        call_command("purge_analytics", "--days=180", verbosity=0)
+        self.assertFalse(AnalyticsEvent.objects.filter(pk=old.pk).exists())
+        self.assertTrue(AnalyticsEvent.objects.filter(pk=new.pk).exists())
+
+
+class BackupScheduleTests(DualDBTestCase):
+    def test_automatic_backup_is_disabled_until_explicitly_enabled(self):
+        from django.conf import settings
+
+        self.assertFalse(settings.BACKUP_SCHEDULE_ENABLED)
+        self.assertNotIn("daily-platform-backup", settings.CELERY_BEAT_SCHEDULE)

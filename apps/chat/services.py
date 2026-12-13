@@ -10,7 +10,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.core.services import audit, sanitize_plain_text
+from apps.core.services import sanitize_plain_text
 from apps.notifications.services import create_notification
 
 from .models import (
@@ -34,7 +34,10 @@ SUSPICIOUS_URL_RE = re.compile(
     re.IGNORECASE,
 )
 EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
-PHONE_RE = re.compile(r"(?<!\d)(?:\+?998[\s-]?)?(?:90|91|93|94|95|97|98|99|88|33)[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)")
+PHONE_RE = re.compile(
+    r"(?<!\d)(?:\+?998[\s-]?)?"
+    r"(?:90|91|93|94|95|97|98|99|88|33)[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)"
+)
 MENTION_RE = re.compile(r"(?<![\w@])@([A-Za-z0-9_.-]{3,150})")
 ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024
 ATTACHMENT_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf", ".txt", ".md", ".zip"}
@@ -398,7 +401,7 @@ def respond_message_request(user, request_uuid, accept: bool):
         try:
             request = MessageRequest.objects.select_for_update().get(pk=request_uuid)
         except MessageRequest.DoesNotExist:
-            raise ChatError("So‘rov topilmadi.")
+            raise ChatError("So‘rov topilmadi.") from None
         if request.to_user_uuid != user.uuid:
             raise ChatError("Bu so‘rov sizga tegishli emas.")
         if request.status != MessageRequest.Status.PENDING:

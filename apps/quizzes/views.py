@@ -5,9 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods
 
-from apps.lessons.models import Lesson
 from apps.lessons.services import get_or_create_progress, is_lesson_unlocked
 from apps.translations.content import apply_translations, localize_quiz
 

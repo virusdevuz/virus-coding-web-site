@@ -64,3 +64,12 @@ are point-in-time snapshots and cannot know future deletions.
 No VPS cron/systemd timer/Celery Beat backup schedule was activated. No
 offsite provider is configured or pretended to be working. An encrypted
 offsite adapter can be added later with its own minimal credentials.
+
+
+## Opt-in scheduled backups
+
+Automatic daily backups are **disabled by default**. Set
+`BACKUP_SCHEDULE_ENABLED=True` to register the `daily-platform-backup` Celery
+beat entry (02:30 Asia/Tashkent). Keep `BACKUP_ROOT` on a persistent volume and
+verify `pg_dump` before enabling it. Manual admin-triggered backups remain
+available when the schedule is off.

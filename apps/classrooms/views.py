@@ -6,7 +6,7 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -14,7 +14,6 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from apps.courses.models import Course
 from apps.gamification.services import award_xp
 from apps.notifications.services import create_notification
 
@@ -32,7 +31,6 @@ from .models import (
     AssignmentSubmission,
     AssignmentTemplate,
     Attendance,
-    ClassAnnouncement,
     ClassGroup,
     ClassMembership,
     generate_invite_code,

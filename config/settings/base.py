@@ -317,7 +317,19 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.accounts.tasks.purge_teacher_applications",
         "schedule": crontab(hour=3, minute=35),
     },
+    "purge-old-analytics": {
+        "task": "apps.analytics.tasks.purge_old_analytics",
+        "schedule": crontab(hour=3, minute=50),
+    },
 }
+
+BACKUP_SCHEDULE_ENABLED = env_bool("BACKUP_SCHEDULE_ENABLED", False)
+if BACKUP_SCHEDULE_ENABLED:
+    CELERY_BEAT_SCHEDULE["daily-platform-backup"] = {
+        "task": "apps.backups.tasks.run_platform_backup",
+        "schedule": crontab(hour=2, minute=30),
+        "kwargs": {"kind": "daily"},
+    }
 
 EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = env("EMAIL_HOST", "smtp.gmail.com")

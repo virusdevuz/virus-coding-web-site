@@ -35,11 +35,36 @@ def dashboard_data(days: int = 30) -> dict:
         return round(value * 100 / total) if total else 0
 
     funnel = [
-        {"key": "enrolled", "label": "Kursga yozilgan", "value": enrolled, "percent": rate(enrolled, enrolled)},
-        {"key": "started", "label": "Darsni boshlagan", "value": started, "percent": rate(started, enrolled)},
-        {"key": "completed", "label": "Darsni yakunlagan", "value": completed_lessons, "percent": rate(completed_lessons, enrolled)},
-        {"key": "quiz", "label": "Testdan o‘tgan", "value": quiz_passed, "percent": rate(quiz_passed, enrolled)},
-        {"key": "certificate", "label": "Sertifikat olgan", "value": certificates, "percent": rate(certificates, enrolled)},
+        {
+            "key": "enrolled",
+            "label": "Kursga yozilgan",
+            "value": enrolled,
+            "percent": rate(enrolled, enrolled),
+        },
+        {
+            "key": "started",
+            "label": "Darsni boshlagan",
+            "value": started,
+            "percent": rate(started, enrolled),
+        },
+        {
+            "key": "completed",
+            "label": "Darsni yakunlagan",
+            "value": completed_lessons,
+            "percent": rate(completed_lessons, enrolled),
+        },
+        {
+            "key": "quiz",
+            "label": "Testdan o‘tgan",
+            "value": quiz_passed,
+            "percent": rate(quiz_passed, enrolled),
+        },
+        {
+            "key": "certificate",
+            "label": "Sertifikat olgan",
+            "value": certificates,
+            "percent": rate(certificates, enrolled),
+        },
     ]
 
     course_rows = list(

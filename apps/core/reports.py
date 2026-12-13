@@ -88,4 +88,17 @@ def assign_report(report: Report, actor, assignee) -> Report:
         actor=actor,
         note=f"Biriktirildi: {report.assigned_to_username or '—'}",
     )
+    if report.assigned_to_uuid and actor.uuid != report.assigned_to_uuid:
+        try:
+            from apps.notifications.services import create_notification
+
+            create_notification(
+                report.assigned_to_uuid,
+                "announcement",
+                "Yangi report biriktirildi",
+                f"{report.get_reason_display()} report sizga biriktirildi.",
+                "/control-panel/reports/?assigned=mine",
+            )
+        except Exception:  # noqa: BLE001
+            pass
     return report

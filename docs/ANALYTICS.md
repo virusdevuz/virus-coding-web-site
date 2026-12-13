@@ -34,5 +34,13 @@ Account deletion clears `user_uuid` from the user's analytics rows.
 ## Privacy and retention
 
 The event table is intentionally small and does not build advertising profiles.
-A future retention command can delete events older than 180 days; currently the
-table is cleaned as part of normal database maintenance and account deletion.
+Events older than 180 days are removed by the daily `purge-old-analytics` Celery
+task (03:50) or manually:
+
+```powershell
+python manage.py purge_analytics --days=180 --dry-run
+python manage.py purge_analytics --days=180
+```
+
+Account deletion clears the user UUID from analytics rows without deleting the
+aggregate event history.

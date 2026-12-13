@@ -6,13 +6,12 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
-from django.db.models import Count, Q
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_POST
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.models import Report
 from apps.core.reports import ReportError, create_report
@@ -24,7 +23,6 @@ from .models import (
     ChatRoom,
     Message,
     MessageAttachment,
-    MessageReaction,
     MessageRequest,
 )
 from .services import (
@@ -40,7 +38,6 @@ from .services import (
     mark_read,
     message_payload,
     respond_message_request,
-    room_for_slug,
     send_attachment_message,
     send_message,
     send_message_request,
@@ -140,7 +137,12 @@ def room_detail(request, room_uuid):
     if room.kind == ChatRoom.Kind.PRIVATE:
         other_membership = ChatMembership.objects.filter(room=room).exclude(user_uuid=request.user.uuid).first()
         if other_membership:
-            other_member = User.objects.using("auth").select_related("profile").filter(pk=other_membership.user_uuid).first()
+            other_member = (
+                User.objects.using("auth")
+                .select_related("profile")
+                .filter(pk=other_membership.user_uuid)
+                .first()
+            )
             other_profile = getattr(other_member, "profile", None) if other_member else None
             try:
                 other_online = bool(
@@ -150,7 +152,6 @@ def room_detail(request, room_uuid):
                 )
             except Exception:  # noqa: BLE001
                 other_online = False
-    from django.urls import reverse
 
     chat_config = {
         "wsUrl": f"/ws/chat/{room.slug}/",
@@ -287,7 +288,7 @@ def delete_message_view(request, message_id):
     message = get_object_or_404(Message, pk=message_id)
     _can_access(request.user, message.room)
     try:
-        deleted = delete_message(request.user, message)
+        delete_message(request.user, message)
         broadcast_room_event(
             message.room_id,
             {
