@@ -1075,9 +1075,9 @@ details.faq .faq-answer { color: var(--muted); font-size: .82rem; padding-bottom
 .announcement-copy { flex: 1; min-width: 0; }
 .announcement-copy strong { display: block; font-size: .76rem; }
 .announcement-copy p { margin: .15rem 0 0; color: var(--muted); font-size: .7rem; line-height: 1.55; }
-.footer-wordmark { position: relative; overflow: hidden; padding: clamp(1rem, 3vw, 2.2rem) 0 clamp(.35rem, 1vw, .8rem); background: var(--bg); isolation: isolate; }
-.footer-wordmark::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 125%, rgba(124, 92, 255, .18), transparent 62%); pointer-events: none; }
-.footer-wordmark span { position: relative; display: block; font-family: var(--font-display); font-size: clamp(2.6rem, 11.4vw, 14rem); font-weight: 700; line-height: .74; letter-spacing: -.065em; text-align: center; white-space: nowrap; color: transparent; background: linear-gradient(98deg, #6c5cff 0%, #8d6cf4 31%, #c386d8 58%, #f08a78 82%, #ff9a7a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; user-select: none; }
+.footer-wordmark { position: relative; overflow: hidden; padding: clamp(1rem, 3vw, 2.2rem) 0 0; background: transparent; isolation: isolate; }
+.footer-wordmark::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 125%, rgba(124, 92, 255, .14), transparent 62%); pointer-events: none; }
+.footer-wordmark span { position: relative; display: block; font-family: var(--font-display); font-size: clamp(2.6rem, 11.4vw, 14rem); font-weight: 700; line-height: .74; letter-spacing: -.065em; text-align: center; white-space: nowrap; color: transparent; background: linear-gradient(98deg, #6c5cff 0%, #8d6cf4 31%, #c386d8 58%, #f08a78 82%, #ff9a7a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; user-select: none; clip-path: inset(0 0 20% 0); margin-bottom: -.148em; }
 @media (min-width: 768px) { .footer-wordmark span { font-size: clamp(5rem, 15vw, 17rem); } }
 .status-indicator { display: inline-flex; align-items: center; gap: .4rem; font-size: .63rem; color: var(--muted); }
 
