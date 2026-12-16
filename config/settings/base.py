@@ -384,7 +384,7 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / "locale"]
 FORMAT_MODULE_PATH = None
 
-ASSET_VERSION = "2026.12.13.1"
+ASSET_VERSION = "2026.12.16.3"
 SITE_NAME = "Virus-Coding"
 SITE_SLOGAN = "Code • Build • Innovate"
 SITE_URL = env("SITE_URL", "http://127.0.0.1:8000")
