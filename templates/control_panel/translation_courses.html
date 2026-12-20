@@ -46,7 +46,10 @@
             {% for course in courses %}
             <tr>
                 <td>
-                    <strong style="font-size:.78rem;">{{ course.title }}</strong>
+                    <strong style="font-size:.78rem;">{{ course.translation_display_title }}</strong>
+                    {% if course.translation_title_translated and course.translation_display_title != course.original_title %}
+                    <div class="small-meta">{% trans "Asl nomi:" %} {{ course.original_title }}</div>
+                    {% endif %}
                     <div class="small-meta">{{ course.slug }} · {{ course.get_category_display }} · {{ course.get_level_display }}</div>
                 </td>
                 <td><span class="badge">{{ course.get_language_code_display }}</span></td>

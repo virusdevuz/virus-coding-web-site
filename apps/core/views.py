@@ -537,13 +537,17 @@ def search(request):
         apply_many(results["courses"], ["title", "subtitle", "description"], language_code)
         mark_course_translation_status(results["courses"], language_code)
         apply_many(results["lessons"], ["title", "summary"], language_code)
+        for lesson in results["lessons"]:
+            apply_translations(lesson.course, ["title", "subtitle", "description"], language_code)
         apply_many(results["games"], ["title", "description"], language_code)
         for quiz in results["quizzes"]:
             apply_translations(quiz, ["title"], language_code)
             apply_translations(quiz.lesson, ["title"], language_code)
+            apply_translations(quiz.lesson.course, ["title", "subtitle", "description"], language_code)
         for task in results["coding"]:
             apply_translations(task, ["title"], language_code)
             apply_translations(task.lesson, ["title"], language_code)
+            apply_translations(task.lesson.course, ["title", "subtitle", "description"], language_code)
         try:
             if getattr(request.user, "is_authenticated", False):
                 from apps.analytics.services import track_event

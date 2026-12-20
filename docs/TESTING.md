@@ -13,7 +13,7 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest aggregate result: **156 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (53 + 41 + 50 + 12); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest aggregate result: **157 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (53 + 41 + 51 + 12); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
 
 ```powershell
 python manage.py test tests.test_improvements tests.test_page_smoke tests.test_i18n tests.test_platform --keepdb -v 1
@@ -126,11 +126,12 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 `tests/test_translation_admin.py`
 
 - admin-only course translation list and editor render
-- Uzbek, Russian and English admin tabs list every course with source/missing/partial/complete status
+- Uzbek, Russian and English admin tabs list every course with source/missing/partial/complete status and show the admin-translated course name when available
 - saves course, module, lesson and nested translations to `TranslationEntry` and legacy `CourseTranslation`/`LessonTranslation`, including Uzbek/Russian translations of English-authored courses
 - source-language editor is read-only and never saves duplicate source translations
 - teacher course create/edit requires and persists the chosen language; admin review/approval preserves it on the published course
 - published courses in any language appear in all 3 site languages with source fallback and a missing-translation notice until translated
+- site language switching (including the header language form) updates course names on home, catalog, detail and search to the admin-translated title; admin list shows the translated name and original underneath
 - student receives 403 on the translation editor
 
 `tests/test_maintenance_mode.py`

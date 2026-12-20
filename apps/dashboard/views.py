@@ -179,6 +179,8 @@ def dashboard_home(request):
     except Exception:  # noqa: BLE001
         review_due = 0
     apply_many(recommended, ["title", "summary"], language_code)
+    for lesson in recommended:
+        apply_translations(lesson.course, ["title", "subtitle", "description"], language_code)
     for card in continue_learning:
         apply_translations(card["course"], ["title", "subtitle", "description"], language_code)
         apply_translations(card["next_lesson"], ["title", "summary"], language_code)

@@ -103,7 +103,7 @@
 - [x] Custom 403/404/500 and 503 maintenance pages; the premium localized 404 includes animated 404 art, search, quick links and a terminal card, and replaces Django's technical page even with `DEBUG=True`.
 - [x] `/control-panel/` complete custom admin surface with RBAC.
 - [x] Scheduled maintenance mode in the admin panel: enable/disable, start/end datetimes or duration in minutes, custom message, automatic return when the end time passes, and admin/health exemptions.
-- [x] Dedicated admin **Tarjima** section with Uzbek, Russian and English language tabs showing all courses in every language, per-course translation status (source / missing / partial / complete), and editing of course, module, lesson, quiz, question, answer and coding task translations into any of the 3 languages with automatic source-language fallback.
+- [x] Dedicated admin **Tarjima** section with Uzbek, Russian and English language tabs showing all courses in every language with translated course names (and original name underneath), per-course translation status (source / missing / partial / complete), and editing of course name, subtitle, description, module, lesson, quiz, question, answer and coding task translations into any of the 3 languages with automatic source-language fallback. Changing the site language updates course names across home, catalog, detail, search, dashboard and certificates to the admin translation.
 - [x] `/database-maintenance/` (monitoring permission) and DB health page.
 - [x] Dark and mobile breakpoints; reduced-motion support.
 
@@ -147,7 +147,7 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Latest aggregate test result: **156 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (53 + 41 + 50 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
+Latest aggregate test result: **157 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (53 + 41 + 51 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
 
 Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures**. Exact seed counts were re-verified as 20 courses (10 frontend + 10 backend), 100 lessons, 100 quizzes, 500 questions, 300 coding tasks, 900 test cases, 15 games/45 levels, 13 ranks, 15 achievements and 3 languages. Distribution checks confirmed every lesson has exactly 5 quiz questions and exactly 3 coding tasks, every task exactly 3 test cases, and every game exactly 3 levels.
 
@@ -210,7 +210,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] `scripts/check_connections.py` PostgreSQL wire check.
 - [x] Exact seed inventory counts.
 - [x] All 300 reference solutions vs 900 hidden test cases.
-- [x] Full automated suite: 156/156 passed (four grouped runs).
+- [x] Full automated suite: 157/157 passed (four grouped runs).
 - [x] Browser check: homepage, login, dashboard, chat, editor, game page.
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.

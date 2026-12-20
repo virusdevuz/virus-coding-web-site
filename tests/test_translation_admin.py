@@ -192,6 +192,57 @@ class TranslationAdminTests(DualDBTestCase):
                 self.assertContains(public_detail, f"{code} kurs sarlavhasi")
                 self.assertNotContains(public_detail, "Asl til:")
 
+    def test_site_language_switch_uses_translated_course_names(self):
+        course = self.course
+        public_client = Client()
+        for code in ("uz", "ru", "en"):
+            self.assertEqual(
+                public_client.get(reverse("core:courses") + f"?lang={code}").status_code, 200
+            )
+            self.assertEqual(
+                public_client.get(reverse("core:home") + f"?lang={code}").status_code, 200
+            )
+
+        translations = {"en": "English Course Name", "ru": "Русское название курса"}
+        editor_base = reverse("control_panel:translation_editor", args=[course.pk])
+        for code, title in translations.items():
+            response = self.client.post(
+                editor_base + f"?lang={code}",
+                {"language": code, "course_title": title},
+            )
+            self.assertEqual(response.status_code, 302)
+            listing = self.client.get(
+                reverse("control_panel:translation_courses") + f"?lang={code}"
+            )
+            row = next(item for item in listing.context["courses"] if item.pk == course.pk)
+            self.assertEqual(row.translation_display_title, title)
+            self.assertTrue(row.translation_title_translated)
+            self.assertContains(listing, title)
+
+        expected = {"uz": "Asl kurs nomi", **translations}
+        for code, title in expected.items():
+            with self.subTest(language=code):
+                listing = public_client.get(reverse("core:courses") + f"?lang={code}")
+                self.assertContains(listing, title)
+                home = public_client.get(reverse("core:home") + f"?lang={code}")
+                self.assertContains(home, title)
+                detail = public_client.get(
+                    reverse("core:course_detail", args=[course.slug]) + f"?lang={code}"
+                )
+                self.assertContains(detail, title)
+
+        search = public_client.get(reverse("core:search") + "?q=Asl&lang=en")
+        self.assertContains(search, translations["en"])
+
+        switch = public_client.post(
+            reverse("core:set_language"),
+            {"language": "en", "next": reverse("core:courses")},
+        )
+        self.assertEqual(switch.status_code, 302)
+        switched = public_client.get(reverse("core:courses"))
+        self.assertContains(switched, translations["en"])
+        self.assertNotContains(switched, "Asl kurs nomi")
+
     def test_source_language_editor_is_read_only_and_does_not_save(self):
         en_course = make_course(title="English original course", language_code="en")
         editor_url = (

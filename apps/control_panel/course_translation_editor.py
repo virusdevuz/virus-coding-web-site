@@ -151,11 +151,14 @@ def annotate_course_translation_statuses(courses, language_code: str) -> list:
     )
 
     for course in course_list:
+        course.original_title = course.title
         if language_code == source_language(course):
             course.translation_state = "source"
             course.translation_badge = "cyan"
             course.translation_status_label = _("Asl nusxa")
             course.translation_action_label = _("Ko‘rish")
+            course.translation_display_title = course.title
+            course.translation_title_translated = False
             continue
         source_fields = [
             field_name
@@ -164,10 +167,17 @@ def annotate_course_translation_statuses(courses, language_code: str) -> list:
         ]
         translation = translations.get(course.pk)
         translated_count = 0
+        translated_title = ""
         for field_name in source_fields:
             stored = (getattr(translation, field_name, "") or "") if translation else ""
+            if field_name == "title":
+                translated_title = stored.strip() or str(
+                    entry_values.get(f"{course.pk}.title", "") or ""
+                ).strip()
             if stored.strip() or str(entry_values.get(f"{course.pk}.{field_name}", "") or "").strip():
                 translated_count += 1
+        course.translation_display_title = translated_title or course.title
+        course.translation_title_translated = bool(translated_title)
         if source_fields and translated_count >= len(source_fields):
             course.translation_state = "complete"
             course.translation_badge = "green"
