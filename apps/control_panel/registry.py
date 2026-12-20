@@ -21,11 +21,11 @@ CONTENT_REGISTRY = {
         "module": "content",
         "title": "Kurslar",
         "fields": [
-            "slug", "title", "subtitle", "description", "category", "level", "icon", "accent",
+            "slug", "title", "subtitle", "description", "language_code", "category", "level", "icon", "accent",
             "duration_minutes", "xp_reward", "order", "is_published", "is_featured", "instructor_name",
         ],
         "search": ["title", "slug", "description"],
-        "list_display": ["title", "category", "level", "is_published", "order"],
+        "list_display": ["title", "language_code", "category", "level", "is_published", "order"],
     },
     "modules": {
         "model": Module,

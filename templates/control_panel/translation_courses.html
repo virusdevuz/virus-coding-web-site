@@ -10,17 +10,24 @@
     <a class="btn btn-ghost btn-sm" href="{% url 'control_panel:language_content_list' 'translation-entries' %}">{% icon "settings" 14 %} {% trans "UI / qo‘shimcha tarjimalar" %}</a>
 </div>
 
+<div class="btn-group" role="tablist" aria-label="{% trans 'Tarjima tillari' %}" style="margin-bottom:1rem;flex-wrap:wrap;">
+    {% for code, label in languages %}
+    <a class="btn {% if selected_language == code %}btn-primary{% else %}btn-ghost{% endif %} btn-sm" role="tab" aria-selected="{% if selected_language == code %}true{% else %}false{% endif %}" href="{% url 'control_panel:translation_courses' %}?lang={{ code }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
 <div class="alert info" style="margin-bottom:1rem;">
     {% icon "info" 17 %}
-    <div>{% trans "Kursni tanlang va English yoki Русский tugmasini bosing. Tarjima maydonlari bo‘sh qolsa, sayt avtomatik o‘zbekcha asl matnni ko‘rsatadi." %}</div>
+    <div>{% trans "Har bir til tabida barcha kurslar ko‘rinadi. Tanlangan tilga tarjimasi yo‘q yoki qisman tarjima qilingan kurslarni birma-bir tarjima qiling; bo‘sh maydonlar asl til matniga qaytadi." %}</div>
 </div>
 
 <div class="panel-toolbar">
     <form method="get" class="search-inline">
+        <input type="hidden" name="lang" value="{{ selected_language }}">
         <input type="search" name="q" value="{{ query }}" class="glass-input" placeholder="{% trans 'Kurs qidirish…' %}">
         <button class="btn btn-ghost btn-sm" type="submit">{% icon "search" 14 %}</button>
     </form>
-    <span class="small-meta">{{ page_obj.paginator.count }} {% trans "ta kurs" %}</span>
+    <span class="small-meta">{{ page_obj.paginator.count }} {% trans "ta kurs" %} · {{ selected_language_label }}</span>
 </div>
 
 <div class="glass-panel table-wrap">
@@ -28,9 +35,11 @@
         <thead>
             <tr>
                 <th>{% trans "Kurs" %}</th>
+                <th>{% trans "Kurs tili" %}</th>
                 <th>{% trans "Darslar" %}</th>
                 <th>{% trans "Holat" %}</th>
-                <th>{% trans "Tarjimalar" %}</th>
+                <th>{{ selected_language_label }} {% trans "tarjimasi" %}</th>
+                <th>{% trans "Amal" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -40,6 +49,7 @@
                     <strong style="font-size:.78rem;">{{ course.title }}</strong>
                     <div class="small-meta">{{ course.slug }} · {{ course.get_category_display }} · {{ course.get_level_display }}</div>
                 </td>
+                <td><span class="badge">{{ course.get_language_code_display }}</span></td>
                 <td>{{ course.lessons.all|length }}</td>
                 <td>
                     {% if course.is_published %}
@@ -48,16 +58,13 @@
                     <span class="badge amber">{% trans "Qoralama" %}</span>
                     {% endif %}
                 </td>
+                <td><span class="badge {{ course.translation_badge }}">{{ course.translation_status_label }}</span></td>
                 <td>
-                    <div class="table-actions">
-                        {% for code, label in languages %}
-                        <a class="btn btn-ghost btn-sm" href="{% url 'control_panel:translation_editor' course.pk %}?lang={{ code }}">{{ label }}</a>
-                        {% endfor %}
-                    </div>
+                    <a class="btn btn-ghost btn-sm" href="{% url 'control_panel:translation_editor' course.pk %}?lang={{ selected_language }}">{% if course.translation_state == "source" %}{% icon "eye" 13 %}{% else %}{% icon "edit" 13 %}{% endif %} {{ course.translation_action_label }}</a>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="4"><div class="empty-state">{% trans "Kurslar topilmadi." %}</div></td></tr>
+            <tr><td colspan="6"><div class="empty-state">{% trans "Kurslar topilmadi." %}</div></td></tr>
             {% endfor %}
         </tbody>
     </table>

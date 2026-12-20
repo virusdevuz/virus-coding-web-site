@@ -26,8 +26,45 @@ def _cache_key(obj, field: str, language_code: str) -> str:
     return f"{CACHE_PREFIX}:{language_code}:{_namespace(obj)}:{obj.pk}:{field}"
 
 
+def source_language(obj) -> str:
+    """Return the authored language of a curriculum object (defaults to Uzbek)."""
+    if obj is None:
+        return "uz"
+    cached = getattr(obj, "_content_source_language", None)
+    if cached:
+        return cached
+    language = "uz"
+    try:
+        model_name = obj._meta.model_name
+        if model_name == "course":
+            language = getattr(obj, "language_code", "") or "uz"
+        elif model_name == "module":
+            language = source_language(obj.course)
+        elif model_name == "lesson":
+            language = source_language(obj.course)
+        elif model_name == "quiz":
+            language = source_language(obj.lesson.course)
+        elif model_name == "question":
+            language = source_language(obj.quiz.lesson.course)
+        elif model_name == "answer":
+            language = source_language(obj.question.quiz.lesson.course)
+        elif model_name == "codingtask":
+            language = source_language(obj.lesson.course)
+    except Exception:  # noqa: BLE001
+        language = "uz"
+    if language not in {"uz", "en", "ru"}:
+        language = "uz"
+    try:
+        obj._content_source_language = language
+    except Exception:  # noqa: BLE001
+        pass
+    return language
+
+
 def get_value(obj, field: str, language_code: str) -> str | None:
-    if language_code == "uz" or not obj or not getattr(obj, "pk", None):
+    if not obj or not getattr(obj, "pk", None):
+        return None
+    if language_code == source_language(obj):
         return None
     key = _cache_key(obj, field, language_code)
     try:
@@ -59,7 +96,9 @@ def get_value(obj, field: str, language_code: str) -> str | None:
 
 def apply_translations(obj, fields: list[str], language_code: str):
     """Mutate one object with translated scalar and list fields."""
-    if language_code == "uz" or obj is None:
+    if obj is None:
+        return obj
+    if language_code == source_language(obj):
         return obj
     for field in fields:
         try:

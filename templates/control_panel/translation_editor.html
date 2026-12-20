@@ -5,7 +5,7 @@
 <div class="panel-head">
     <div>
         <div class="breadcrumbs" style="margin-bottom:.3rem;">
-            <a href="{% url 'control_panel:translation_courses' %}">{% trans "Tarjima" %}</a>
+            <a href="{% url 'control_panel:translation_courses' %}?lang={{ language }}">{% trans "Tarjima" %}</a>
             {% icon "chevron-right" 12 %}
             <span>{{ course.title }}</span>
         </div>
@@ -22,8 +22,29 @@
 <div class="alert info" style="margin-bottom:1rem;">
     {% icon "info" 17 %}
     <div>
+        {% if is_source_language %}
+<div class="alert info" style="margin-bottom:1rem;">
+    {% icon "info" 17 %}
+    <div>
+        {% trans "Bu kursning asl tili:" %} <strong>{{ source_language_label }}</strong>.
+        {% trans "Bu til uchun tarjima talab qilinmaydi. Boshqa til tabini tanlab, tarjimani kiritishingiz mumkin." %}
+    </div>
+</div>
+
+<div class="glass-panel" style="padding:1.1rem;margin-bottom:1rem;">
+    <h2 style="font-size:1rem;margin:0 0 .8rem;">{% icon "book-open" 17 %} {% trans "Asl kurs ma’lumotlari" %}</h2>
+    <div class="surface-soft" style="padding:.9rem;">
+        <strong style="font-size:.9rem;">{{ course.title }}</strong>
+        {% if course.subtitle %}<p class="small-meta" style="margin:.35rem 0;">{{ course.subtitle }}</p>{% endif %}
+        <div style="white-space:pre-wrap;font-size:.78rem;color:var(--text-soft);">{{ course.description }}</div>
+    </div>
+</div>
+{% else %}
+<div class="alert info" style="margin-bottom:1rem;">
+    {% icon "info" 17 %}
+    <div>
         {% trans "Tarjima holati" %}: <strong>{{ translated_count }}/{{ total_count }}</strong> · {{ percent }}%.
-        {% trans "Bo‘sh maydonlar o‘zbekcha asl matnga qaytadi." %}
+        {% trans "Bo‘sh maydonlar asl matnga qaytadi:" %} <strong>{{ source_language_label }}</strong>
     </div>
 </div>
 
@@ -130,4 +151,5 @@
         <button type="submit" class="btn btn-primary">{% icon "check" 16 %} {% trans "Tarjimalarni saqlash" %}</button>
     </div>
 </form>
+{% endif %}
 {% endblock %}

@@ -14,7 +14,7 @@
 <section class="section-tight" style="padding-top:0;">
     <div class="container">
         {% if not course_localized.is_translated %}
-        <div class="alert warning">{% icon "info" 17 %}<div><strong>{% trans "Tarjima mavjud emas" %}</strong> — {% trans "Bu kurs tanlangan tilda to‘liq tarjima qilinmagan. Asl (o‘zbek) kontent ko‘rsatilmoqda." %}</div></div>
+        <div class="alert warning">{% icon "info" 17 %}<div><strong>{% trans "Tarjima mavjud emas" %}</strong> — {% trans "Bu kurs tanlangan tilda to‘liq tarjima qilinmagan. Asl til:" %} {{ course.get_language_code_display }}.</div></div>
         {% endif %}
         <div class="glass-panel" style="padding:clamp(1.5rem,4vw,2.8rem);overflow:hidden;--accent:{{ course.accent }};">
             <div style="position:absolute;width:420px;height:420px;border-radius:50%;right:-120px;top:-180px;background:radial-gradient(circle,{{ course.accent }}33,transparent 68%);filter:blur(12px);pointer-events:none;"></div>

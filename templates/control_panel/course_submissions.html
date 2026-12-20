@@ -15,7 +15,7 @@
         <tbody>
         {% for submission in submissions %}
         <tr>
-            <td><strong>{{ submission.title }}</strong><div class="small-meta">{{ submission.goal|truncatechars:80 }}</div></td>
+            <td><strong>{{ submission.title }}</strong><div class="small-meta">{{ submission.get_language_code_display }} · {{ submission.goal|truncatechars:80 }}</div></td>
             <td class="small-meta">{{ submission.teacher_username }}</td>
             <td>{{ submission.payload.topics|length }}</td>
             <td>{{ submission.total_hours }}</td>

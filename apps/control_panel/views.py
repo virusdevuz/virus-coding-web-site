@@ -550,6 +550,7 @@ def course_submission_review(request, submission_id):
             "title": submission.title,
             "goal": submission.goal,
             "total_hours": submission.total_hours,
+            "language_code": submission.language_code,
             "category": submission.category,
             "level": submission.level,
         },
@@ -585,6 +586,7 @@ def course_submission_review(request, submission_id):
                 submission.title = form.cleaned_data["title"]
                 submission.goal = form.cleaned_data["goal"]
                 submission.total_hours = form.cleaned_data["total_hours"]
+                submission.language_code = form.cleaned_data["language_code"]
                 submission.category = form.cleaned_data["category"]
                 submission.level = form.cleaned_data["level"]
                 submission.payload = parse_payload(request.POST.get("payload"))

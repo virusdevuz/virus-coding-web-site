@@ -11,10 +11,13 @@ from apps.coding.models import CodingTask
 from apps.courses.models import Course, CourseTranslation
 from apps.lessons.models import Lesson, LessonTranslation
 from apps.quizzes.models import Answer, Question, Quiz
+from apps.translations.content import source_language
 from apps.translations.models import Language, TranslationEntry
 
-TARGET_LANGUAGES = ("en", "ru")
-LANGUAGE_LABELS = {"en": "English", "ru": "Русский"}
+TARGET_LANGUAGES = ("uz", "ru", "en")
+LANGUAGE_LABELS = {"uz": "O‘zbekcha", "ru": "Русский", "en": "English"}
+DEFAULT_TARGET_LANGUAGE = "en"
+COURSE_SOURCE_FIELDS = ("title", "subtitle", "description")
 
 
 @dataclass
@@ -102,9 +105,105 @@ def _make_field(
     )
 
 
+def normalize_target_language(language_code: str | None, default: str = DEFAULT_TARGET_LANGUAGE) -> str:
+    value = str(language_code or "").strip()
+    if value in TARGET_LANGUAGES:
+        return value
+    return default if default in TARGET_LANGUAGES else DEFAULT_TARGET_LANGUAGE
+
+
+def annotate_course_translation_statuses(courses, language_code: str) -> list:
+    """Attach lightweight per-course translation status for the admin language tabs."""
+    course_list = list(courses or [])
+    if not course_list:
+        return course_list
+    language_code = normalize_target_language(language_code)
+    course_ids = [course.pk for course in course_list]
+
+    translations = {
+        row.course_id: row
+        for row in CourseTranslation.objects.filter(
+            course_id__in=course_ids,
+            language_code=language_code,
+        )
+    }
+    entry_keys = []
+    for course in course_list:
+        for field_name in COURSE_SOURCE_FIELDS:
+            if str(getattr(course, field_name, "") or "").strip():
+                entry_keys.append(f"{course.pk}.{field_name}")
+    entry_values = {}
+    if entry_keys:
+        entry_values = {
+            key: value
+            for key, value in TranslationEntry.objects.filter(
+                language__code=language_code,
+                namespace="courses.course",
+                key__in=entry_keys,
+                is_published=True,
+            ).values_list("key", "value")
+        }
+    translated_lesson_courses = set(
+        LessonTranslation.objects.filter(
+            lesson__course_id__in=course_ids,
+            language_code=language_code,
+        ).values_list("lesson__course_id", flat=True)
+    )
+
+    for course in course_list:
+        if language_code == source_language(course):
+            course.translation_state = "source"
+            course.translation_badge = "cyan"
+            course.translation_status_label = _("Asl nusxa")
+            course.translation_action_label = _("Ko‘rish")
+            continue
+        source_fields = [
+            field_name
+            for field_name in COURSE_SOURCE_FIELDS
+            if str(getattr(course, field_name, "") or "").strip()
+        ]
+        translation = translations.get(course.pk)
+        translated_count = 0
+        for field_name in source_fields:
+            stored = (getattr(translation, field_name, "") or "") if translation else ""
+            if stored.strip() or str(entry_values.get(f"{course.pk}.{field_name}", "") or "").strip():
+                translated_count += 1
+        if source_fields and translated_count >= len(source_fields):
+            course.translation_state = "complete"
+            course.translation_badge = "green"
+            course.translation_status_label = _("Tarjima qilingan")
+            course.translation_action_label = _("Tahrirlash")
+        elif translated_count > 0 or course.pk in translated_lesson_courses:
+            course.translation_state = "partial"
+            course.translation_badge = "purple"
+            course.translation_status_label = _("Qisman tarjima")
+            course.translation_action_label = _("Davom ettirish")
+        else:
+            course.translation_state = "missing"
+            course.translation_badge = "amber"
+            course.translation_status_label = _("Tarjima qilinmagan")
+            course.translation_action_label = _("Tarjima qilish")
+    return course_list
+
+
 def build_course_translation_editor(course: Course, language_code: str) -> dict:
     """Build a complete, editable translation tree for one course and language."""
-    language_code = language_code if language_code in TARGET_LANGUAGES else "en"
+    language_code = normalize_target_language(language_code)
+    if language_code == source_language(course):
+        return {
+            "course": course,
+            "language": language_code,
+            "is_source_language": True,
+            "course_fields": [],
+            "modules": [],
+            "lessons": [],
+            "quizzes": [],
+            "tasks": [],
+            "all_fields": [],
+            "translated_count": 0,
+            "total_count": 0,
+            "percent": 100,
+        }
     course_translation = course.translations.filter(language_code=language_code).first()
 
     course_fields: list[TranslationField] = []
@@ -396,6 +495,7 @@ def build_course_translation_editor(course: Course, language_code: str) -> dict:
     return {
         "course": course,
         "language": language_code,
+        "is_source_language": False,
         "course_fields": course_fields,
         "modules": modules,
         "lessons": lessons,
@@ -410,6 +510,9 @@ def build_course_translation_editor(course: Course, language_code: str) -> dict:
 
 def save_course_translation_editor(course: Course, language_code: str, editor: dict, post) -> int:
     """Persist all posted values and keep legacy translation models in sync."""
+    language_code = normalize_target_language(language_code)
+    if language_code == source_language(course):
+        return 0
     language, _created = Language.objects.get_or_create(
         code=language_code,
         defaults={

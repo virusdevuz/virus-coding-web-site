@@ -14,7 +14,7 @@
 <section class="section-tight" style="padding-top:0;">
     <div class="container">
         {% if not localized.is_translated %}
-        <div class="alert warning">{% icon "info" 17 %}<div><strong>{% trans "Tarjima mavjud emas" %}</strong> — {% trans "This lesson is not yet translated into your selected language. Original Uzbek content is shown." %}</div></div>
+        <div class="alert warning">{% icon "info" 17 %}<div><strong>{% trans "Tarjima mavjud emas" %}</strong> — {% trans "Bu dars tanlangan tilda hali tarjima qilinmagan. Asl til:" %} {{ course.get_language_code_display }}.</div></div>
         {% endif %}
         <div class="lesson-layout">
             <article class="glass-panel lesson-content">

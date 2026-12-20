@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .content import get_value
+from .content import get_value, source_language
 
 
 DEFAULT_CONTENT_LANGUAGE = "uz"
@@ -43,8 +43,9 @@ def _translated_lists(lesson, language_code: str, field: str) -> list | None:
 
 
 def localize_course(course, language_code: str) -> LocalizedCourse:
-    if language_code == DEFAULT_CONTENT_LANGUAGE:
-        return LocalizedCourse(course.title, course.subtitle, course.description, True, DEFAULT_CONTENT_LANGUAGE)
+    source = source_language(course)
+    if language_code == source:
+        return LocalizedCourse(course.title, course.subtitle, course.description, True, source)
     translation = course.translations.filter(language_code=language_code).first()
     if translation:
         return LocalizedCourse(
@@ -63,12 +64,61 @@ def localize_course(course, language_code: str) -> LocalizedCourse:
         subtitle or course.subtitle,
         description or course.description,
         translated,
-        language_code if translated else DEFAULT_CONTENT_LANGUAGE,
+        language_code if translated else source,
     )
 
 
+def mark_course_translation_status(courses, language_code: str):
+    """Attach ``translation_missing`` with bulk queries per course listing."""
+    course_list = list(courses or [])
+    if not course_list:
+        return course_list
+    from apps.courses.models import CourseTranslation
+
+    from .models import TranslationEntry
+
+    candidates = {}
+    for course in course_list:
+        if source_language(course) == language_code:
+            course.translation_missing = False
+        else:
+            candidates[course.pk] = course
+            course.translation_missing = True
+    if not candidates:
+        return course_list
+
+    translated_ids = set(
+        CourseTranslation.objects.filter(
+            course_id__in=candidates,
+            language_code=language_code,
+        ).values_list("course_id", flat=True)
+    )
+    entry_keys = []
+    for course in candidates.values():
+        for field_name in ("title", "subtitle", "description"):
+            if str(getattr(course, field_name, "") or "").strip():
+                entry_keys.append(f"{course.pk}.{field_name}")
+    if entry_keys:
+        by_string = {str(pk): pk for pk in candidates}
+        for key, value in TranslationEntry.objects.filter(
+            language__code=language_code,
+            namespace="courses.course",
+            key__in=entry_keys,
+            is_published=True,
+        ).values_list("key", "value"):
+            if str(value or "").strip():
+                course_id = by_string.get(key.split(".", 1)[0])
+                if course_id is not None:
+                    translated_ids.add(course_id)
+    for pk in translated_ids:
+        if pk in candidates:
+            candidates[pk].translation_missing = False
+    return course_list
+
+
 def localize_lesson(lesson, language_code: str) -> LocalizedLesson:
-    if language_code == DEFAULT_CONTENT_LANGUAGE:
+    source = source_language(lesson)
+    if language_code == source:
         return LocalizedLesson(
             lesson.title,
             lesson.summary,
@@ -77,7 +127,7 @@ def localize_lesson(lesson, language_code: str) -> LocalizedLesson:
             lesson.key_points,
             lesson.common_mistakes,
             True,
-            DEFAULT_CONTENT_LANGUAGE,
+            source,
         )
     translation = lesson.translations.filter(language_code=language_code).first()
     if translation:
@@ -106,5 +156,5 @@ def localize_lesson(lesson, language_code: str) -> LocalizedLesson:
         key_points or lesson.key_points,
         common_mistakes or lesson.common_mistakes,
         translated,
-        language_code if translated else DEFAULT_CONTENT_LANGUAGE,
+        language_code if translated else source,
     )

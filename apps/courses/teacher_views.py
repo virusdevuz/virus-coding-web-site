@@ -68,6 +68,7 @@ def course_create(request):
                     title=form.cleaned_data["title"],
                     goal=form.cleaned_data["goal"],
                     total_hours=form.cleaned_data["total_hours"],
+                    language_code=form.cleaned_data["language_code"],
                     category=form.cleaned_data["category"],
                     level=form.cleaned_data["level"],
                     payload=payload,
@@ -112,6 +113,7 @@ def course_edit(request, submission_id):
                     title=form.cleaned_data["title"],
                     goal=form.cleaned_data["goal"],
                     total_hours=form.cleaned_data["total_hours"],
+                    language_code=form.cleaned_data["language_code"],
                     category=form.cleaned_data["category"],
                     level=form.cleaned_data["level"],
                     payload=payload,
@@ -126,6 +128,7 @@ def course_edit(request, submission_id):
                 "title": submission.title,
                 "goal": submission.goal,
                 "total_hours": submission.total_hours,
+                "language_code": submission.language_code,
                 "category": submission.category,
                 "level": submission.level,
             }

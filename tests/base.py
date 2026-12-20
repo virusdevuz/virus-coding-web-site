@@ -60,7 +60,7 @@ def make_user(username=None, *, email=None, password="Strong!Passw0rd42", role="
     return user
 
 
-def make_course(slug=None, *, title="Test Course", category="frontend", language="python"):
+def make_course(slug=None, *, title="Test Course", category="frontend", language="python", language_code="uz"):
     slug = slug or f"course-{uuid.uuid4().hex[:8]}"
     return Course.objects.create(
         slug=slug,
@@ -69,6 +69,7 @@ def make_course(slug=None, *, title="Test Course", category="frontend", language
         description="Test description for automated tests.",
         category=category,
         level="beginner",
+        language_code=language_code,
     )
 
 

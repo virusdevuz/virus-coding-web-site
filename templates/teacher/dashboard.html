@@ -18,7 +18,7 @@
             <div class="flex-between mb-2" style="align-items:flex-start;gap:.7rem;">
                 <div>
                     <h2 style="font-size:1.05rem;margin:0;">{{ submission.title }}</h2>
-                    <small class="small-meta">{{ submission.created_at|date:"d.m.Y H:i" }} · {{ submission.total_hours }} {% trans "soat" %} · {{ submission.get_category_display }}</small>
+                    <small class="small-meta">{{ submission.created_at|date:"d.m.Y H:i" }} · {{ submission.total_hours }} {% trans "soat" %} · {{ submission.get_category_display }} · {{ submission.get_language_code_display }}</small>
                 </div>
                 <span class="badge {% if submission.status == 'approved' %}green{% elif submission.status == 'pending' %}amber{% else %}red{% endif %}">{{ submission.get_status_display }}</span>
             </div>

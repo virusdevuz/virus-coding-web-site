@@ -11,6 +11,10 @@ class CourseSubmissionForm(forms.Form):
     title = forms.CharField(max_length=200, label=_("Kurs nomi"))
     goal = forms.CharField(widget=forms.Textarea(attrs={"rows": 5}), label=_("Kurs maqsadi"))
     total_hours = forms.IntegerField(min_value=1, max_value=1000, label=_("Jami soat"))
+    language_code = forms.ChoiceField(
+        choices=[("", _("Kurs tilini tanlang")), *Course.Language.choices],
+        label=_("Kurs tili"),
+    )
     category = forms.ChoiceField(choices=Course.Category.choices, label=_("Yo‘nalish"))
     level = forms.ChoiceField(choices=Course.Level.choices, label=_("Daraja"))
     payload = forms.CharField(widget=forms.HiddenInput, required=False)

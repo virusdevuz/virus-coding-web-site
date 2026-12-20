@@ -20,7 +20,7 @@ Virus-Coding supports **three UI languages**:
 
 - `locale/en` and `locale/ru` contain the UI catalogs; Uzbek is the source language.
 - Navigation, authentication, dashboard, courses, lessons, quizzes, coding editor, games, leaderboard, Q&A, chat, notifications, certificates, legal/help pages, control panel, error pages and the 503 maintenance page are covered.
-- Dynamic course/lesson content remains content-managed: add translations through `/control-panel/languages/`. Seeded FAQ/marketing copy remains in its authored language until translated.
+- Dynamic course/lesson content is authored in the course's source language (`uz`, `en` or `ru`) and translated per language through `/control-panel/translations/`; the admin Tarjima section has Uzbek, Russian and English tabs listing every course, marks missing/partial translations, and falls back to the source language when a translation is missing. Seeded FAQ/marketing copy remains in its authored language until translated.
 - The UI catalogs are machine-assisted; a native-speaker review is recommended before public launch.
 
 ## Editing translations

@@ -6,7 +6,7 @@
     <div>
         <a href="{% url 'control_panel:submissions' %}" class="link-arrow" style="font-size:.72rem;">{% icon "arrow-left" 13 %} {% trans "Yangi kurslar" %}</a>
         <h1 style="margin:.4rem 0 0;">{{ submission.title }}</h1>
-        <p>{{ submission.teacher_username }} · {{ submission.created_at|date:"d.m.Y H:i" }} · <span class="badge {% if submission.status == 'approved' %}green{% elif submission.status == 'pending' %}amber{% else %}red{% endif %}">{{ submission.get_status_display }}</span></p>
+        <p>{{ submission.teacher_username }} · {{ submission.get_language_code_display }} · {{ submission.created_at|date:"d.m.Y H:i" }} · <span class="badge {% if submission.status == 'approved' %}green{% elif submission.status == 'pending' %}amber{% else %}red{% endif %}">{{ submission.get_status_display }}</span></p>
     </div>
 </div>
 
@@ -25,6 +25,7 @@
             <div class="form-group"><label class="form-label" for="{{ form.total_hours.id_for_label }}">{{ form.total_hours.label }}</label>{{ form.total_hours }}</div>
             <div class="form-group"><label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>{{ form.category }}</div>
             <div class="form-group"><label class="form-label" for="{{ form.level.id_for_label }}">{{ form.level.label }}</label>{{ form.level }}</div>
+            <div class="form-group"><label class="form-label" for="{{ form.language_code.id_for_label }}">{{ form.language_code.label }}</label>{{ form.language_code }}</div>
         </div>
         <div><div class="form-group"><label class="form-label" for="{{ form.goal.id_for_label }}">{{ form.goal.label }}</label>{{ form.goal }}</div></div>
     </div>

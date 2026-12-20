@@ -19,6 +19,17 @@ class Course(TimeStampedUUIDModel):
         INTERMEDIATE = "intermediate", _("Intermediate")
         ADVANCED = "advanced", _("Advanced")
 
+    class Language(models.TextChoices):
+        UZBEK = "uz", _("O‘zbekcha")
+        ENGLISH = "en", _("English")
+        RUSSIAN = "ru", _("Русский")
+
+    language_code = models.CharField(
+        max_length=10,
+        choices=Language.choices,
+        default=Language.UZBEK,
+        db_index=True,
+    )
     slug = models.SlugField(max_length=160, unique=True)
     title = models.CharField(max_length=200)
     subtitle = models.CharField(max_length=300, blank=True)
@@ -104,6 +115,12 @@ class CourseSubmission(TimeStampedUUIDModel):
     title = models.CharField(max_length=200)
     goal = models.TextField()
     total_hours = models.PositiveSmallIntegerField(default=1)
+    language_code = models.CharField(
+        max_length=10,
+        choices=Course.Language.choices,
+        default=Course.Language.UZBEK,
+        db_index=True,
+    )
     category = models.CharField(max_length=20, choices=Course.Category.choices, default=Course.Category.FRONTEND)
     level = models.CharField(max_length=20, choices=Course.Level.choices, default=Course.Level.BEGINNER)
     payload = models.JSONField(default=dict, blank=True)

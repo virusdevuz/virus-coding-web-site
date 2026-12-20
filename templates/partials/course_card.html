@@ -4,6 +4,7 @@
     <div class="course-top">
         <span class="course-glyph">{% icon course.icon|default:'code' 23 %}</span>
         <span class="badge {% if course.category == 'frontend' %}cyan{% elif course.category == 'backend' %}purple{% else %}green{% endif %}">{{ course.get_category_display }}</span>
+        {% if course.translation_missing %}<span class="badge amber" title="{% trans 'Bu kurs tanlangan tilda hali tarjima qilinmagan' %}">{% trans "Asl til" %}</span>{% endif %}
     </div>
     <h3><a href="{% url 'core:course_detail' course.slug %}">{{ course.title }}</a></h3>
     <p class="course-desc">{{ course.subtitle|default:course.description|truncatechars:120 }}</p>

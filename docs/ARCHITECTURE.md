@@ -64,7 +64,7 @@ The custom user model and all identity/security tables live in Neon:
 
 All learning and community data lives in TiDB. No `ForeignKey` to the Neon user exists. References are UUID strings:
 
-- Course, Module, Lesson, CourseTranslation, LessonTranslation
+- Course (with authored `language_code`), CourseSubmission, Module, Lesson, CourseTranslation, LessonTranslation
 - Quiz, Question, Answer, QuizAttempt
 - CodingTask, TestCase, CodeSubmission
 - UserProgress, Enrollment

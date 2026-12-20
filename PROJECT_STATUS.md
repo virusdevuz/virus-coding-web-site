@@ -1,6 +1,6 @@
 # Virus-Coding — Project Status
 
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-20
 **Overall:** Local and VPS full-stack implementations are operational with real Neon + TiDB and Redis. Production uses a browser Run sandbox and OnlineCompiler.io Submit. Google OAuth is implemented and locally verified; live production consent remains a deploy-time check.
 
 ---
@@ -87,6 +87,7 @@
 - [x] Practice and community navigation is hidden from guests and appears after login.
 - [x] Teacher cabinet: classes, invite codes, assignments, deadlines, grading, CSV export and class announcements with teacher-level server-side isolation.
 - [x] Teacher gradebook with bulk grading, daily attendance register, reusable assignment templates and class completion analytics.
+- [x] Teacher course language selection: teachers must choose the authored course language (`uz`, `ru` or `en`); approved courses keep that source language, appear in all 3 site languages immediately while missing translations fall back to the source, and admins translate missing language versions one by one.
 - [x] Server monitoring and private backup management: psutil metrics, cached history, Celery/Redis/DB status, SHA256 manifests, optional encryption, retention and an opt-in daily Celery beat schedule (`BACKUP_SCHEDULE_ENABLED`).
 - [x] PWA: installable manifest, service worker, offline page, privacy-safe cache exclusions, install analytics and a local read-only offline lesson snapshot.
 - [x] Announcement admin: audiences, scheduling, pinning, dismissals and banner delivery.
@@ -102,7 +103,7 @@
 - [x] Custom 403/404/500 and 503 maintenance pages; the premium localized 404 includes animated 404 art, search, quick links and a terminal card, and replaces Django's technical page even with `DEBUG=True`.
 - [x] `/control-panel/` complete custom admin surface with RBAC.
 - [x] Scheduled maintenance mode in the admin panel: enable/disable, start/end datetimes or duration in minutes, custom message, automatic return when the end time passes, and admin/health exemptions.
-- [x] Dedicated admin **Tarjima** section for editing English/Russian translations of every course, module, lesson, quiz, question, answer and coding task, with automatic Uzbek-source fallback.
+- [x] Dedicated admin **Tarjima** section with Uzbek, Russian and English language tabs showing all courses in every language, per-course translation status (source / missing / partial / complete), and editing of course, module, lesson, quiz, question, answer and coding task translations into any of the 3 languages with automatic source-language fallback.
 - [x] `/database-maintenance/` (monitoring permission) and DB health page.
 - [x] Dark and mobile breakpoints; reduced-motion support.
 
@@ -146,7 +147,7 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Latest aggregate test result: **148 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (53 + 41 + 42 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
+Latest aggregate test result: **156 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (53 + 41 + 50 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
 
 Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures**. Exact seed counts were re-verified as 20 courses (10 frontend + 10 backend), 100 lessons, 100 quizzes, 500 questions, 300 coding tasks, 900 test cases, 15 games/45 levels, 13 ranks, 15 achievements and 3 languages. Distribution checks confirmed every lesson has exactly 5 quiz questions and exactly 3 coding tasks, every task exactly 3 test cases, and every game exactly 3 levels.
 
@@ -176,7 +177,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] Gmail SMTP configured with `4school.uz@gmail.com` and a working App Password. A control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox via IMAP.
 - [ ] Live production Google OAuth consent on `coding.virusdev.uz` after deploy; local redirect/PKCE/state/callback tests pass.
 - [x] Browser runner (Pyodide/Worker/SQL.js) and OnlineCompiler Submit integration present on VPS.
-- [x] Database curriculum translation. All 5,769 translatable fields per language (courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements) are translated into English and Russian and stored in `TranslationEntry`. New admin-created content must be followed by `python manage.py translate_content --language en --language ru`; native-speaker review of machine output is recommended.
+- [x] Database curriculum translation. All 5,769 translatable fields per language (courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements) are translated into English and Russian and stored in `TranslationEntry`. New admin-created content must be followed by `python manage.py translate_content --language en --language ru`; native-speaker review of machine output is recommended. Teachers choose an authored course language and admins can translate any course into the missing languages one by one in the 3-tab **Tarjima** section (including English/Russian-authored courses into Uzbek).
 - [ ] Cloud DB cold-start UX can show a brief 503 while pooled connections wake suspended compute. Auto-recovery is enabled; a keepalive command/beat is provided.
 
 ## 5. Required external configuration / blockers
@@ -192,7 +193,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 
 1. **Browser Run is not OS-level isolation.** It runs Pyodide, JavaScript workers and SQL.js WASM inside a sandboxed iframe with CSP and runner Nginx limits. Submit evaluation is delegated to OnlineCompiler.io. Never put secrets or personal data into submitted code; external retention can be up to 365 days.
 2. **Remote cloud database latency.** Each warm SQL query still costs roughly 170–500 ms because the app runs locally while TiDB and Neon are in US-East / EU-Central. Neon can take 30+ seconds to wake from suspend. Mitigations now include: `cached_db` sessions, 30-minute signal-invalidated user/profile caching, 1-hour public caches for home/courses/games/leaderboard with a 40-minute background refresh, and a 30-second dashboard context cache. First cold loads after a cache reset and heavy control-panel aggregates can still be slower. For a snappy local development experience, point both database URLs at a local PostgreSQL instance, or host the app close to the databases.
-3. **Content translation quality.** Courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements now have English and Russian machine translations stored in `TranslationEntry`. Native-speaker review is still recommended, and new admin-created content requires re-running `python manage.py translate_content --language en --language ru`.
+3. **Content translation quality.** Courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements now have English and Russian machine translations stored in `TranslationEntry`. Native-speaker review is still recommended, and new admin-created content requires re-running `python manage.py translate_content --language en --language ru`; teacher-created courses can also be translated per language in the admin **Tarjima** section.
 4. **UI catalogs and emails are machine-assisted translations.** Navigation, forms, system pages, long-form UI copy and verification/password-reset/security-alert emails are covered in all 3 languages. User-generated chat messages, community Q&A and usernames are intentionally not machine-translated. In-app notifications keep the language that was active when they were generated; historical notification rows are not retroactively re-translated.
 5. **Alpine.js requires `'unsafe-eval'` in CSP due its expression compiler.** Documented; a CSP-hardened build should use non-eval Alpine or custom JS.
 6. **Monaco is CDN-loaded** and allow-listed in CSP. Offline/vendor deployment can self-host it.
@@ -209,7 +210,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] `scripts/check_connections.py` PostgreSQL wire check.
 - [x] Exact seed inventory counts.
 - [x] All 300 reference solutions vs 900 hidden test cases.
-- [x] Full automated suite: 148/148 passed (four grouped runs).
+- [x] Full automated suite: 156/156 passed (four grouped runs).
 - [x] Browser check: homepage, login, dashboard, chat, editor, game page.
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.

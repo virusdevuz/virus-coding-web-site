@@ -24,7 +24,7 @@ from apps.gamification.models import UserXP
 from apps.leaderboard.services import top_learners
 from apps.lessons.models import Lesson
 from apps.translations.content import apply_many, apply_translations, localize_faqs, localize_game
-from apps.translations.services import localize_course
+from apps.translations.services import localize_course, mark_course_translation_status
 
 from .forms import ContactForm
 from .models import FAQ, ContactMessage, SiteSettings
@@ -148,6 +148,7 @@ def _home_payload(language_code, force=False):
     games = list(Game.objects.filter(is_published=True).prefetch_related("levels").order_by("order")[:6])
     faqs = list(FAQ.objects.filter(is_published=True)[:8])
     apply_many(all_courses, ["title", "subtitle", "description"], language_code)
+    mark_course_translation_status(all_courses, language_code)
     for game in games:
         localize_game(game, language_code)
     localize_faqs(faqs, language_code)
@@ -201,6 +202,8 @@ def roadmaps(request, category: str):
             .filter(is_published=True, category=category)
             .order_by("level", "order")
         )
+    apply_many(courses, ["title", "subtitle", "description"], request.LANGUAGE_CODE)
+    mark_course_translation_status(courses, request.LANGUAGE_CODE)
     grouped = {
         "beginner": [c for c in courses if c.level == Course.Level.BEGINNER],
         "intermediate": [c for c in courses if c.level == Course.Level.INTERMEDIATE],
@@ -246,6 +249,7 @@ def _courses_payload(language_code, query, category, level, force=False):
         courses_qs = courses_qs.filter(level=level)
     courses = list(courses_qs.order_by("category", "order", "title"))
     apply_many(courses, ["title", "subtitle", "description"], language_code)
+    mark_course_translation_status(courses, language_code)
     context = {
         "courses": courses,
         "query": query,
@@ -531,6 +535,7 @@ def search(request):
         total = sum(len(value) for value in results.values())
         language_code = request.LANGUAGE_CODE
         apply_many(results["courses"], ["title", "subtitle", "description"], language_code)
+        mark_course_translation_status(results["courses"], language_code)
         apply_many(results["lessons"], ["title", "summary"], language_code)
         apply_many(results["games"], ["title", "description"], language_code)
         for quiz in results["quizzes"]:

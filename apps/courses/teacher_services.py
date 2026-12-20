@@ -85,7 +85,22 @@ def _unique_slug(title: str) -> str:
     return slug
 
 
-def create_submission(teacher, *, title, goal, total_hours, category, level, payload) -> CourseSubmission:
+def _normalize_language(language_code: str | None) -> str:
+    value = str(language_code or Course.Language.UZBEK).strip()
+    return value if value in dict(Course.Language.choices) else Course.Language.UZBEK
+
+
+def create_submission(
+    teacher,
+    *,
+    title,
+    goal,
+    total_hours,
+    category,
+    level,
+    payload,
+    language_code="uz",
+) -> CourseSubmission:
     cleaned = parse_payload(payload)
     return CourseSubmission.objects.create(
         teacher_uuid=teacher.uuid,
@@ -93,18 +108,32 @@ def create_submission(teacher, *, title, goal, total_hours, category, level, pay
         title=title.strip(),
         goal=goal.strip(),
         total_hours=total_hours,
+        language_code=_normalize_language(language_code),
         category=category,
         level=level,
         payload=cleaned,
     )
 
 
-def update_submission(submission: CourseSubmission, *, title, goal, total_hours, category, level, payload) -> CourseSubmission:
+def update_submission(
+    submission: CourseSubmission,
+    *,
+    title,
+    goal,
+    total_hours,
+    category,
+    level,
+    payload,
+    language_code=None,
+) -> CourseSubmission:
     if submission.status == CourseSubmission.Status.APPROVED:
         raise SubmissionError("Tasdiqlangan kursni bu yerdan o‘zgartirib bo‘lmaydi.")
     submission.title = title.strip()
     submission.goal = goal.strip()
     submission.total_hours = total_hours
+    submission.language_code = _normalize_language(
+        language_code if language_code is not None else submission.language_code
+    )
     submission.category = category
     submission.level = level
     submission.payload = parse_payload(payload)
@@ -135,6 +164,7 @@ def approve_submission(submission: CourseSubmission, reviewer) -> Course:
             title=submission.title,
             subtitle=submission.goal[:300],
             description=submission.goal,
+            language_code=_normalize_language(submission.language_code),
             category=submission.category,
             level=submission.level,
             duration_minutes=submission.total_hours * 60,
