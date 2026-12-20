@@ -355,6 +355,42 @@ class PrivacyAndSecurityTests(DualDBTestCase):
         self.assertEqual(Notification.objects.filter(recipient_uuid=user.uuid, is_read=False).count(), 0)
 
 
+class FullStackCurriculumTests(DualDBTestCase):
+    def test_fullstack_curriculum_and_roadmap_levels(self):
+        from collections import Counter
+
+        from apps.core.seed_builders import build_quiz_payload, build_task_payloads, render_lesson_markdown
+        from apps.core.seed_curriculum import FULLSTACK
+
+        self.assertEqual(len(FULLSTACK), 10)
+        self.assertEqual(
+            Counter(course.level for course in FULLSTACK),
+            {"beginner": 3, "intermediate": 3, "advanced": 4},
+        )
+        self.assertEqual(len({course.slug for course in FULLSTACK}), 10)
+        for course in FULLSTACK:
+            self.assertEqual(course.category, "fullstack")
+            self.assertEqual(len(course.lessons), 5)
+            first_lesson = course.lessons[0]
+            self.assertIn(first_lesson.title, render_lesson_markdown(course, first_lesson))
+            self.assertEqual(len(build_quiz_payload(first_lesson, course.lessons)), 5)
+            self.assertEqual(len(build_task_payloads(course, first_lesson, 1)), 3)
+
+        sample_courses = {
+            level: make_course(
+                title=f"Full Stack {level} kursi",
+                category="fullstack",
+                level=level,
+            )
+            for level in ("beginner", "intermediate", "advanced")
+        }
+        response = self.client.get(reverse("core:roadmap", args=["fullstack"]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Full Stack Roadmap")
+        for level, course in sample_courses.items():
+            self.assertContains(response, course.title)
+            self.assertIn(course, response.context["grouped"][level])
+
 class TranslationAndResponsiveTests(DualDBTestCase):
     def test_default_is_uzbek_and_browser_language_is_suggested(self):
         response = self.client.get("/", HTTP_ACCEPT_LANGUAGE="ru")

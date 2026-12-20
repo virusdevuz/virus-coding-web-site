@@ -143,10 +143,10 @@ python manage.py seed_platform
 
 Idempotent seed:
 
-- 20 courses (10 frontend, 10 backend)
-- 5 lessons per course (100)
-- 5 questions per lesson (500)
-- 3 coding tasks per lesson (300) + 3 tests each (900 test cases)
+- 30 courses (10 frontend, 10 backend, 10 fullstack)
+- 5 lessons per course (150)
+- 5 questions per lesson (750)
+- 3 coding tasks per lesson (450) + 3 tests each (1350 test cases)
 - 15 games / 45 levels
 - 13 ranks / 15 achievements / 3 languages
 - FAQs, chat rooms, site settings, English course metadata

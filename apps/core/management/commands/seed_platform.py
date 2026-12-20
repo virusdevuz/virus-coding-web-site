@@ -183,7 +183,7 @@ class Command(BaseCommand):
             )
 
     def _seed_curriculum(self):
-        category_orders = {"frontend": 0, "backend": 0}
+        category_orders = {"frontend": 0, "backend": 0, "fullstack": 0}
         for course_data in COURSES:
             category_orders[course_data.category] += 1
             order = category_orders[course_data.category]
@@ -196,6 +196,7 @@ class Command(BaseCommand):
                         "description": course_data.description,
                         "category": course_data.category,
                         "level": course_data.level,
+                        "language_code": "uz",
                         "icon": course_data.icon,
                         "accent": course_data.accent,
                         "duration_minutes": len(course_data.lessons) * 30,

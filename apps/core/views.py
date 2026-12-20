@@ -124,9 +124,11 @@ def _home_payload(language_code, force=False):
     ):
         if category == "fullstack":
             eligible = [c for c in all_courses if c.category in {"frontend", "backend", "fullstack"}]
-            path_courses = [c for c in all_courses if c.category == "frontend"][:2] + [
-                c for c in all_courses if c.category == "backend"
-            ][:1]
+            path_courses = (
+                [c for c in all_courses if c.category == "fullstack"][:1]
+                + [c for c in all_courses if c.category == "frontend"][:1]
+                + [c for c in all_courses if c.category == "backend"][:1]
+            )
             count = len([c for c in all_courses if c.category in {"frontend", "backend", "fullstack"}])
         else:
             eligible = [c for c in all_courses if c.category == category]
@@ -196,6 +198,8 @@ def roadmaps(request, category: str):
             .filter(is_published=True, category__in=["frontend", "backend", "fullstack"])
             .order_by("level", "order")
         )
+        category_rank = {"fullstack": 0, "frontend": 1, "backend": 2}
+        courses.sort(key=lambda item: (category_rank.get(item.category, 3), item.order))
     else:
         courses = list(
             course_queryset_with_counts()
