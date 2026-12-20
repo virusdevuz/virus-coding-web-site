@@ -41,7 +41,7 @@
 
 ### Education
 
-- [x] 30 courses (10 frontend, 10 backend, 10 fullstack: 3 beginner, 3 intermediate, 4 advanced).
+- [x] 30 courses (10 frontend, 10 backend, 10 fullstack: 3 beginner, 3 intermediate, 4 advanced); fullstack courses include seeded English and Russian translations for course metadata, lessons, quizzes and coding tasks.
 - [x] 150 lessons with authored content/examples/key points/mistakes.
 - [x] 750 quiz questions, 3000 answer options.
 - [x] 450 coding tasks (Easy/Medium/Hard) with 1350 test cases.
@@ -147,7 +147,7 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Latest aggregate test result: **158 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (54 + 41 + 51 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
+Latest aggregate test result: **159 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (55 + 41 + 51 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
 
 Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures** for the original seed set. The seed curriculum now contains **30 courses (10 frontend + 10 backend + 10 fullstack), 150 lessons, 150 quizzes, 750 questions, 450 coding tasks and 1350 test cases**. The 10 new fullstack courses (3 beginner, 3 intermediate, 4 advanced) are validated by `FullStackCurriculumTests` for level distribution, lesson/quiz/task payload builders and fullstack roadmap visibility. Every lesson still has exactly 5 quiz questions and 3 coding tasks, each task 3 test cases, and each game 3 levels.
 
@@ -177,7 +177,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] Gmail SMTP configured with `4school.uz@gmail.com` and a working App Password. A control-panel test email and a real verification-code email were accepted by SMTP and found in the Gmail inbox via IMAP.
 - [ ] Live production Google OAuth consent on `coding.virusdev.uz` after deploy; local redirect/PKCE/state/callback tests pass.
 - [x] Browser runner (Pyodide/Worker/SQL.js) and OnlineCompiler Submit integration present on VPS.
-- [x] Database curriculum translation. All 5,769 translatable fields per language (courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements) of the original 20 courses are translated into English and Russian and stored in `TranslationEntry`. New admin-created content must be followed by `python manage.py translate_content --language en --language ru`; native-speaker review of machine output is recommended. Teachers choose an authored course language and admins can translate any course into the missing languages one by one in the 3-tab **Tarjima** section (including English/Russian-authored courses into Uzbek). The new 10 fullstack courses are authored in Uzbek with English course metadata; run `translate_content` or use the admin **Tarjima** section for their English/Russian lesson and quiz translations.
+- [x] Database curriculum translation. All 5,769 translatable fields per language (courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements) of the original 20 courses are translated into English and Russian and stored in `TranslationEntry`. The 10 fullstack courses are seeded with complete English and Russian translations for course metadata, lessons, quizzes and coding tasks (English course metadata is also stored in `CourseTranslation`). Other new admin-created content must be followed by `python manage.py translate_content --language en --language ru`; native-speaker review of machine output is recommended. Teachers choose an authored course language and admins can translate any course into the missing languages one by one in the 3-tab **Tarjima** section (including English/Russian-authored courses into Uzbek).
 - [ ] Cloud DB cold-start UX can show a brief 503 while pooled connections wake suspended compute. Auto-recovery is enabled; a keepalive command/beat is provided.
 
 ## 5. Required external configuration / blockers
@@ -210,7 +210,7 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] `scripts/check_connections.py` PostgreSQL wire check.
 - [x] Exact seed inventory counts.
 - [x] All 300 reference solutions vs 900 hidden test cases.
-- [x] Full automated suite: 158/158 passed (four grouped runs).
+- [x] Full automated suite: 159/159 passed (four grouped runs).
 - [x] Browser check: homepage, login, dashboard, chat, editor, game page.
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.

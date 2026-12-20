@@ -149,7 +149,8 @@ Idempotent seed:
 - 3 coding tasks per lesson (450) + 3 tests each (1350 test cases)
 - 15 games / 45 levels
 - 13 ranks / 15 achievements / 3 languages
-- FAQs, chat rooms, site settings, English course metadata
+- FAQs, chat rooms, site settings
+- English and Russian translations for all 10 fullstack courses (course metadata, 50 lessons with Markdown content, quizzes and coding tasks)
 
 The command uses stable slugs and `get_or_create`; reruns do not duplicate content or destroy user progress. It deliberately does not create fake users or fake statistics.
 

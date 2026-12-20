@@ -4,6 +4,7 @@ import uuid
 
 from django.conf import settings
 from django.contrib.sites.models import Site
+from django.core.cache import cache
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -15,13 +16,20 @@ from apps.coding.models import CodingTask, TestCase
 from apps.core.models import FAQ, SiteSettings
 from apps.core.seed_builders import build_quiz_payload, build_task_payloads, render_lesson_markdown
 from apps.core.seed_curriculum import COURSES
+from apps.core.seed_fullstack_i18n import (
+    MODULE_DESCRIPTIONS,
+    MODULE_TITLES,
+    QUIZ_COPY,
+    get_course_translation,
+    get_localized_lessons,
+)
 from apps.core.seed_games import GAMES
 from apps.courses.models import Course, CourseTranslation, Module
 from apps.games.models import Game, GameLevel
 from apps.gamification.models import Achievement, Rank
 from apps.lessons.models import Lesson
 from apps.quizzes.models import Answer, Question, Quiz
-from apps.translations.models import Language
+from apps.translations.models import Language, TranslationEntry
 
 RANKS = [
     ("newbie", "Newbie", 0, "#94A3B8", "seed"),
@@ -95,6 +103,10 @@ class Command(BaseCommand):
             self._seed_curriculum()
         if not options["skip_games"]:
             self._seed_games()
+        try:
+            cache.clear()
+        except Exception:  # noqa: BLE001
+            pass
         duration = (timezone.now() - start).total_seconds()
         self.stdout.write(self.style.SUCCESS(f"Seed tugadi ({duration:.1f}s)."))
         self.stdout.write(
@@ -225,6 +237,17 @@ class Command(BaseCommand):
                             "description": course_data.description_en,
                         },
                     )
+                ru_translation = get_course_translation(course_data.slug, "ru")
+                if ru_translation is not None:
+                    CourseTranslation.objects.get_or_create(
+                        course=course,
+                        language_code="ru",
+                        defaults={
+                            "title": ru_translation["title"],
+                            "subtitle": ru_translation["subtitle"],
+                            "description": ru_translation["description"],
+                        },
+                    )
                 module, _ = Module.objects.get_or_create(
                     course=course,
                     order=1,
@@ -255,7 +278,226 @@ class Command(BaseCommand):
                     )
                     self._seed_quiz(lesson, lesson_data, siblings)
                     self._seed_tasks(course, course_data, lesson, lesson_data, lesson_index)
+                self._seed_course_translations(course, course_data, module)
             self.stdout.write(f"  Kurs tayyor: {course.title}")
+
+    def _seed_course_translations(self, course, course_data, module):
+        if not any(get_course_translation(course_data.slug, code) for code in ("en", "ru")):
+            return
+        lessons_by_order = {
+            lesson.order: lesson for lesson in Lesson.objects.filter(course=course)
+        }
+        language_defaults = {
+            "en": ("English", "English"),
+            "ru": ("Русский", "Russian"),
+        }
+        for code in ("en", "ru"):
+            meta = get_course_translation(course_data.slug, code)
+            if meta is None:
+                continue
+            native_name, english_name = language_defaults[code]
+            language, _ = Language.objects.get_or_create(
+                code=code,
+                defaults={
+                    "native_name": native_name,
+                    "english_name": english_name,
+                    "is_active": True,
+                },
+            )
+            localized_lessons = get_localized_lessons(course_data, code)
+            entries = [
+                TranslationEntry(
+                    language=language,
+                    namespace="courses.course",
+                    key=f"{course.pk}.title",
+                    value=meta["title"],
+                    is_published=True,
+                ),
+                TranslationEntry(
+                    language=language,
+                    namespace="courses.course",
+                    key=f"{course.pk}.subtitle",
+                    value=meta["subtitle"],
+                    is_published=True,
+                ),
+                TranslationEntry(
+                    language=language,
+                    namespace="courses.course",
+                    key=f"{course.pk}.description",
+                    value=meta["description"],
+                    is_published=True,
+                ),
+                TranslationEntry(
+                    language=language,
+                    namespace="courses.module",
+                    key=f"{module.pk}.title",
+                    value=MODULE_TITLES[code],
+                    is_published=True,
+                ),
+                TranslationEntry(
+                    language=language,
+                    namespace="courses.module",
+                    key=f"{module.pk}.description",
+                    value=MODULE_DESCRIPTIONS[code].format(title=meta["title"]),
+                    is_published=True,
+                ),
+            ]
+            quiz_copy = QUIZ_COPY[code]
+            for lesson_index, (lesson_data, localized_lesson) in enumerate(
+                zip(course_data.lessons, localized_lessons, strict=True), start=1
+            ):
+                lesson = lessons_by_order.get(lesson_index)
+                if lesson is None:
+                    continue
+                content = render_lesson_markdown(course_data, localized_lesson, lang=code)
+                entries.extend(
+                    [
+                        TranslationEntry(
+                            language=language,
+                            namespace="lessons.lesson",
+                            key=f"{lesson.pk}.title",
+                            value=localized_lesson.title,
+                            is_published=True,
+                        ),
+                        TranslationEntry(
+                            language=language,
+                            namespace="lessons.lesson",
+                            key=f"{lesson.pk}.summary",
+                            value=localized_lesson.summary,
+                            is_published=True,
+                        ),
+                        TranslationEntry(
+                            language=language,
+                            namespace="lessons.lesson",
+                            key=f"{lesson.pk}.content",
+                            value=content,
+                            is_published=True,
+                        ),
+                    ]
+                )
+                for point_index, point in enumerate(localized_lesson.points):
+                    for field_name in ("objectives", "key_points"):
+                        entries.append(
+                            TranslationEntry(
+                                language=language,
+                                namespace="lessons.lesson",
+                                key=f"{lesson.pk}.{field_name}.{point_index}",
+                                value=point,
+                                is_published=True,
+                            )
+                        )
+                entries.append(
+                    TranslationEntry(
+                        language=language,
+                        namespace="lessons.lesson",
+                        key=f"{lesson.pk}.common_mistakes.0",
+                        value=localized_lesson.mistake,
+                        is_published=True,
+                    )
+                )
+                quiz = Quiz.objects.filter(lesson=lesson).first()
+                if quiz is not None:
+                    entries.extend(
+                        [
+                            TranslationEntry(
+                                language=language,
+                                namespace="quizzes.quiz",
+                                key=f"{quiz.pk}.title",
+                                value=quiz_copy["title"].format(lesson=localized_lesson.title),
+                                is_published=True,
+                            ),
+                            TranslationEntry(
+                                language=language,
+                                namespace="quizzes.quiz",
+                                key=f"{quiz.pk}.instructions",
+                                value=quiz_copy["instructions"],
+                                is_published=True,
+                            ),
+                        ]
+                    )
+                    payload = build_quiz_payload(
+                        localized_lesson,
+                        localized_lessons,
+                        lang=code,
+                        shuffle_key=lesson_data.title,
+                    )
+                    questions = list(Question.objects.filter(quiz=quiz).order_by("order"))
+                    for question_index, question in enumerate(questions):
+                        if question_index >= len(payload):
+                            break
+                        question_data = payload[question_index]
+                        entries.extend(
+                            [
+                                TranslationEntry(
+                                    language=language,
+                                    namespace="quizzes.question",
+                                    key=f"{question.pk}.text",
+                                    value=question_data["text"],
+                                    is_published=True,
+                                ),
+                                TranslationEntry(
+                                    language=language,
+                                    namespace="quizzes.question",
+                                    key=f"{question.pk}.explanation",
+                                    value=question_data["explanation"],
+                                    is_published=True,
+                                ),
+                            ]
+                        )
+                        answers = list(Answer.objects.filter(question=question).order_by("order"))
+                        for answer_index, answer in enumerate(answers):
+                            if answer_index >= len(question_data["answers"]):
+                                break
+                            entries.append(
+                                TranslationEntry(
+                                    language=language,
+                                    namespace="quizzes.answer",
+                                    key=f"{answer.pk}.text",
+                                    value=question_data["answers"][answer_index]["text"],
+                                    is_published=True,
+                                )
+                            )
+                task_payloads = build_task_payloads(
+                    course_data, localized_lesson, lesson_index, lang=code
+                )
+                task_objects = {
+                    task.slug: task for task in CodingTask.objects.filter(lesson=lesson)
+                }
+                for task_payload in task_payloads:
+                    task = task_objects.get(task_payload["slug"])
+                    if task is None:
+                        continue
+                    entries.extend(
+                        [
+                            TranslationEntry(
+                                language=language,
+                                namespace="coding.codingtask",
+                                key=f"{task.pk}.title",
+                                value=task_payload["title"][:220],
+                                is_published=True,
+                            ),
+                            TranslationEntry(
+                                language=language,
+                                namespace="coding.codingtask",
+                                key=f"{task.pk}.description",
+                                value=task_payload["description"],
+                                is_published=True,
+                            ),
+                        ]
+                    )
+                    for hint_index, hint in enumerate(task_payload["hints"]):
+                        entries.append(
+                            TranslationEntry(
+                                language=language,
+                                namespace="coding.codingtask",
+                                key=f"{task.pk}.hints.{hint_index}",
+                                value=hint,
+                                is_published=True,
+                            )
+                        )
+            TranslationEntry.objects.bulk_create(
+                entries, ignore_conflicts=True, batch_size=500
+            )
 
     def _seed_quiz(self, lesson, lesson_data, siblings):
         quiz, created = Quiz.objects.get_or_create(

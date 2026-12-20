@@ -13,7 +13,89 @@ def _rng(key: str) -> random.Random:
     return random.Random(int(digest[:16], 16))
 
 
-def _unique_options(correct: str, pool: list[str], key: str) -> list[str]:
+_QUIZ_FALLBACK_OPTIONS = {
+    "uz": [
+        "Hech qanday tekshiruvsiz natijani taxmin qilish",
+        "Xatolarni foydalanuvchidan yashirish",
+        "Barcha ma’lumotlarni validatsiyasiz qabul qilish",
+        "Faqat frontendda himoyani ta’minlash",
+        "Konfiguratsiyani source code ichida saqlash",
+    ],
+    "en": [
+        "Guessing the result without any verification",
+        "Hiding errors from the user",
+        "Accepting all data without validation",
+        "Providing protection only on the frontend",
+        "Storing configuration inside source code",
+    ],
+    "ru": [
+        "Угадывать результат без какой-либо проверки",
+        "Скрывать ошибки от пользователя",
+        "Принимать все данные без валидации",
+        "Обеспечивать защиту только на frontend",
+        "Хранить конфигурацию внутри исходного кода",
+    ],
+}
+
+_QUIZ_COMMON_MISTAKES = {
+    "uz": [
+        "Faqat happy path ni sinash",
+        "Validatsiyani butunlay frontendga topshirish",
+        "Maxfiy kalitlarni repoga joylash",
+        "Xatoliklarni log qilmaslik",
+    ],
+    "en": [
+        "Testing only the happy path",
+        "Leaving all validation to the frontend",
+        "Committing secret keys to the repository",
+        "Failing to log errors",
+    ],
+    "ru": [
+        "Тестировать только успешный сценарий",
+        "Передавать всю валидацию на фронтенд",
+        "Хранить секретные ключи в репозитории",
+        "Не логировать ошибки",
+    ],
+}
+
+_QUIZ_TEXT = {
+    "uz": {
+        "q1": "Quyidagi tavsif qaysi dars mavzusiga tegishli? “{summary}”",
+        "q2": "“{title}” mavzusida qaysi yondashuv to‘g‘ri hisoblanadi?",
+        "q2_exp": "To‘g‘ri yondashuv: {point}",
+        "q3": "Qaysi holat “{title}” bo‘yicha keng tarqalgan xato hisoblanadi?",
+        "q3_exp": "Bu xatoning oldini olish muhim: {mistake}",
+        "q4": "Ushbu kod misoli asosan qaysi dars doirasida ko‘rsatiladi?\n\n```\n{code}\n```",
+        "q4_exp": "Kod “{title}” darsining amaliy misoli hisoblanadi.",
+        "q5": "“{title}” mavzusi bo‘yicha qaysi vositadan foydalanish bevosita mos?",
+        "q5_exp": "{tool} ushbu mavzu amaliyotida ishlatiladi.",
+    },
+    "en": {
+        "q1": "Which lesson topic does this description belong to? “{summary}”",
+        "q2": "Which approach is correct for the “{title}” topic?",
+        "q2_exp": "Correct approach: {point}",
+        "q3": "Which situation is a common mistake in “{title}”?",
+        "q3_exp": "It is important to avoid this mistake: {mistake}",
+        "q4": "Which lesson is this code example primarily part of?\n\n```\n{code}\n```",
+        "q4_exp": "The code is a practical example from the “{title}” lesson.",
+        "q5": "Which tool is directly appropriate for the “{title}” topic?",
+        "q5_exp": "{tool} is used in practice for this topic.",
+    },
+    "ru": {
+        "q1": "К какой теме урока относится это описание? «{summary}»",
+        "q2": "Какой подход является правильным для темы «{title}»?",
+        "q2_exp": "Правильный подход: {point}",
+        "q3": "Какая ситуация является распространённой ошибкой в теме «{title}»?",
+        "q3_exp": "Важно избегать этой ошибки: {mistake}",
+        "q4": "К какому уроку относится этот пример кода?\n\n```\n{code}\n```",
+        "q4_exp": "Код является практическим примером урока «{title}».",
+        "q5": "Какой инструмент напрямую подходит для темы «{title}»?",
+        "q5_exp": "{tool} используется на практике в этой теме.",
+    },
+}
+
+
+def _unique_options(correct: str, pool: list[str], key: str, lang: str = "uz") -> list[str]:
     options = []
     seen = {correct.strip().casefold()}
     for item in pool:
@@ -24,13 +106,7 @@ def _unique_options(correct: str, pool: list[str], key: str) -> list[str]:
         seen.add(value.casefold())
         if len(options) == 3:
             break
-    fallback = [
-        "Hech qanday tekshiruvsiz natijani taxmin qilish",
-        "Xatolarni foydalanuvchidan yashirish",
-        "Barcha ma’lumotlarni validatsiyasiz qabul qilish",
-        "Faqat frontendda himoyani ta’minlash",
-        "Konfiguratsiyani source code ichida saqlash",
-    ]
+    fallback = _QUIZ_FALLBACK_OPTIONS.get(lang, _QUIZ_FALLBACK_OPTIONS["uz"])
     for item in fallback:
         if len(options) >= 3:
             break
@@ -42,58 +118,55 @@ def _unique_options(correct: str, pool: list[str], key: str) -> list[str]:
     return result
 
 
-def build_quiz_payload(lesson, siblings) -> list[dict]:
+def build_quiz_payload(lesson, siblings, lang: str = "uz", shuffle_key: str | None = None) -> list[dict]:
     """Build five original questions from authored lesson content."""
+    text = _QUIZ_TEXT.get(lang, _QUIZ_TEXT["uz"])
     others = [item for item in siblings if item.title != lesson.title]
     titles = [item.title for item in others]
     mistakes = [item.mistake for item in others]
     points = [point for item in others for point in item.points]
     tools = [tool for item in others for tool in item.tools]
-    common_mistakes = [
-        "Faqat happy path ni sinash",
-        "Validatsiyani butunlay frontendga topshirish",
-        "Maxfiy kalitlarni repoga joylash",
-        "Xatoliklarni log qilmaslik",
-    ]
+    common_mistakes = _QUIZ_COMMON_MISTAKES.get(lang, _QUIZ_COMMON_MISTAKES["uz"])
+    option_seed = shuffle_key or lesson.title
 
     questions = []
     specs = [
         (
-            f"Quyidagi tavsif qaysi dars mavzusiga tegishli? “{lesson.summary}”",
+            text["q1"].format(summary=lesson.summary),
             lesson.title,
             titles,
             lesson.summary,
         ),
         (
-            f"“{lesson.title}” mavzusida qaysi yondashuv to‘g‘ri hisoblanadi?",
+            text["q2"].format(title=lesson.title),
             lesson.points[0],
             mistakes + common_mistakes,
-            f"To‘g‘ri yondashuv: {lesson.points[0]}",
+            text["q2_exp"].format(point=lesson.points[0]),
         ),
         (
-            f"Qaysi holat “{lesson.title}” bo‘yicha keng tarqalgan xato hisoblanadi?",
+            text["q3"].format(title=lesson.title),
             lesson.mistake,
             points + [lesson.points[1]],
-            f"Bu xatoning oldini olish muhim: {lesson.mistake}",
+            text["q3_exp"].format(mistake=lesson.mistake),
         ),
         (
-            f"Ushbu kod misoli asosan qaysi dars doirasida ko‘rsatiladi?\n\n```\n{lesson.code}\n```",
+            text["q4"].format(code=lesson.code),
             lesson.title,
             titles,
-            f"Kod “{lesson.title}” darsining amaliy misoli hisoblanadi.",
+            text["q4_exp"].format(title=lesson.title),
         ),
         (
-            f"“{lesson.title}” mavzusi bo‘yicha qaysi vositadan foydalanish bevosita mos?",
+            text["q5"].format(title=lesson.title),
             lesson.tools[0],
             tools,
-            f"{lesson.tools[0]} ushbu mavzu amaliyotida ishlatiladi.",
+            text["q5_exp"].format(tool=lesson.tools[0]),
         ),
     ]
-    for idx, (text, correct, pool, explanation) in enumerate(specs, start=1):
-        options = _unique_options(correct, pool, f"{lesson.title}:{idx}")
+    for idx, (question_text, correct, pool, explanation) in enumerate(specs, start=1):
+        options = _unique_options(correct, pool, f"{option_seed}:{idx}", lang)
         questions.append(
             {
-                "text": text,
+                "text": question_text,
                 "explanation": explanation,
                 "order": idx,
                 "answers": [
@@ -123,9 +196,51 @@ def _detect_language(code: str, default: str) -> str:
     return default
 
 
-def render_lesson_markdown(course, lesson) -> str:
+def render_lesson_markdown(course, lesson, lang: str = "uz") -> str:
     language = _detect_language(lesson.code, course.language)
     points = "\n".join(f"- {point}" for point in lesson.points)
+    if lang == "en":
+        return (
+            f"## {lesson.title}\n\n"
+            f"{lesson.summary}\n\n"
+            "### Key ideas\n\n"
+            f"{points}\n\n"
+            "### Code example\n\n"
+            f"```{language}\n{lesson.code}\n```\n\n"
+            "### Practical application\n\n"
+            "To master this topic, complete the following steps:\n\n"
+            "1. Run the code example in your environment and observe the result.\n"
+            "2. Change at least one input value and compare the behavior.\n"
+            f"3. Apply the solution in the following situation: {lesson.points[1].lower()}.\n"
+            "4. Verify the result with tests or DevTools and write down your conclusion.\n\n"
+            "### Watch out\n\n"
+            f"> Common mistake: **{lesson.mistake}**. This breaks the core principle of the topic and causes difficulties in later steps.\n\n"
+            "### Reinforcement\n\n"
+            f"- Explain the principle “{lesson.points[0]}” in one sentence.\n"
+            f"- Write a small test for “{lesson.points[2]}”.\n"
+            f"- Verify the result using “{lesson.tools[0]}”."
+        )
+    if lang == "ru":
+        return (
+            f"## {lesson.title}\n\n"
+            f"{lesson.summary}\n\n"
+            "### Ключевые идеи\n\n"
+            f"{points}\n\n"
+            "### Пример кода\n\n"
+            f"```{language}\n{lesson.code}\n```\n\n"
+            "### Практическое применение\n\n"
+            "Чтобы освоить тему, выполните следующие шаги:\n\n"
+            "1. Запустите пример кода в своём окружении и понаблюдайте за результатом.\n"
+            "2. Измените хотя бы одно входное значение и сравните поведение.\n"
+            f"3. Примените решение в следующей ситуации: {lesson.points[1].lower()}.\n"
+            "4. Проверьте результат с помощью тестов или DevTools и запишите вывод.\n\n"
+            "### Обратите внимание\n\n"
+            f"> Частая ошибка: **{lesson.mistake}**. Это нарушает основной принцип темы и создаёт трудности на следующих шагах.\n\n"
+            "### Закрепление\n\n"
+            f"- Объясните принцип «{lesson.points[0]}» одним предложением.\n"
+            f"- Напишите небольшой тест для «{lesson.points[2]}».\n"
+            f"- Проверьте результат с помощью «{lesson.tools[0]}»."
+        )
     return (
         f"## {lesson.title}\n\n"
         f"{lesson.summary}\n\n"
@@ -174,54 +289,110 @@ def _py_tests(easy_offset: int, divisor: int, prime_cases: tuple[int, int, int])
     }
 
 
-def _python_task_payload(lesson, course, lesson_index: int) -> list[dict]:
+def _python_task_payload(lesson, course, lesson_index: int, lang: str = "uz") -> list[dict]:
     easy_offset = (lesson_index + course.order) % 9 + 1
     divisor = lesson_index % 4 + 2
     prime_cases = (10 + lesson_index, 30 + lesson_index, 1)
     tests = _py_tests(easy_offset, divisor, prime_cases)
-    prefix = f"{lesson.title} mavzusini mustahkamlash"
+    if lang == "en":
+        easy_title = f"Easy — {lesson.title}: calculate a value"
+        easy_description = (
+            f"**Practice for the “{lesson.title}” topic.**\n\nA single integer `n` is given. "
+            f"Multiply `n` by 2, add `{easy_offset}`, and print the result.\n\n"
+            "**Input:** one integer  \n**Output:** one integer"
+        )
+        easy_hints = ["First read n, then perform the arithmetic operation.", f"Formula: n * 2 + {easy_offset}."]
+        medium_title = f"Medium — {lesson.title}: sum of multiples"
+        medium_description = (
+            f"**Practice for the “{lesson.title}” topic.**\n\nA single integer `n` is given. "
+            f"Find the sum of numbers from 1 to `n` that are divisible by `{divisor}`.\n\n"
+            "**Input:** one integer  \n**Output:** sum"
+        )
+        medium_hints = [f"You can use range with step {divisor}.", "Use sum() to calculate the total."]
+        hard_title = f"Hard — {lesson.title}: count primes"
+        hard_description = (
+            f"**Practice for the “{lesson.title}” topic.**\n\nA single integer `n` is given. "
+            "Count the number of primes from 1 to n (inclusive). "
+            "Write an efficient solution.\n\n"
+            "**Input:** one integer  \n**Output:** number of primes"
+        )
+        hard_hints = ["The sieve of Eratosthenes runs in O(n log log n).", "0 and 1 are not prime numbers."]
+    elif lang == "ru":
+        easy_title = f"Easy — {lesson.title}: вычисление значения"
+        easy_description = (
+            f"**Практика по теме «{lesson.title}».**\n\nНа вход подаётся одно целое число `n`. "
+            f"Умножьте `n` на 2, прибавьте `{easy_offset}` и выведите результат.\n\n"
+            "**Вход:** одно целое число  \n**Выход:** одно целое число"
+        )
+        easy_hints = ["Сначала прочитайте n, затем выполните арифметическую операцию.", f"Формула: n * 2 + {easy_offset}."]
+        medium_title = f"Medium — {lesson.title}: сумма кратных"
+        medium_description = (
+            f"**Практика по теме «{lesson.title}».**\n\nНа вход подаётся одно целое число `n`. "
+            f"Найдите сумму чисел от 1 до `n`, делящихся на `{divisor}`.\n\n"
+            "**Вход:** одно целое число  \n**Выход:** сумма"
+        )
+        medium_hints = [f"Можно использовать range с шагом {divisor}.", "Для суммы используйте sum()."]
+        hard_title = f"Hard — {lesson.title}: количество простых чисел"
+        hard_description = (
+            f"**Практика по теме «{lesson.title}».**\n\nНа вход подаётся одно целое число `n`. "
+            "Найдите количество простых чисел от 1 до n (включительно). "
+            "Напишите эффективное решение.\n\n"
+            "**Вход:** одно целое число  \n**Выход:** количество простых чисел"
+        )
+        hard_hints = ["Решето Эратосфена работает за O(n log log n).", "0 и 1 не являются простыми числами."]
+    else:
+        prefix = f"{lesson.title} mavzusini mustahkamlash"
+        easy_title = f"Easy — {lesson.title}: qiymatni hisoblash"
+        easy_description = (
+            f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
+            f"`n` ni ikkiga ko‘paytirib, natijaga `{easy_offset}` qo‘shing va ekranga chiqaring.\n\n"
+            "**Kirish:** bitta butun son  \n**Chiqish:** bitta butun son"
+        )
+        easy_hints = ["Avval n ni o‘qing, keyin arifmetik amalni bajaring.", f"Formula: n * 2 + {easy_offset}."]
+        medium_title = f"Medium — {lesson.title}: bo‘linuvchilar yig‘indisi"
+        medium_description = (
+            f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
+            f"1 dan `n` gacha bo‘lgan sonlardan `{divisor}` ga bo‘linadiganlarining yig‘indisini toping.\n\n"
+            "**Kirish:** bitta butun son  \n**Chiqish:** yig‘indi"
+        )
+        medium_hints = [f"{divisor} qadam bilan range ishlatishingiz mumkin.", "Yig‘indi uchun sum() dan foydalaning."]
+        hard_title = f"Hard — {lesson.title}: tub sonlar soni"
+        hard_description = (
+            f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
+            "1 dan n gacha (n kiritilgan) bo‘lgan tub sonlar sonini toping. "
+            "Yechimni samarali qilib yozing.\n\n"
+            "**Kirish:** bitta butun son  \n**Chiqish:** tub sonlar soni"
+        )
+        hard_hints = ["Eratosthenes elagi O(n log log n) vaqtda ishlaydi.", "0 va 1 tub son emas."]
     tasks = [
         {
             "slug": "easy",
-            "title": f"Easy — {lesson.title}: qiymatni hisoblash",
-            "description": (
-                f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
-                f"`n` ni ikkiga ko‘paytirib, natijaga `{easy_offset}` qo‘shing va ekranga chiqaring.\n\n"
-                "**Kirish:** bitta butun son  \n**Chiqish:** bitta butun son"
-            ),
+            "title": easy_title,
+            "description": easy_description,
             "difficulty": "easy",
             "starter_code": "n = int(input())\n\n# TODO: natijani hisoblang\nresult = 0\nprint(result)\n",
             "solution_code": f"n = int(input())\nprint(n * 2 + {easy_offset})\n",
-            "hints": ["Avval n ni o‘qing, keyin arifmetik amalni bajaring.", f"Formula: n * 2 + {easy_offset}."],
+            "hints": easy_hints,
             "xp_reward": 50,
             "tests": tests["easy"],
             "language": "python",
         },
         {
             "slug": "medium",
-            "title": f"Medium — {lesson.title}: bo‘linuvchilar yig‘indisi",
-            "description": (
-                f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
-                f"1 dan `n` gacha bo‘lgan sonlardan `{divisor}` ga bo‘linadiganlarining yig‘indisini toping.\n\n"
-                "**Kirish:** bitta butun son  \n**Chiqish:** yig‘indi"
-            ),
+            "title": medium_title,
+            "description": medium_description,
             "difficulty": "medium",
             "starter_code": "n = int(input())\n\n# TODO: yig‘indini hisoblang\ntotal = 0\nprint(total)\n",
             "solution_code": f"n = int(input())\nprint(sum(range({divisor}, n + 1, {divisor})))\n",
-            "hints": [f"{divisor} qadam bilan range ishlatishingiz mumkin.", "Yig‘indi uchun sum() dan foydalaning."],
+            "hints": medium_hints,
             "xp_reward": 100,
             "tests": tests["medium"],
             "language": "python",
         },
         {
             "slug": "hard",
-            "title": f"Hard — {lesson.title}: tub sonlar soni",
-            "description": (
-                f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
-                "1 dan n gacha (n kiritilgan) bo‘lgan tub sonlar sonini toping. "
-                "Yechimni samarali qilib yozing.\n\n"
-                "**Kirish:** bitta butun son  \n**Chiqish:** tub sonlar soni"
-            ),
+            "title": hard_title,
+            "description": hard_description,
             "difficulty": "hard",
             "starter_code": "n = int(input())\n\n# TODO: tub sonlarni sanang\ncount = 0\nprint(count)\n",
             "solution_code": (
@@ -237,7 +408,7 @@ def _python_task_payload(lesson, course, lesson_index: int) -> list[dict]:
                 "                sieve[j] = False\n"
                 "    print(sum(sieve))\n"
             ),
-            "hints": ["Eratosthenes elagi O(n log log n) vaqtda ishlaydi.", "0 va 1 tub son emas."],
+            "hints": hard_hints,
             "xp_reward": 200,
             "tests": tests["hard"],
             "language": "python",
@@ -246,37 +417,98 @@ def _python_task_payload(lesson, course, lesson_index: int) -> list[dict]:
     return tasks
 
 
-def _javascript_task_payload(lesson, course, lesson_index: int) -> list[dict]:
+def _javascript_task_payload(lesson, course, lesson_index: int, lang: str = "uz") -> list[dict]:
     easy_offset = (lesson_index + course.order) % 9 + 2
     divisor = lesson_index % 4 + 3
     prime_cases = (10 + lesson_index, 25 + lesson_index, 2)
     tests = _py_tests(easy_offset, divisor, prime_cases)
-    prefix = f"{lesson.title} mavzusi bo‘yicha amaliy mashq"
+    if lang == "en":
+        easy_title = f"Easy — {lesson.title}: arithmetic transformation"
+        easy_description = (
+            f"**Practice for the “{lesson.title}” topic.**\n\nA single integer `n` is given. "
+            f"Compute and print the result using the formula `n * 2 + {easy_offset}`.\n\n"
+            "**Input:** one integer  \n**Output:** one integer"
+        )
+        easy_hints = ["Remember to convert stdin with Number.", f"Formula: n * 2 + {easy_offset}."]
+        medium_title = f"Medium — {lesson.title}: sum of multiples"
+        medium_description = (
+            f"**Practice for the “{lesson.title}” topic.**\n\nA single integer `n` is given. "
+            f"Find the sum of numbers from 1 to n that are divisible by `{divisor}`.\n\n"
+            "**Input:** one integer  \n**Output:** sum"
+        )
+        medium_hints = [f"Write a for loop with step {divisor}.", "Start the sum at 0."]
+        hard_title = f"Hard — {lesson.title}: prime counting algorithm"
+        hard_description = (
+            f"**Practice for the “{lesson.title}” topic.**\n\nA single integer `n` is given. "
+            "Count the number of primes from 1 to n. "
+            "Use the sieve of Eratosthenes.\n\n"
+            "**Input:** one integer  \n**Output:** number of primes"
+        )
+        hard_hints = ["The sieve array has length n + 1.", "Optimize using the condition i * i <= n."]
+    elif lang == "ru":
+        easy_title = f"Easy — {lesson.title}: арифметическое преобразование"
+        easy_description = (
+            f"**Практика по теме «{lesson.title}».**\n\nНа вход подаётся одно целое число `n`. "
+            f"Вычислите и выведите результат по формуле `n * 2 + {easy_offset}`.\n\n"
+            "**Вход:** одно целое число  \n**Выход:** одно целое число"
+        )
+        easy_hints = ["Не забудьте преобразовать stdin через Number.", f"Формула: n * 2 + {easy_offset}."]
+        medium_title = f"Medium — {lesson.title}: сумма кратных"
+        medium_description = (
+            f"**Практика по теме «{lesson.title}».**\n\nНа вход подаётся одно целое число `n`. "
+            f"Найдите сумму чисел от 1 до n, делящихся на `{divisor}`.\n\n"
+            "**Вход:** одно целое число  \n**Выход:** сумма"
+        )
+        medium_hints = [f"Напишите цикл for с шагом {divisor}.", "Начните сумму с 0."]
+        hard_title = f"Hard — {lesson.title}: алгоритм подсчёта простых"
+        hard_description = (
+            f"**Практика по теме «{lesson.title}».**\n\nНа вход подаётся одно целое число `n`. "
+            "Посчитайте количество простых чисел от 1 до n. "
+            "Используйте решето Эратосфена.\n\n"
+            "**Вход:** одно целое число  \n**Выход:** количество простых чисел"
+        )
+        hard_hints = ["Массив решета имеет длину n + 1.", "Оптимизируйте условием i * i <= n."]
+    else:
+        prefix = f"{lesson.title} mavzusi bo‘yicha amaliy mashq"
+        easy_title = f"Easy — {lesson.title}: arifmetik transformatsiya"
+        easy_description = (
+            f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
+            f"Natijani `n * 2 + {easy_offset}` formula bo‘yicha hisoblab chiqaring.\n\n"
+            "**Kirish:** bitta butun son  \n**Chiqish:** bitta butun son"
+        )
+        easy_hints = ["stdin ni Number ga aylantirishni unutmang.", f"Formula: n * 2 + {easy_offset}."]
+        medium_title = f"Medium — {lesson.title}: karralilar yig‘indisi"
+        medium_description = (
+            f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
+            f"1 dan n gacha `{divisor}` ga bo‘linadigan sonlar yig‘indisini toping.\n\n"
+            "**Kirish:** bitta butun son  \n**Chiqish:** yig‘indi"
+        )
+        medium_hints = [f"for siklni {divisor} qadam bilan yozing.", "Yig‘indini 0 dan boshlang."]
+        hard_title = f"Hard — {lesson.title}: tub sonlar algoritmi"
+        hard_description = (
+            f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
+            "1 dan n gacha bo‘lgan tub sonlar sonini hisoblang. "
+            "Eratosthenes elagidan foydalaning.\n\n"
+            "**Kirish:** bitta butun son  \n**Chiqish:** tub sonlar soni"
+        )
+        hard_hints = ["Elak massivi n + 1 uzunlikda bo‘ladi.", "i * i <= n sharti yordamida optimallashtiring."]
     tasks = [
         {
             "slug": "easy",
-            "title": f"Easy — {lesson.title}: arifmetik transformatsiya",
-            "description": (
-                f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
-                f"Natijani `n * 2 + {easy_offset}` formula bo‘yicha hisoblab chiqaring.\n\n"
-                "**Kirish:** bitta butun son  \n**Chiqish:** bitta butun son"
-            ),
+            "title": easy_title,
+            "description": easy_description,
             "difficulty": "easy",
             "starter_code": "const fs = require('fs');\nconst n = Number(fs.readFileSync(0, 'utf8').trim());\n// TODO: natijani hisoblang\nconst result = 0;\nconsole.log(result);\n",
             "solution_code": f"const fs = require('fs');\nconst n = Number(fs.readFileSync(0, 'utf8').trim());\nconsole.log(n * 2 + {easy_offset});\n",
-            "hints": ["stdin ni Number ga aylantirishni unutmang.", f"Formula: n * 2 + {easy_offset}."],
+            "hints": easy_hints,
             "xp_reward": 50,
             "tests": tests["easy"],
             "language": "javascript",
         },
         {
             "slug": "medium",
-            "title": f"Medium — {lesson.title}: karralilar yig‘indisi",
-            "description": (
-                f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
-                f"1 dan n gacha `{divisor}` ga bo‘linadigan sonlar yig‘indisini toping.\n\n"
-                "**Kirish:** bitta butun son  \n**Chiqish:** yig‘indi"
-            ),
+            "title": medium_title,
+            "description": medium_description,
             "difficulty": "medium",
             "starter_code": "const fs = require('fs');\nconst n = Number(fs.readFileSync(0, 'utf8').trim());\nlet total = 0;\n// TODO: yig‘indini hisoblang\nconsole.log(total);\n",
             "solution_code": (
@@ -286,20 +518,15 @@ def _javascript_task_payload(lesson, course, lesson_index: int) -> list[dict]:
                 f"for (let value = {divisor}; value <= n; value += {divisor}) total += value;\n"
                 "console.log(total);\n"
             ),
-            "hints": [f"for siklni {divisor} qadam bilan yozing.", "Yig‘indini 0 dan boshlang."],
+            "hints": medium_hints,
             "xp_reward": 100,
             "tests": tests["medium"],
             "language": "javascript",
         },
         {
             "slug": "hard",
-            "title": f"Hard — {lesson.title}: tub sonlar algoritmi",
-            "description": (
-                f"**{prefix}.**\n\nKiritishda bitta butun son `n` beriladi. "
-                "1 dan n gacha bo‘lgan tub sonlar sonini hisoblang. "
-                "Eratosthenes elagidan foydalaning.\n\n"
-                "**Kirish:** bitta butun son  \n**Chiqish:** tub sonlar soni"
-            ),
+            "title": hard_title,
+            "description": hard_description,
             "difficulty": "hard",
             "starter_code": "const fs = require('fs');\nconst n = Number(fs.readFileSync(0, 'utf8').trim());\n// TODO: tub sonlarni sanang\nlet count = 0;\nconsole.log(count);\n",
             "solution_code": (
@@ -316,7 +543,7 @@ def _javascript_task_payload(lesson, course, lesson_index: int) -> list[dict]:
                 "  console.log(sieve.filter(Boolean).length);\n"
                 "}\n"
             ),
-            "hints": ["Elak massivi n + 1 uzunlikda bo‘ladi.", "i * i <= n sharti yordamida optimallashtiring."],
+            "hints": hard_hints,
             "xp_reward": 200,
             "tests": tests["hard"],
             "language": "javascript",
@@ -360,7 +587,7 @@ def _sql_expected(fixture: str, query: str) -> str:
         connection.close()
 
 
-def _sql_task_payload(lesson, course, lesson_index: int) -> list[dict]:
+def _sql_task_payload(lesson, course, lesson_index: int, lang: str = "uz") -> list[dict]:
     seed = (course.order or 1) * 13 + lesson_index * 7
     threshold = 90 + (seed % 40)
     project_threshold = 85 + (seed % 10)
@@ -372,20 +599,60 @@ def _sql_task_payload(lesson, course, lesson_index: int) -> list[dict]:
         "JOIN projects p ON p.learner_id = l.id "
         f"WHERE p.score >= {project_threshold} ORDER BY l.username, p.title;"
     )
-    common = (
-        "### Mavjud jadvallar\n\n"
-        "`learners(id, username, xp, track)` va `projects(id, learner_id, title, score)`.\n\n"
-        "Faqat bitta `SELECT` so‘rovini yozing. Natija satrlari `|` bilan ajratilgan holda solishtiriladi."
-    )
+    if lang == "en":
+        common = (
+            "### Available tables\n\n"
+            "`learners(id, username, xp, track)` and `projects(id, learner_id, title, score)`.\n\n"
+            "Write a single `SELECT` query only. Result rows are compared separated by `|`."
+        )
+        easy_title = f"Easy — {lesson.title}: filtering with WHERE"
+        easy_description = f"Print usernames of learners whose XP is greater than or equal to `{threshold}`, ordered alphabetically.\n\n{common}"
+        easy_hints = ["Use the WHERE xp >= ... condition.", "ORDER BY username sorts the result."]
+        medium_title = f"Medium — {lesson.title}: GROUP BY report"
+        medium_description = f"Print the sum of XP per track in a column named `total_xp`, ordered descending, breaking ties by track name.\n\n{common}"
+        medium_hints = ["Use GROUP BY track.", "ORDER BY total_xp DESC, track."]
+        hard_title = f"Hard — {lesson.title}: JOIN and conditional selection"
+        hard_description = f"Print learner username and project title for projects with score greater than or equal to `{project_threshold}`. Order by username, then project title.\n\n{common}"
+        hard_hints = ["Write the JOIN condition using learner_id and id.", "Use WHERE p.score >= ... and ORDER BY l.username, p.title."]
+    elif lang == "ru":
+        common = (
+            "### Доступные таблицы\n\n"
+            "`learners(id, username, xp, track)` и `projects(id, learner_id, title, score)`.\n\n"
+            "Напишите только один запрос `SELECT`. Строки результата сравниваются с разделителем `|`."
+        )
+        easy_title = f"Easy — {lesson.title}: фильтрация через WHERE"
+        easy_description = f"Выведите username learner'ов, у которых XP больше или равно `{threshold}`, в алфавитном порядке.\n\n{common}"
+        easy_hints = ["Используйте условие WHERE xp >= ...", "ORDER BY username сортирует результат."]
+        medium_title = f"Medium — {lesson.title}: отчёт GROUP BY"
+        medium_description = f"Выведите сумму XP по каждому track в столбце `total_xp` по убыванию, при равенстве — по названию track.\n\n{common}"
+        medium_hints = ["Используется GROUP BY track.", "ORDER BY total_xp DESC, track."]
+        hard_title = f"Hard — {lesson.title}: JOIN и условный отбор"
+        hard_description = f"Для проектов со score больше или равно `{project_threshold}` выведите username learner'а и название проекта. Сначала по username, затем по названию проекта.\n\n{common}"
+        hard_hints = ["Условие JOIN пишите через learner_id и id.", "WHERE p.score >= ... и ORDER BY l.username, p.title."]
+    else:
+        common = (
+            "### Mavjud jadvallar\n\n"
+            "`learners(id, username, xp, track)` va `projects(id, learner_id, title, score)`.\n\n"
+            "Faqat bitta `SELECT` so‘rovini yozing. Natija satrlari `|` bilan ajratilgan holda solishtiriladi."
+        )
+        easy_title = f"Easy — {lesson.title}: WHERE bilan filtrlash"
+        easy_description = f"XP qiymati `{threshold}` dan katta yoki unga teng learnerlarning username larini alifbo tartibida chiqaring.\n\n{common}"
+        easy_hints = ["WHERE xp >= ... shartini ishlating.", "ORDER BY username natijani tartiblaydi."]
+        medium_title = f"Medium — {lesson.title}: GROUP BY hisoboti"
+        medium_description = f"Har bir track bo‘yicha XP yig‘indisini `total_xp` ustunida chiqaring va kamayish tartibida, teng bo‘lsa track nomi bo‘yicha tartiblang.\n\n{common}"
+        medium_hints = ["GROUP BY track ishlatiladi.", "ORDER BY total_xp DESC, track."]
+        hard_title = f"Hard — {lesson.title}: JOIN va shartli tanlov"
+        hard_description = f"Score qiymati `{project_threshold}` dan katta yoki teng bo‘lgan loyihalar uchun learner username va loyiha nomini chiqaring. Avval username, keyin loyiha nomi bo‘yicha tartiblang.\n\n{common}"
+        hard_hints = ["JOIN shartini learner_id va id orqali yozing.", "WHERE p.score >= ... va ORDER BY l.username, p.title."]
     tasks = [
         {
             "slug": "easy",
-            "title": f"Easy — {lesson.title}: WHERE bilan filtrlash",
-            "description": f"XP qiymati `{threshold}` dan katta yoki unga teng learnerlarning username larini alifbo tartibida chiqaring.\n\n{common}",
+            "title": easy_title,
+            "description": easy_description,
             "difficulty": "easy",
             "starter_code": "-- Faqat SELECT so‘rovi\nSELECT username FROM learners WHERE ... ORDER BY username;\n",
             "solution_code": easy_query,
-            "hints": ["WHERE xp >= ... shartini ishlating.", "ORDER BY username natijani tartiblaydi."],
+            "hints": easy_hints,
             "xp_reward": 50,
             "tests": [(_sql_expected(f, easy_query), f) for f in fixtures],
             "language": "sql",
@@ -393,12 +660,12 @@ def _sql_task_payload(lesson, course, lesson_index: int) -> list[dict]:
         },
         {
             "slug": "medium",
-            "title": f"Medium — {lesson.title}: GROUP BY hisoboti",
-            "description": f"Har bir track bo‘yicha XP yig‘indisini `total_xp` ustunida chiqaring va kamayish tartibida, teng bo‘lsa track nomi bo‘yicha tartiblang.\n\n{common}",
+            "title": medium_title,
+            "description": medium_description,
             "difficulty": "medium",
             "starter_code": "-- Faqat SELECT so‘rovi\nSELECT track, SUM(xp) AS total_xp FROM learners GROUP BY track ORDER BY ...;\n",
             "solution_code": medium_query,
-            "hints": ["GROUP BY track ishlatiladi.", "ORDER BY total_xp DESC, track."],
+            "hints": medium_hints,
             "xp_reward": 100,
             "tests": [(_sql_expected(f, medium_query), f) for f in fixtures],
             "language": "sql",
@@ -406,12 +673,12 @@ def _sql_task_payload(lesson, course, lesson_index: int) -> list[dict]:
         },
         {
             "slug": "hard",
-            "title": f"Hard — {lesson.title}: JOIN va shartli tanlov",
-            "description": f"Score qiymati `{project_threshold}` dan katta yoki teng bo‘lgan loyihalar uchun learner username va loyiha nomini chiqaring. Avval username, keyin loyiha nomi bo‘yicha tartiblang.\n\n{common}",
+            "title": hard_title,
+            "description": hard_description,
             "difficulty": "hard",
             "starter_code": "-- Faqat SELECT so‘rovi\nSELECT l.username, p.title\nFROM learners l\nJOIN projects p ON ...\nWHERE ...\nORDER BY ...;\n",
             "solution_code": hard_query,
-            "hints": ["JOIN shartini learner_id va id orqali yozing.", "WHERE p.score >= ... va ORDER BY l.username, p.title."],
+            "hints": hard_hints,
             "xp_reward": 200,
             "tests": [(_sql_expected(f, hard_query), f) for f in fixtures],
             "language": "sql",
@@ -421,9 +688,9 @@ def _sql_task_payload(lesson, course, lesson_index: int) -> list[dict]:
     return tasks
 
 
-def build_task_payloads(course, lesson, lesson_index: int) -> list[dict]:
+def build_task_payloads(course, lesson, lesson_index: int, lang: str = "uz") -> list[dict]:
     if course.language == "sql":
-        return _sql_task_payload(lesson, course, lesson_index)
+        return _sql_task_payload(lesson, course, lesson_index, lang)
     if course.language == "javascript":
-        return _javascript_task_payload(lesson, course, lesson_index)
-    return _python_task_payload(lesson, course, lesson_index)
+        return _javascript_task_payload(lesson, course, lesson_index, lang)
+    return _python_task_payload(lesson, course, lesson_index, lang)

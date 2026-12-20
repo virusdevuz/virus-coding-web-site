@@ -356,11 +356,120 @@ class PrivacyAndSecurityTests(DualDBTestCase):
 
 
 class FullStackCurriculumTests(DualDBTestCase):
+    def test_fullstack_course_translations_are_seeded_for_english_and_russian(self):
+        from django.core.cache import cache
+
+        from apps.coding.models import CodingTask
+        from apps.core.management.commands.seed_platform import Command
+        from apps.core.seed_builders import render_lesson_markdown
+        from apps.core.seed_curriculum import FULLSTACK
+        from apps.core.seed_fullstack_i18n import (
+            get_course_translation,
+            get_localized_lessons,
+        )
+        from apps.courses.models import Course, CourseTranslation, Module
+        from apps.lessons.models import Lesson
+        from apps.quizzes.models import Quiz
+        from apps.translations.content import localize_quiz, localize_task
+        from apps.translations.models import TranslationEntry
+        from apps.translations.services import localize_course, localize_lesson
+
+        course_data = FULLSTACK[0]
+        command = Command()
+        course = Course.objects.create(
+            slug=course_data.slug,
+            title=course_data.title,
+            subtitle=course_data.subtitle,
+            description=course_data.description,
+            category=course_data.category,
+            level=course_data.level,
+            language_code="uz",
+            icon=course_data.icon,
+            accent=course_data.accent,
+            duration_minutes=len(course_data.lessons) * 30,
+        )
+        module = Module.objects.create(
+            course=course,
+            title="Asosiy o‘quv yo‘li",
+            description=f"{course_data.title} bo‘yicha ketma-ket amaliy darslar.",
+            order=1,
+        )
+        lessons = []
+        for index, lesson_data in enumerate(course_data.lessons, start=1):
+            lesson = Lesson.objects.create(
+                course=course,
+                module=module,
+                slug=f"{index:02d}-fullstack-lesson",
+                title=lesson_data.title,
+                summary=lesson_data.summary,
+                content=render_lesson_markdown(course_data, lesson_data),
+                objectives=lesson_data.points,
+                key_points=lesson_data.points,
+                common_mistakes=[lesson_data.mistake],
+                estimated_minutes=25,
+                xp_reward=20,
+                order=index,
+                is_published=True,
+            )
+            command._seed_quiz(lesson, lesson_data, course_data.lessons)
+            command._seed_tasks(course, course_data, lesson, lesson_data, index)
+            lessons.append(lesson)
+        for code in ("en", "ru"):
+            meta = get_course_translation(course.slug, code)
+            CourseTranslation.objects.create(
+                course=course,
+                language_code=code,
+                title=meta["title"],
+                subtitle=meta["subtitle"],
+                description=meta["description"],
+            )
+        command._seed_course_translations(course, course_data, module)
+        cache.clear()
+
+        expected_en = get_localized_lessons(course_data, "en")
+        expected_ru = get_localized_lessons(course_data, "ru")
+        first_lesson = lessons[0]
+        for code, expected in (("en", expected_en), ("ru", expected_ru)):
+            with self.subTest(language=code):
+                localized_course = localize_course(course, code)
+                self.assertEqual(localized_course.title, get_course_translation(course.slug, code)["title"])
+                localized_lesson = localize_lesson(first_lesson, code)
+                self.assertEqual(localized_lesson.title, expected[0].title)
+                self.assertEqual(localized_lesson.summary, expected[0].summary)
+                self.assertIn(expected[0].title, localized_lesson.content)
+                self.assertEqual(
+                    TranslationEntry.objects.filter(
+                        language__code=code,
+                        namespace="lessons.lesson",
+                        key=f"{first_lesson.pk}.objectives.0",
+                    ).values_list("value", flat=True).first(),
+                    expected[0].points[0],
+                )
+                quiz = Quiz.objects.prefetch_related("questions__answers").get(lesson=first_lesson)
+                localize_quiz(quiz, code)
+                self.assertIn(expected[0].title, quiz.title)
+                self.assertTrue(quiz.questions.all()[0].text.startswith("Which" if code == "en" else "К какой"))
+                self.assertTrue(quiz.questions.all()[0].answers.all()[0].text)
+                task = CodingTask.objects.get(lesson=first_lesson, slug="easy")
+                original_description = task.description
+                localize_task(task, code)
+                self.assertIn(expected[0].title, task.title)
+                self.assertNotEqual(task.description, original_description)
+                self.assertEqual(len(task.hints), 2)
+
+        entry_count = TranslationEntry.objects.filter(language__code__in=["en", "ru"]).count()
+        command._seed_course_translations(course, course_data, module)
+        self.assertEqual(
+            TranslationEntry.objects.filter(language__code__in=["en", "ru"]).count(),
+            entry_count,
+        )
+
     def test_fullstack_curriculum_and_roadmap_levels(self):
         from collections import Counter
 
         from apps.core.seed_builders import build_quiz_payload, build_task_payloads, render_lesson_markdown
         from apps.core.seed_curriculum import FULLSTACK
+        from apps.core.seed_fullstack_i18n import get_localized_lessons
 
         self.assertEqual(len(FULLSTACK), 10)
         self.assertEqual(
@@ -371,6 +480,10 @@ class FullStackCurriculumTests(DualDBTestCase):
         for course in FULLSTACK:
             self.assertEqual(course.category, "fullstack")
             self.assertEqual(len(course.lessons), 5)
+            for language_code in ("en", "ru"):
+                localized = get_localized_lessons(course, language_code)
+                self.assertEqual(len(localized), 5)
+                self.assertTrue(all(lesson.title and lesson.summary and len(lesson.points) == 3 for lesson in localized))
             first_lesson = course.lessons[0]
             self.assertIn(first_lesson.title, render_lesson_markdown(course, first_lesson))
             self.assertEqual(len(build_quiz_payload(first_lesson, course.lessons)), 5)
