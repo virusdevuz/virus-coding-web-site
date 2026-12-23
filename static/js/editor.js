@@ -26,6 +26,31 @@
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
   const extensions = { javascript: "js", python: "py", sql: "sql", html: "html", css: "css" };
   const starterFor = (language) => config.starters?.[language] || "";
+  const browserJsCompat = `(function () {
+    if (typeof globalThis.require === "function") return;
+    const stdinText = typeof stdin === "string" ? stdin : "";
+    const isStdinTarget = (target) => target === 0 || target === "/dev/stdin" || target === "/proc/self/fd/0";
+    const fsModule = {
+      readFileSync(target) {
+        if (isStdinTarget(target)) return stdinText;
+        throw new Error("ENOENT: no such file or directory, open '" + target + "'");
+      },
+      existsSync(target) {
+        return isStdinTarget(target);
+      }
+    };
+    const fsPromises = {
+      readFile(target) {
+        if (isStdinTarget(target)) return Promise.resolve(stdinText);
+        return Promise.reject(new Error("ENOENT: no such file or directory, open '" + target + "'"));
+      }
+    };
+    globalThis.require = function require(name) {
+      if (name === "fs" || name === "node:fs") return fsModule;
+      if (name === "fs/promises" || name === "node:fs/promises") return fsPromises;
+      throw new Error("Cannot find module '" + name + "' in browser runner");
+    };
+  })();\n`;
   const storageKey = `virus-editor:${config.mode}:${config.taskId || "playground"}:${document.body.dataset.userUuid || "guest"}`;
   let editor = null;
   let monaco = null;
@@ -401,6 +426,7 @@
   let browserRunning = false;
 
   const browserRun = (language, code, input) => new Promise((resolve, reject) => {
+    const runnerCode = language === "javascript" ? browserJsCompat + code : code;
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
     frame.hidden = true;
@@ -460,7 +486,7 @@
       frame.contentWindow.postMessage({
         type: "run",
         language,
-        code,
+        code: runnerCode,
         input,
         fixture: language === "sql"
           ? (config.sqlFixture || "")

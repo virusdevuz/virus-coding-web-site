@@ -1,6 +1,13 @@
 from __future__ import annotations
 
-from django.test import Client
+import json
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from django.conf import settings
+from django.test import Client, SimpleTestCase
 from django.urls import reverse
 
 from apps.coding.executor import execute_raw, run_against_tests
@@ -136,3 +143,66 @@ class CodingExecutionTests(DualDBTestCase):
         payload = response.json()
         self.assertTrue(payload["ok"])
         self.assertIn("4", payload["result"]["stdout"])
+
+
+class BrowserRunnerCompatibilityTests(SimpleTestCase):
+    def test_browser_javascript_worker_supports_fs_stdin_require(self):
+        worker = (
+            Path(settings.BASE_DIR) / "static" / "runner" / "workers" / "javascript.js"
+        ).read_text(encoding="utf-8")
+        editor = (Path(settings.BASE_DIR) / "static" / "js" / "editor.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("globalThis.require", worker)
+        self.assertIn("readFileSync", worker)
+        self.assertIn("browserJsCompat", editor)
+
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is not installed")
+
+        user_code = """const fs = require('fs');
+const n = Number(fs.readFileSync(0, 'utf8').trim());
+let count = 0;
+if (n >= 2) {
+  const isPrime = new Uint8Array(n + 1).fill(1);
+  isPrime[0] = 0;
+  isPrime[1] = 0;
+  for (let i = 2; i * i <= n; i++) {
+    if (isPrime[i]) for (let j = i * i; j <= n; j += i) isPrime[j] = 0;
+  }
+  for (let i = 2; i <= n; i++) if (isPrime[i]) count++;
+}
+console.log(count);"""
+        source = worker.replace(
+            '/* INPUT_DATA */ ""', json.dumps("11")
+        ).replace("/* USER_CODE */", user_code)
+        harness = (
+            "const vm = require('vm');\n"
+            f"const source = {json.dumps(source)};\n"
+            "const messages = [];\n"
+            "const sandbox = {\n"
+            "  self: { postMessage: (data) => messages.push(data) },\n"
+            "  performance: { now: () => 1 },\n"
+            "  console, Promise, TextEncoder, Uint8Array, Error,\n"
+            "};\n"
+            "sandbox.globalThis = sandbox;\n"
+            "vm.createContext(sandbox);\n"
+            "vm.runInContext(source, sandbox);\n"
+            "setTimeout(() => { console.log(JSON.stringify(messages)); process.exit(0); }, 100);\n"
+        )
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".js", delete=False, encoding="utf-8"
+        ) as handle:
+            handle.write(harness)
+            path = Path(handle.name)
+        try:
+            output = subprocess.check_output(
+                [node, str(path)], text=True, timeout=15
+            ).strip()
+        finally:
+            path.unlink(missing_ok=True)
+        result = json.loads(output)[0]
+        self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(result["stdout"].strip(), "5")
+        self.assertEqual(result["stderr"], "")

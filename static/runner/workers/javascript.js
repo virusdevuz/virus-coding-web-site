@@ -47,6 +47,44 @@
 
     const prompt = () => readline() ?? null;
 
+    const isStdinTarget = target =>
+        target === 0 ||
+        target === "/dev/stdin" ||
+        target === "/proc/self/fd/0";
+
+    const stdinFs = Object.freeze({
+        readFileSync(target) {
+            if (isStdinTarget(target)) return stdin;
+            throw new Error(
+                `ENOENT: no such file or directory, open '${target}'`
+            );
+        },
+        existsSync(target) {
+            return isStdinTarget(target);
+        }
+    });
+
+    const stdinFsPromises = Object.freeze({
+        readFile(target) {
+            if (isStdinTarget(target)) return Promise.resolve(stdin);
+            return Promise.reject(
+                new Error(
+                    `ENOENT: no such file or directory, open '${target}'`
+                )
+            );
+        }
+    });
+
+    globalThis.require = function require(name) {
+        if (name === "fs" || name === "node:fs") return stdinFs;
+        if (name === "fs/promises" || name === "node:fs/promises") {
+            return stdinFsPromises;
+        }
+        throw new Error(
+            `Cannot find module '${name}' in browser runner`
+        );
+    };
+
     async function run() {
         let exitCode = 0;
 
