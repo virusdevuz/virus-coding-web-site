@@ -42,9 +42,11 @@
 ### Education
 
 - [x] 30 courses (10 frontend, 10 backend, 10 fullstack: 3 beginner, 3 intermediate, 4 advanced); fullstack courses include seeded English and Russian translations for course metadata, lessons, quizzes and coding tasks.
+- [x] Every course has an optional complex **Capstone** coding task with deterministic sample tests and English/Russian translations (30 capstone tasks, attached to the final lesson without changing mandatory lesson progression).
+- [x] Translation audit command (`python manage.py audit_translations`) validates English/Russian translation coverage and code-fence parity for courses, modules, lessons, quizzes, questions, answers and coding tasks.
 - [x] 150 lessons with authored content/examples/key points/mistakes.
 - [x] 750 quiz questions, 3000 answer options.
-- [x] 450 coding tasks (Easy/Medium/Hard) with 1350 test cases.
+- [x] 450 lesson coding tasks (Easy/Medium/Hard) + 30 optional course Capstone tasks, with 1440 test cases total.
 - [x] Idempotent `seed_platform`.
 - [x] Progression: theory → quiz (4/5) → coding tasks → lesson/course completion.
 - [x] Collision-safe XP transactions.
@@ -97,7 +99,11 @@
 - [x] Privacy-friendly analytics dashboard: DAU/WAU/MAU, learning funnel, course completion, search totals, PWA conversion and 180-day event retention.
 - [x] Learning review queue and spaced repetition for incorrect quiz answers.
 - [x] Learning UX: per-lesson bookmarks and personal notes on lesson pages, “Saqlangan darslar” panel on the dashboard, and roadmap progress badges (completed / started) for signed-in learners.
+- [x] Teacher dashboard now shows per-approved-course analytics: learners count, completed learners, completion percentage and lesson count.
+- [x] Redis outage resilience: `RedisFallbackCache` keeps cache reads/writes working through a process-local fallback if Redis is temporarily unavailable.
+- [x] Playwright browser E2E smoke suite (`tests/e2e/public.spec.js`) covers home, catalog, course detail, lesson, fullstack roadmap, search, language switching persistence and help/legal/auth pages.
 - [x] CI pipeline includes dependency consistency (`pip check`) and static JavaScript syntax checks alongside Django checks, migration drift checks and the test suite.
+- [x] Admin control panel shows a 2FA setup reminder to administrators who have not enabled two-factor authentication yet.
 - [x] SEO: dynamic `sitemap.xml` and `robots.txt`, canonical URLs, hreflang alternates (`uz`, `en`, `ru`, `x-default`), Open Graph/Twitter metadata, JSON-LD (WebSite, EducationalOrganization, Course, LearningResource, FAQPage), Google Search Console verification, Uzbek SEO copy, and noindex protection for private/admin/chat/API/review pages.
 - [x] Six-month daily activity heatmap on profiles with automatic retention cleanup.
 - [x] Teacher applications: user form with identity documents, skills, experience, subject and motivation; admin “Ustozlikka nomzodlar” review with accept/reject reasons; automatic teacher access on approval; 3-month DB retention and private passport storage.
@@ -136,8 +142,8 @@
 | Lessons | 150 |
 | Quiz questions | 750 |
 | Answer options | 3000 |
-| Coding tasks | 450 |
-| Test cases | 1350 |
+| Coding tasks | 480 |
+| Test cases | 1440 |
 | Games | 15 |
 | Game levels | 45 |
 | Ranks | 13 |
@@ -149,11 +155,11 @@ Seed command is idempotent and does not create fake users or fake statistics.
 
 ## 3. Test and content validation status
 
-Latest aggregate test result: **161 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (55 + 43 + 51 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
+Latest aggregate test result: **165 tests passed, 0 failures, 0 errors** on isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Because repeated environment restarts interrupted monolithic runs, the suite was executed as four grouped runs (57 + 43 + 53 + 12); every test module was covered. Coverage includes auth and branded email/reset links, 3-language UI/content, learning/quiz/coding/game flows, review queue/spaced repetition, browser runner/OnlineCompiler guards, certificates, chat/Q&A/WebSocket, chat mentions/attachments, account deletion and chat mute expiry, teacher applications/classes/gradebook/attendance/templates, report assignment/events/dedup, global search, hreflang, admin/control-panel RBAC and all panel/content forms, admin bulk actions/audit filters, analytics funnel/PWA install events, scheduled maintenance, health/503 behavior, security/CSRF/XSS, real-time presence/WebSocket restart safety, server monitoring, backups (dry-run), announcements, PWA, and public/member/admin page smoke tests.
 
-Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures** for the original seed set. The seed curriculum now contains **30 courses (10 frontend + 10 backend + 10 fullstack), 150 lessons, 150 quizzes, 750 questions, 450 coding tasks and 1350 test cases**. The 10 new fullstack courses (3 beginner, 3 intermediate, 4 advanced) are validated by `FullStackCurriculumTests` for level distribution, lesson/quiz/task payload builders and fullstack roadmap visibility. Every lesson still has exactly 5 quiz questions and 3 coding tasks, each task 3 test cases, and each game 3 levels.
+Content validation: `python manage.py audit_content --execute-solutions` executed every one of the **300 reference solutions against all 900 test cases with 0 failures** for the original seed set. The seed curriculum now contains **30 courses (10 frontend + 10 backend + 10 fullstack), 150 lessons, 150 quizzes, 750 questions, 480 coding tasks and 1440 test cases**. The 10 new fullstack courses (3 beginner, 3 intermediate, 4 advanced) are validated by `FullStackCurriculumTests` for level distribution, lesson/quiz/task payload builders and fullstack roadmap visibility. Each course also has an optional Capstone coding task whose reference solution passes all three sample tests. Every lesson still has exactly 5 quiz questions and 3 mandatory coding tasks, each mandatory task 3 test cases, and each game 3 levels.
 
-Content translation validation: `python manage.py translate_content --language en --language ru` produced **5,769 translated fields per language** across courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements, with **0 missing entries** in a full coverage comparison. All 100 lesson Markdown contents preserved their fenced code blocks (0 fence-count mismatches), and English/Russian pages for the home, course list/detail, lesson, coding challenges, games, help/FAQ, leaderboard, achievements, dashboard and certificates returned HTTP 200 with translated database content.
+Content translation validation: `python manage.py translate_content --language en --language ru` produced **5,769 translated fields per language** across courses, modules, lessons, quizzes, questions, answers, coding tasks, games, FAQs, ranks and achievements, with **0 missing entries** in a full coverage comparison. All 100 lesson Markdown contents preserved their fenced code blocks (0 fence-count mismatches), and English/Russian pages for the home, course list/detail, lesson, coding challenges, games, help/FAQ, leaderboard, achievements, dashboard and certificates returned HTTP 200 with translated database content. The newer `python manage.py audit_translations` audits all **30 courses / 8,370 fields per language** (including the 30 Capstone tasks) and reported **0 missing and 0 code-fence mismatches** for both English and Russian. Playwright Chromium public E2E smoke passed **3/3** against the local server, covering home, catalog, course detail, lesson, fullstack roadmap, search, language switching persistence and help/legal/auth pages.
 
 Final browser QA passed for:
 
@@ -212,7 +218,8 @@ The temporary `smoke_tester`, `qa_admin` and teacher demo accounts and their lea
 - [x] `scripts/check_connections.py` PostgreSQL wire check.
 - [x] Exact seed inventory counts.
 - [x] All 300 reference solutions vs 900 hidden test cases.
-- [x] Full automated suite: 161/161 passed (four grouped runs).
+- [x] Full automated suite: 165/165 passed (four grouped runs).
+- [x] Playwright Chromium E2E public smoke: 3/3 passed.
 - [x] Browser check: homepage, login, dashboard, chat, editor, game page.
 - [x] All 3 languages: shell, auth, dashboard, settings, editor, games, chat.
 - [x] Native language names in the settings form; language POST persists cookie/profile.

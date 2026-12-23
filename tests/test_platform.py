@@ -8,7 +8,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
-from django.test import Client, override_settings
+from django.test import Client, SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -362,6 +362,26 @@ class PrivacyAndSecurityTests(DualDBTestCase):
         self.assertEqual(Notification.objects.filter(recipient_uuid=user.uuid, is_read=False).count(), 0)
 
 
+class RedisFallbackCacheTests(SimpleTestCase):
+    def test_cache_operations_fall_back_to_local_memory_when_redis_fails(self):
+        from unittest.mock import patch
+
+        from django.core.cache.backends.redis import RedisCache
+
+        from apps.core.cache_backend import RedisFallbackCache
+
+        backend = RedisFallbackCache("redis://127.0.0.1:1/0", {"TIMEOUT": 60})
+        with patch.object(RedisCache, "set", side_effect=ConnectionError("redis down")):
+            backend.set("fallback-key", "fallback-value", 60)
+        with patch.object(RedisCache, "get", side_effect=ConnectionError("redis down")):
+            self.assertEqual(backend.get("fallback-key"), "fallback-value")
+            self.assertEqual(backend.get_many(["fallback-key"]), {"fallback-key": "fallback-value"})
+        with patch.object(RedisCache, "delete", side_effect=ConnectionError("redis down")):
+            self.assertTrue(backend.delete("fallback-key"))
+        with patch.object(RedisCache, "get", side_effect=ConnectionError("redis down")):
+            self.assertIsNone(backend.get("fallback-key"))
+
+
 class FullStackCurriculumTests(DualDBTestCase):
     def test_fullstack_course_translations_are_seeded_for_english_and_russian(self):
         from django.core.cache import cache
@@ -431,13 +451,23 @@ class FullStackCurriculumTests(DualDBTestCase):
                 description=meta["description"],
             )
         command._seed_course_translations(course, course_data, module)
+        command._seed_capstone_translations(course, course_data)
         cache.clear()
 
         expected_en = get_localized_lessons(course_data, "en")
         expected_ru = get_localized_lessons(course_data, "ru")
         first_lesson = lessons[0]
+        capstone = CodingTask.objects.get(lesson=lessons[-1], slug="capstone")
+        self.assertFalse(capstone.is_required)
         for code, expected in (("en", expected_en), ("ru", expected_ru)):
             with self.subTest(language=code):
+                self.assertTrue(
+                    TranslationEntry.objects.filter(
+                        language__code=code,
+                        namespace="coding.codingtask",
+                        key=f"{capstone.pk}.title",
+                    ).exists()
+                )
                 localized_course = localize_course(course, code)
                 self.assertEqual(localized_course.title, get_course_translation(course.slug, code)["title"])
                 localized_lesson = localize_lesson(first_lesson, code)
@@ -466,10 +496,42 @@ class FullStackCurriculumTests(DualDBTestCase):
 
         entry_count = TranslationEntry.objects.filter(language__code__in=["en", "ru"]).count()
         command._seed_course_translations(course, course_data, module)
+        command._seed_capstone_translations(course, course_data)
         self.assertEqual(
             TranslationEntry.objects.filter(language__code__in=["en", "ru"]).count(),
             entry_count,
         )
+
+    def test_all_course_capstone_reference_solutions_pass(self):
+        from apps.coding.executor import execute_raw
+        from apps.core.seed_builders import build_capstone_payload
+        from apps.core.seed_curriculum import COURSES
+
+        for course in COURSES:
+            payload = build_capstone_payload(course)
+            self.assertEqual(payload["slug"], "capstone", course.slug)
+            self.assertFalse(payload["is_required"])
+            for test_case in payload["tests"]:
+                if payload["language"] == "sql":
+                    expected, fixture = test_case
+                    result = execute_raw(
+                        "sql", payload["solution_code"], fixture_sql=fixture
+                    )
+                else:
+                    fixture, expected = test_case
+                    result = execute_raw(
+                        payload["language"], payload["solution_code"], stdin_data=fixture
+                    )
+                self.assertEqual(result.exit_code, 0, (course.slug, result.stderr))
+                actual = "\n".join(
+                    line.rstrip()
+                    for line in result.stdout.replace("\r\n", "\n").strip().splitlines()
+                )
+                wanted = "\n".join(
+                    line.rstrip()
+                    for line in str(expected).replace("\r\n", "\n").strip().splitlines()
+                )
+                self.assertEqual(actual, wanted, (course.slug, fixture))
 
     def test_fullstack_curriculum_and_roadmap_levels(self):
         from collections import Counter

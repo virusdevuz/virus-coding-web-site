@@ -6,7 +6,7 @@
 <div class="container" style="max-width:980px;padding:2rem 0 5rem;">
     <div class="breadcrumbs"><a href="{% url 'core:course_detail' course.slug %}">{{ course.title }}</a> {% icon "chevron-right" 12 %} <a href="{% url 'lessons:detail' course.slug lesson.slug %}">{{ lesson.title }}</a> {% icon "chevron-right" 12 %} <span>{% trans "Coding" %}</span></div>
     <div class="flex-between mb-3" style="flex-wrap:wrap;">
-        <div><span class="eyebrow">{% trans "Practice" %}</span><h1 style="font-size:1.9rem;margin:0;">{% trans "Coding vazifalar" %}</h1><p class="text-muted" style="font-size:.8rem;margin:.3rem 0 0;">{{ lesson.title }} · {% trans "3 ta majburiy vazifa" %}</p></div>
+        <div><span class="eyebrow">{% trans "Practice" %}</span><h1 style="font-size:1.9rem;margin:0;">{% trans "Coding vazifalar" %}</h1><p class="text-muted" style="font-size:.8rem;margin:.3rem 0 0;">{{ lesson.title }} · {{ tasks|length }} {% trans "ta vazifa" %}</p></div>
         <div class="lesson-status-strip" style="margin:0;"><span class="lesson-status done">{% icon "check-circle" 13 %} {% trans "Quiz" %}</span><a class="lesson-status" href="{% url 'lessons:detail' course.slug lesson.slug %}">{% icon "book-open" 13 %} {% trans "Nazariya" %}</a></div>
     </div>
     <div class="alert {% if all_passed %}success{% else %}info{% endif %}">
@@ -21,7 +21,7 @@
                 {% if submission.status == 'passed' %}{% icon "check" 20 %}{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %}
             </div>
             <div style="flex:1;min-width:200px;">
-                <div class="flex gap-1" style="align-items:center;"><span class="badge {% if task.difficulty == 'easy' %}green{% elif task.difficulty == 'medium' %}amber{% else %}red{% endif %}">{{ task.get_difficulty_display }}</span><span class="badge">{{ task.get_language_display }}</span><span class="text-muted" style="font-size:.62rem;">+{{ task.xp_reward }} XP</span></div>
+                <div class="flex gap-1" style="align-items:center;"><span class="badge {% if task.difficulty == 'easy' %}green{% elif task.difficulty == 'medium' %}amber{% else %}red{% endif %}">{{ task.get_difficulty_display }}</span><span class="badge">{{ task.get_language_display }}</span>{% if not task.is_required %}<span class="badge purple">Capstone</span>{% endif %}<span class="text-muted" style="font-size:.62rem;">+{{ task.xp_reward }} XP</span></div>
                 <h3 style="font-size:.92rem;margin:.35rem 0 .2rem;">{{ task.title }}</h3>
                 <p style="font-size:.7rem;color:var(--muted);margin:0;">{{ task.test_count }} {% trans "test case" %} · {% trans "server tomonida tekshiriladi" %}</p>
             </div>

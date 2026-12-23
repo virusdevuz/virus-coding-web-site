@@ -88,7 +88,7 @@
                     <div class="lesson-status-strip" style="display:grid;">
                         <span class="lesson-status {% if progress.theory_completed %}done{% endif %}">{% if progress.theory_completed %}{% icon "check-circle" 14 %}{% else %}{% icon "circle" 14 %}{% endif %} {% trans "Nazariya" %}</span>
                         <span class="lesson-status {% if progress.quiz_passed %}done{% endif %}">{% if progress.quiz_passed %}{% icon "check-circle" 14 %}{% else %}{% icon "circle" 14 %}{% endif %} {% trans "5 savolli test" %}</span>
-                        <span class="lesson-status {% if progress.coding_completed %}done{% endif %}">{% if progress.coding_completed %}{% icon "check-circle" 14 %}{% else %}{% icon "circle" 14 %}{% endif %} 3 {% trans "coding vazifa" %}</span>
+                        <span class="lesson-status {% if progress.coding_completed %}done{% endif %}">{% if progress.coding_completed %}{% icon "check-circle" 14 %}{% else %}{% icon "circle" 14 %}{% endif %} {{ tasks|length }} {% trans "coding vazifa" %}</span>
                     </div>
                     {% if progress and progress.is_complete %}
                     <div class="alert success" style="font-size:.72rem;">{% icon "trophy" 17 %} <div><strong>{% trans "Dars yakunlandi" %}</strong><br>+{{ lesson.xp_reward }} XP</div></div>

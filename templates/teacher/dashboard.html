@@ -23,6 +23,14 @@
                 <span class="badge {% if submission.status == 'approved' %}green{% elif submission.status == 'pending' %}amber{% else %}red{% endif %}">{{ submission.get_status_display }}</span>
             </div>
             <p style="font-size:.78rem;color:var(--muted);">{{ submission.goal|truncatechars:220 }}</p>
+            {% if submission.course %}
+            <div class="lesson-status-strip" style="margin:.55rem 0;">
+                <span class="lesson-status">{% icon "users" 13 %} {{ submission.course_analytics.learners }} {% trans "o‘quvchi" %}</span>
+                <span class="lesson-status">{% icon "check-circle" 13 %} {{ submission.course_analytics.completed }} {% trans "yakunlagan" %}</span>
+                <span class="lesson-status">{% icon "bar-chart" 13 %} {{ submission.course_analytics.completion }}%</span>
+                <span class="lesson-status">{% icon "book-open" 13 %} {{ submission.course_analytics.lessons }} {% trans "dars" %}</span>
+            </div>
+            {% endif %}
             {% if submission.admin_note %}<div class="alert warning" style="font-size:.74rem;">{% icon "info" 15 %}<div><strong>{% trans "Admin izohi" %}:</strong> {{ submission.admin_note }}</div></div>{% endif %}
             <div class="flex gap-1" style="flex-wrap:wrap;">
                 {% if submission.status != 'approved' %}<a href="{% url 'teacher:course_edit' submission.pk %}" class="btn btn-ghost btn-sm">{% icon "edit" 14 %} {% trans "Tahrirlash" %}</a>{% endif %}

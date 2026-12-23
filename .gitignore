@@ -39,3 +39,6 @@ google*.txt
 client_secret*.json
 *.pem
 *.key
+test-results/
+playwright-report/
+blob-report/

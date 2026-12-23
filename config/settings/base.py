@@ -285,7 +285,7 @@ REDIS_URL = env("REDIS_URL", "redis://127.0.0.1:6379/0")
 PRESENCE_BACKEND = env("PRESENCE_BACKEND", "auto")
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "BACKEND": "apps.core.cache_backend.RedisFallbackCache",
         "LOCATION": REDIS_URL,
         "TIMEOUT": 300,
         "KEY_PREFIX": "virus_coding",

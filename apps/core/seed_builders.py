@@ -688,6 +688,156 @@ def _sql_task_payload(lesson, course, lesson_index: int, lang: str = "uz") -> li
     return tasks
 
 
+def build_capstone_payload(course, lang: str = "uz") -> dict:
+    """Build one complex, optional course-level capstone coding task."""
+    if course.language == "sql":
+        sql_seed = (course.order or 1) * 13 + 101
+        threshold = 90 + (sql_seed % 30)
+        fixtures = [_sql_fixture(sql_seed, variant + 3) for variant in range(3)]
+        query = (
+            "SELECT track, COUNT(*) AS total_learners, SUM(xp) AS total_xp "
+            "FROM learners "
+            f"WHERE xp >= {threshold} "
+            "GROUP BY track ORDER BY total_xp DESC, track;"
+        )
+        tests = [(_sql_expected(fixture, query), fixture) for fixture in fixtures]
+        if lang == "en":
+            title = f"Capstone — {course.title}: SQL analytics report"
+            description = (
+                f"**Final capstone task for the “{course.title}” course.**\n\n"
+                "The tables `learners(id, username, xp, track)` and `projects(id, learner_id, title, score)` are available. "
+                f"For learners with XP greater than or equal to `{threshold}`, group by track, "
+                "show the number of learners and total XP per track, and sort by total XP descending, then by track name.\n\n"
+                "Write a single `SELECT` query only."
+            )
+            hints = ["Use GROUP BY track.", f"Filter rows with WHERE xp >= {threshold}."]
+        elif lang == "ru":
+            title = f"Capstone — {course.title}: аналитический SQL-отчёт"
+            description = (
+                f"**Итоговое capstone-задание курса «{course.title}».**\n\n"
+                "Доступны таблицы `learners(id, username, xp, track)` и `projects(id, learner_id, title, score)`. "
+                f"Для learner'ов с XP больше или равно `{threshold}` сгруппируйте по track, "
+                "выведите количество learner'ов и сумму XP по каждому track, отсортируйте по сумме XP по убыванию, затем по названию track.\n\n"
+                "Напишите только один запрос `SELECT`."
+            )
+            hints = ["Используйте GROUP BY track.", f"Фильтруйте строки через WHERE xp >= {threshold}."]
+        else:
+            title = f"Capstone — {course.title}: SQL analitik hisobot"
+            description = (
+                f"**{course.title} kursi uchun yakuniy capstone vazifasi.**\n\n"
+                "`learners(id, username, xp, track)` va `projects(id, learner_id, title, score)` jadvallari mavjud. "
+                f"XP qiymati `{threshold}` dan katta yoki unga teng learnerlarni track bo‘yicha guruhlab, "
+                "har bir track uchun learnerlar soni va XP yig‘indisini chiqaring; XP yig‘indisi kamayish tartibida, teng bo‘lsa track nomi bo‘yicha tartiblang.\n\n"
+                "Faqat bitta `SELECT` so‘rovini yozing."
+            )
+            hints = ["GROUP BY track ishlatiladi.", f"WHERE xp >= {threshold} sharti bilan filtrlang."]
+        return {
+            "slug": "capstone",
+            "title": title[:220],
+            "description": description,
+            "difficulty": "hard",
+            "starter_code": "-- Faqat SELECT so‘rovi\nSELECT ...;\n",
+            "solution_code": query,
+            "hints": hints,
+            "xp_reward": 300,
+            "tests": tests,
+            "language": "sql",
+            "fixture_sql": fixtures[0],
+            "order": 4,
+            "is_required": False,
+        }
+
+    seed = (course.order or 1) * 3 + len(course.title)
+    threshold = 10 + (seed % 7) * 5
+    input_fixtures = [
+        "5\n3 12 25 -4 18\n",
+        "9\n10 11 14 19 23 2 30 -7 45\n",
+        "3\n5 8 13\n",
+    ]
+
+    def expected_for(text: str) -> str:
+        values = [int(token) for token in text.split()]
+        count = values[0] if values else 0
+        selected = [value for value in values[1 : count + 1] if value >= threshold]
+        return f"{len(selected)} {sum(selected)}"
+
+    tests = [(text, expected_for(text)) for text in input_fixtures]
+    if course.language == "javascript":
+        solution_code = (
+            "const fs = require('fs');\n"
+            "const data = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).filter(Boolean).map(Number);\n"
+            "const n = data.length ? data[0] : 0;\n"
+            f"const selected = data.slice(1, n + 1).filter((value) => value >= {threshold});\n"
+            "console.log(selected.length + ' ' + selected.reduce((sum, value) => sum + value, 0));\n"
+        )
+        starter_code = (
+            "const fs = require('fs');\n"
+            "const data = fs.readFileSync(0, 'utf8').trim().split(/\\s+/).filter(Boolean).map(Number);\n"
+            "// TODO: capstone hisobotini chiqaring\nconsole.log('0 0');\n"
+        )
+        language = "javascript"
+    else:
+        solution_code = (
+            "import sys\n\n"
+            "data = [int(token) for token in sys.stdin.read().split()]\n"
+            "n = data[0] if data else 0\n"
+            f"selected = [value for value in data[1:n + 1] if value >= {threshold}]\n"
+            "print(len(selected), sum(selected))\n"
+        )
+        starter_code = (
+            "import sys\n\n"
+            "data = [int(token) for token in sys.stdin.read().split()]\n"
+            "# TODO: capstone hisobotini chiqaring\nprint('0 0')\n"
+        )
+        language = "python"
+
+    if lang == "en":
+        title = f"Capstone — {course.title}: final data report"
+        description = (
+            f"**Final practical capstone task for the “{course.title}” course.**\n\n"
+            "The input contains an integer `n`, followed by `n` integers. "
+            f"Find all values greater than or equal to `{threshold}`, then print their count and sum "
+            "as `count sum` on one line.\n\n"
+            "**Input:** `n` and `n` integers  \n**Output:** `count sum`"
+        )
+        hints = ["Read all input tokens first.", f"Select values greater than or equal to {threshold}."]
+    elif lang == "ru":
+        title = f"Capstone — {course.title}: итоговый отчёт по данным"
+        description = (
+            f"**Итоговое практическое capstone-задание курса «{course.title}».**\n\n"
+            "На вход подаётся целое число `n`, затем `n` целых чисел. "
+            f"Найдите все значения больше или равные `{threshold}`, затем выведите их количество и сумму "
+            "в формате `count sum` в одной строке.\n\n"
+            "**Вход:** `n` и `n` целых чисел  \n**Выход:** `count sum`"
+        )
+        hints = ["Сначала прочитайте все входные токены.", f"Отберите значения больше или равные {threshold}."]
+    else:
+        title = f"Capstone — {course.title}: yakuniy ma’lumot hisoboti"
+        description = (
+            f"**{course.title} kursi uchun yakuniy amaliy capstone vazifasi.**\n\n"
+            "Kiritishda avval butun son `n`, so‘ngra `n` ta butun son beriladi. "
+            f"Qiymati `{threshold}` dan katta yoki unga teng bo‘lgan sonlar sonini va ularning yig‘indisini topib, "
+            "bitta qatorda `son yig‘indi` ko‘rinishida chiqaring.\n\n"
+            "**Kirish:** `n` va `n` ta butun son  \n**Chiqish:** `son yig‘indi`"
+        )
+        hints = ["Avval barcha sonlarni o‘qib oling.", f"Faqat {threshold} dan katta yoki teng qiymatlarni tanlang."]
+
+    return {
+        "slug": "capstone",
+        "title": title[:220],
+        "description": description,
+        "difficulty": "hard",
+        "starter_code": starter_code,
+        "solution_code": solution_code,
+        "hints": hints,
+        "xp_reward": 300,
+        "tests": tests,
+        "language": language,
+        "order": 4,
+        "is_required": False,
+    }
+
+
 def build_task_payloads(course, lesson, lesson_index: int, lang: str = "uz") -> list[dict]:
     if course.language == "sql":
         return _sql_task_payload(lesson, course, lesson_index, lang)

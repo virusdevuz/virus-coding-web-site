@@ -147,6 +147,7 @@ Idempotent seed:
 - 5 lessons per course (150)
 - 5 questions per lesson (750)
 - 3 coding tasks per lesson (450) + 3 tests each (1350 test cases)
+- 1 optional Capstone coding task per course (30) + 3 tests each (90 test cases)
 - 15 games / 45 levels
 - 13 ranks / 15 achievements / 3 languages
 - FAQs, chat rooms, site settings

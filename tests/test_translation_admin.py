@@ -279,6 +279,48 @@ class TranslationAdminTests(DualDBTestCase):
             ).exists()
         )
 
+    def test_translation_audit_command_reports_missing_and_passes_when_complete(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        editor_base = reverse("control_panel:translation_editor", args=[self.course.pk])
+        for code in ("en", "ru"):
+            response = self.client.post(
+                editor_base + f"?lang={code}",
+                {
+                    "language": code,
+                    "course_title": f"{code} course",
+                    "course_subtitle": f"{code} subtitle",
+                    "course_description": f"{code} description",
+                    f"module_{self.module.pk}_title": f"{code} module",
+                    f"lesson_{self.lesson.pk}_title": f"{code} lesson",
+                    f"lesson_{self.lesson.pk}_summary": f"{code} summary",
+                    f"lesson_{self.lesson.pk}_content": f"{code} content",
+                    f"lesson_{self.lesson.pk}_objectives_0": f"{code} objective",
+                    f"lesson_{self.lesson.pk}_key_points_0": f"{code} key point",
+                    f"lesson_{self.lesson.pk}_common_mistakes_0": f"{code} mistake",
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+
+        output = StringIO()
+        call_command("audit_translations", stdout=output)
+        self.assertIn("missing=0", output.getvalue())
+        self.assertIn("fence_mismatches=0", output.getvalue())
+
+        TranslationEntry.objects.filter(
+            language__code="en",
+            namespace="lessons.lesson",
+            key=f"{self.lesson.pk}.title",
+        ).delete()
+        with self.assertRaises(CommandError):
+            call_command("audit_translations", stdout=StringIO())
+        output = StringIO()
+        call_command("audit_translations", "--allow-missing", stdout=output)
+        self.assertIn("missing=1", output.getvalue())
+
     def test_student_cannot_open_translation_editor(self):
         student = make_user(role="student")
         client = Client()
@@ -362,6 +404,54 @@ class TeacherCourseLanguageTests(DualDBTestCase):
         submission.refresh_from_db()
         self.assertEqual(submission.language_code, "ru")
         self.assertEqual(submission.title, "Russian authored teacher course")
+
+    def test_teacher_dashboard_shows_course_analytics(self):
+        from django.utils import timezone
+
+        from apps.courses.models import Course
+        from apps.lessons.models import Enrollment
+
+        self.client.force_login(self.teacher)
+        course = Course.objects.create(
+            slug="teacher-analytics-course",
+            title="Teacher Analytics Course",
+            subtitle="Analytics subtitle",
+            description="Analytics description",
+            category="frontend",
+            level="beginner",
+        )
+        make_lesson(course, title="Analytics Lesson")
+        CourseSubmission.objects.create(
+            teacher_uuid=self.teacher.uuid,
+            teacher_username=self.teacher.username,
+            title=course.title,
+            goal="Course goal for analytics.",
+            total_hours=2,
+            category="frontend",
+            level="beginner",
+            language_code="uz",
+            payload={"topics": []},
+            status=CourseSubmission.Status.APPROVED,
+            course=course,
+        )
+        learner_a = make_user(username="analytics_learner_a")
+        learner_b = make_user(username="analytics_learner_b")
+        Enrollment.objects.create(
+            user_uuid=learner_a.uuid,
+            course=course,
+            is_completed=True,
+            completed_at=timezone.now(),
+        )
+        Enrollment.objects.create(user_uuid=learner_b.uuid, course=course, is_completed=False)
+
+        response = self.client.get(reverse("teacher:dashboard"))
+        self.assertEqual(response.status_code, 200)
+        submission = response.context["submissions"][0]
+        self.assertEqual(submission.course_analytics["learners"], 2)
+        self.assertEqual(submission.course_analytics["completed"], 1)
+        self.assertEqual(submission.course_analytics["completion"], 50)
+        self.assertEqual(submission.course_analytics["lessons"], 1)
+        self.assertContains(response, "50%")
 
     def test_admin_review_and_approval_preserve_selected_language(self):
         submission = create_submission(

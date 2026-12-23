@@ -48,8 +48,53 @@ def _empty_payload() -> str:
 def dashboard(request):
     if not request.user.is_teacher:
         raise Http404
-    submissions = CourseSubmission.objects.filter(teacher_uuid=request.user.uuid)
-    return render(request, "teacher/dashboard.html", {"submissions": submissions})
+    submissions = list(
+        CourseSubmission.objects.filter(teacher_uuid=request.user.uuid)
+        .select_related("course")
+        .order_by("status", "-created_at")
+    )
+    course_ids = [submission.course_id for submission in submissions if submission.course_id]
+    analytics_by_course = {}
+    if course_ids:
+        from django.db.models import Count, Q
+
+        from apps.lessons.models import Enrollment, Lesson
+
+        lesson_counts = {
+            row["course_id"]: row["total"]
+            for row in Lesson.objects.filter(course_id__in=course_ids, is_published=True)
+            .values("course_id")
+            .annotate(total=Count("id"))
+        }
+        enrollment_stats = {
+            row["course_id"]: row
+            for row in Enrollment.objects.filter(course_id__in=course_ids)
+            .values("course_id")
+            .annotate(
+                total=Count("id"),
+                completed=Count("id", filter=Q(is_completed=True)),
+            )
+        }
+        for course_id in course_ids:
+            stats = enrollment_stats.get(course_id, {"total": 0, "completed": 0})
+            learners = stats["total"] or 0
+            completed = stats["completed"] or 0
+            analytics_by_course[course_id] = {
+                "learners": learners,
+                "completed": completed,
+                "completion": round(completed * 100 / learners) if learners else 0,
+                "lessons": lesson_counts.get(course_id, 0),
+            }
+    for submission in submissions:
+        submission.course_analytics = analytics_by_course.get(
+            submission.course_id,
+            {"learners": 0, "completed": 0, "completion": 0, "lessons": 0},
+        )
+    return render(
+        request,
+        "teacher/dashboard.html",
+        {"submissions": submissions, "course_analytics": analytics_by_course},
+    )
 
 
 @login_required

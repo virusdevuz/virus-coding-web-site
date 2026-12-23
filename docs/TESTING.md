@@ -13,7 +13,17 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest aggregate result: **161 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (55 + 43 + 51 + 12); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest aggregate result: **165 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (57 + 43 + 53 + 12); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+
+Playwright Chromium E2E smoke (against a local server):
+
+```powershell
+npm install
+npx playwright install chromium
+npm run test:e2e
+```
+
+Latest local result: **3/3 E2E tests passed** (public home, catalog, course detail, lesson, fullstack roadmap, search, language switching persistence across reloads/pages and help/legal/auth pages).
 
 ```powershell
 python manage.py test tests.test_improvements tests.test_page_smoke tests.test_i18n tests.test_platform --keepdb -v 1
@@ -97,6 +107,8 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 - English/Russian navigation & fallback
 - responsive/a11y CSS contract
 - fullstack curriculum: 10 courses with 3 beginner, 3 intermediate and 4 advanced; 5 lessons each; quiz/task payload builders; roadmap groups all levels and shows completed/started progress for signed-in learners
+- 30 optional course Capstone coding tasks: all reference solutions pass their sample tests
+- Redis fallback cache works when Redis operations raise connection errors
 - certificate verification and Telegram/LinkedIn/WhatsApp share links
 - fullstack English/Russian translations: all 50 lessons localized, quiz answer alignment, coding task translations and idempotent translation seeding
 - chat permission rules, minor safety, XSS escaping, IDOR-ish private room access
@@ -131,6 +143,8 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 
 - admin-only course translation list and editor render
 - Uzbek, Russian and English admin tabs list every course with source/missing/partial/complete status, show the admin-translated course name when available, and display per-language translation completeness summary badges
+- `audit_translations` management command validates 8,370 field translations per language with 0 missing and 0 code-fence mismatches across all 30 courses
+- teacher dashboard course analytics (learners, completed, completion %, lesson count)
 - saves course, module, lesson and nested translations to `TranslationEntry` and legacy `CourseTranslation`/`LessonTranslation`, including Uzbek/Russian translations of English-authored courses
 - source-language editor is read-only and never saves duplicate source translations
 - teacher course create/edit requires and persists the chosen language; admin review/approval preserves it on the published course
@@ -168,7 +182,8 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 
 ## 5. Manual content-translation checks
 
-- `python manage.py translate_content --language en --language ru` reports 5,769 translated fields per language with no missing groups.
+- `python manage.py audit_translations` audits all 30 courses and reports **8,370 fields per language with 0 missing and 0 code-fence mismatches** for English and Russian.
+- `python manage.py translate_content --language en --language ru` reports 5,769 translated fields per language with no missing groups for the original seed set.
 - Course list/detail, lesson, quiz, coding challenge, game, FAQ, leaderboard and dashboard pages render English/Russian `TranslationEntry` content (verified against the live server and Django test client).
 - Verification, password-reset and security-alert email templates render in the selected language when rendered under `translation.override`.
 - Lesson Markdown fenced code blocks are unchanged after translation (0 fence-count mismatches across 100 lessons).

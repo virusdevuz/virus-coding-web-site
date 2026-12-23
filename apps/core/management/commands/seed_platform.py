@@ -14,7 +14,12 @@ from apps.chat.models import Message
 from apps.chat.services import ensure_global_rooms
 from apps.coding.models import CodingTask, TestCase
 from apps.core.models import FAQ, SiteSettings
-from apps.core.seed_builders import build_quiz_payload, build_task_payloads, render_lesson_markdown
+from apps.core.seed_builders import (
+    build_capstone_payload,
+    build_quiz_payload,
+    build_task_payloads,
+    render_lesson_markdown,
+)
 from apps.core.seed_curriculum import COURSES
 from apps.core.seed_fullstack_i18n import (
     MODULE_DESCRIPTIONS,
@@ -279,7 +284,62 @@ class Command(BaseCommand):
                     self._seed_quiz(lesson, lesson_data, siblings)
                     self._seed_tasks(course, course_data, lesson, lesson_data, lesson_index)
                 self._seed_course_translations(course, course_data, module)
+                self._seed_capstone_translations(course, course_data)
             self.stdout.write(f"  Kurs tayyor: {course.title}")
+
+    def _seed_capstone_translations(self, course, course_data):
+        capstone_task = CodingTask.objects.filter(
+            lesson__course=course, slug="capstone"
+        ).first()
+        if capstone_task is None:
+            return
+        language_defaults = {
+            "en": ("English", "English"),
+            "ru": ("Русский", "Russian"),
+        }
+        entries = []
+        for code in ("en", "ru"):
+            native_name, english_name = language_defaults[code]
+            language, _ = Language.objects.get_or_create(
+                code=code,
+                defaults={
+                    "native_name": native_name,
+                    "english_name": english_name,
+                    "is_active": True,
+                },
+            )
+            payload = build_capstone_payload(course_data, lang=code)
+            entries.extend(
+                [
+                    TranslationEntry(
+                        language=language,
+                        namespace="coding.codingtask",
+                        key=f"{capstone_task.pk}.title",
+                        value=payload["title"][:220],
+                        is_published=True,
+                    ),
+                    TranslationEntry(
+                        language=language,
+                        namespace="coding.codingtask",
+                        key=f"{capstone_task.pk}.description",
+                        value=payload["description"],
+                        is_published=True,
+                    ),
+                ]
+            )
+            for hint_index, hint in enumerate(payload["hints"]):
+                entries.append(
+                    TranslationEntry(
+                        language=language,
+                        namespace="coding.codingtask",
+                        key=f"{capstone_task.pk}.hints.{hint_index}",
+                        value=hint,
+                        is_published=True,
+                    )
+                )
+        TranslationEntry.objects.bulk_create(
+            entries, ignore_conflicts=True, batch_size=200
+        )
 
     def _seed_course_translations(self, course, course_data, module):
         if not any(get_course_translation(course_data.slug, code) for code in ("en", "ru")):
@@ -546,6 +606,8 @@ class Command(BaseCommand):
 
     def _seed_tasks(self, course, course_data, lesson, lesson_data, lesson_index):
         payloads = build_task_payloads(course_data, lesson_data, lesson_index)
+        if lesson_index == len(course_data.lessons):
+            payloads.append(build_capstone_payload(course_data, lang="uz"))
         existing = {
             task.slug: task for task in CodingTask.objects.filter(lesson=lesson)
         }
@@ -564,8 +626,11 @@ class Command(BaseCommand):
                 solution_code=payload["solution_code"],
                 hints=payload["hints"],
                 xp_reward=payload["xp_reward"],
-                order={"easy": 1, "medium": 2, "hard": 3}[payload["difficulty"]],
-                is_required=True,
+                order=payload.get(
+                    "order",
+                    {"easy": 1, "medium": 2, "hard": 3}[payload["difficulty"]],
+                ),
+                is_required=payload.get("is_required", True),
                 is_published=True,
                 time_limit_seconds=5,
                 memory_limit_mb=128,

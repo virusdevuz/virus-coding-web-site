@@ -17,7 +17,7 @@
 <section class="section-tight">
     <div class="container">
         <form method="get" action="{% url 'core:courses' %}" class="glass-panel" style="padding:1rem;margin-bottom:1.5rem;"
-              hx-get="{% url 'core:courses' %}" hx-target="#course-grid" hx-select="#course-grid" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change from:select, keyup changed delay:450ms from:input[name=q]">
+              hx-get="{% url 'core:courses' %}" hx-target="#course-grid" hx-select="#course-grid" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, keyup changed delay:450ms from:input[name=q]">
             <div class="flex gap-1" style="flex-wrap:wrap;align-items:center;">
                 <div class="search-inline" style="max-width:360px;margin:0;flex:1;">
                     {% icon "search" 16 %}

@@ -32,6 +32,12 @@
                     </select>
                 </div>
             </div>
+            {% if not request.user.two_factor_enabled %}
+            <div class="alert warning" style="margin-bottom:1rem;">
+                {% icon "shield" 17 %}
+                <div>{% trans "Admin panel xavfsizligi uchun ikki bosqichli autentifikatsiyani yoqing." %} <a href="{% url 'accounts:two_factor_setup' %}" style="color:var(--cyan);">{% trans "2FA sozlash" %}</a></div>
+            </div>
+            {% endif %}
             {% block panel_content %}{% endblock %}
         </div>
     </div>
