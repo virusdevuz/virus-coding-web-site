@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from apps.accounts.services import RateLimitError, check_login_rate_limit, register_failed_login
 from apps.certificates.models import Certificate
-from apps.certificates.services import issue_certificate
+from apps.certificates.services import build_certificate_pdf, issue_certificate
 from apps.chat.models import ChatRoom, Message
 from apps.chat.services import ChatError, ensure_global_rooms, get_or_create_private_room, send_message, send_message_request, respond_message_request
 from apps.coding.models import CodingTask
@@ -269,6 +269,26 @@ class CertificateAndAdminTests(DualDBTestCase):
         response = self.client.get(reverse("certificates:verify", args=[uuid.uuid4()]))
         self.assertEqual(response.status_code, 404)
         self.assertContains(response, "topilmadi", status_code=404)
+
+    def test_certificate_uses_holder_name_issue_date_and_unicode_fonts(self):
+        user = make_user(
+            username="cert_holder",
+            first_name="Abdurrahmon",
+            last_name="Majidov Akmalovich",
+        )
+        course = make_course(slug="certificate-holder-course", title="Certificate Holder Course")
+        Enrollment.objects.create(user_uuid=user.uuid, course=course, is_completed=True)
+        media_root = tempfile.mkdtemp()
+        with self.settings(MEDIA_ROOT=media_root):
+            certificate = issue_certificate(user, course)
+            self.assertIsNotNone(certificate)
+            self.assertEqual(certificate.username, "Abdurrahmon Majidov Akmalovich")
+            self.assertIsNotNone(certificate.issued_at)
+            with certificate.pdf_file.open("rb") as pdf_file:
+                self.assertEqual(pdf_file.read(5), b"%PDF-")
+            pdf = build_certificate_pdf(certificate, "Абдурахмон Мажидов", "Основы Python")
+            self.assertTrue(pdf.startswith(b"%PDF-"))
+            self.assertGreater(len(pdf), 100_000)
 
     def test_control_panel_permissions_are_server_side(self):
         student = make_user(username="student_panel", role="student")

@@ -13,7 +13,7 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest aggregate result: **165 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (57 + 43 + 53 + 12); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest aggregate result: **166 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (57 + 43 + 53 + 12), followed by a separate re-run of `CertificateAndAdminTests` after the certificate redesign (3/3 passed, including holder display name, issue date and Unicode font checks); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
 
 Playwright Chromium E2E smoke (against a local server):
 
