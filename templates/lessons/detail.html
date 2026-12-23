@@ -52,6 +52,12 @@
                 <div class="lesson-actions">
                     <a href="{% url 'core:course_detail' course.slug %}" class="btn btn-ghost btn-sm">{% icon "arrow-left" 15 %} {% trans "Kursga qaytish" %}</a>
                     {% if request.user.is_authenticated %}
+                        <form method="post" action="{% url 'lessons:toggle_bookmark' course.slug lesson.slug %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-ghost btn-sm">{% icon "star" 14 %} {% if progress.is_bookmarked %}{% trans "Saqlangan" %}{% else %}{% trans "Saqlash" %}{% endif %}</button>
+                        </form>
+                    {% endif %}
+                    {% if request.user.is_authenticated %}
                         {% if not progress.theory_completed %}
                         <form method="post" action="{% url 'lessons:complete_theory' course.slug lesson.slug %}">
                             {% csrf_token %}
@@ -98,6 +104,18 @@
                     {% endif %}
                     {% if quiz_attempt %}
                     <div class="small-meta mt-2">{% trans "Oxirgi test" %}: <strong>{{ quiz_attempt.score }}/{{ quiz_attempt.total_questions }}</strong> {% if quiz_attempt.passed %}<span class="text-success">✓</span>{% endif %}</div>
+                    {% endif %}
+                </div>
+                <div class="glass-card mt-2" style="padding:1rem;">
+                    <h3 style="font-size:.85rem;">{% trans "Shaxsiy eslatma" %}</h3>
+                    {% if request.user.is_authenticated %}
+                    <form method="post" action="{% url 'lessons:save_note' course.slug lesson.slug %}">
+                        {% csrf_token %}
+                        <textarea name="note" class="glass-input" rows="4" maxlength="4000" placeholder="{% trans 'Bu dars bo‘yicha eslatma yozing…' %}">{{ progress.note }}</textarea>
+                        <button type="submit" class="btn btn-ghost btn-sm mt-1">{% icon "check" 14 %} {% trans "Eslatmani saqlash" %}</button>
+                    </form>
+                    {% else %}
+                    <p class="small-meta" style="margin:.4rem 0 0;">{% trans "Eslatma saqlash uchun tizimga kiring." %}</p>
                     {% endif %}
                 </div>
                 <div class="glass-card mt-2" style="padding:1rem;">

@@ -54,6 +54,20 @@ def mark_theory_complete(user_uuid, lesson: Lesson):
     return progress
 
 
+def toggle_lesson_bookmark(user_uuid, lesson: Lesson) -> UserProgress:
+    progress = get_or_create_progress(user_uuid, lesson)
+    progress.is_bookmarked = not progress.is_bookmarked
+    progress.save(update_fields=["is_bookmarked", "updated_at"])
+    return progress
+
+
+def save_lesson_note(user_uuid, lesson: Lesson, note: str) -> UserProgress:
+    progress = get_or_create_progress(user_uuid, lesson)
+    progress.note = (note or "").strip()[:4000]
+    progress.save(update_fields=["note", "updated_at"])
+    return progress
+
+
 def all_coding_tasks_passed(user_uuid, lesson: Lesson) -> bool:
     from apps.coding.models import CodeSubmission, CodingTask
 

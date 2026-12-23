@@ -168,6 +168,49 @@ class QuizAndProgressionTests(DualDBTestCase):
         xp = UserXP.objects.get(user_uuid=user.uuid)
         self.assertEqual(xp.total_xp, 75 + 20 + 500)
 
+    def test_lesson_bookmark_and_note_persist_on_dashboard(self):
+        user = make_user(username="bookmark_user")
+        course = make_course(title="Bookmark Course")
+        lesson = make_lesson(course, title="Bookmark Lesson")
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse("lessons:toggle_bookmark", args=[course.slug, lesson.slug])
+        )
+        self.assertEqual(response.status_code, 302)
+        progress = UserProgress.objects.get(user_uuid=user.uuid, lesson=lesson)
+        self.assertTrue(progress.is_bookmarked)
+
+        response = self.client.post(
+            reverse("lessons:save_note", args=[course.slug, lesson.slug]),
+            {"note": "Muhim eslatma"},
+        )
+        self.assertEqual(response.status_code, 302)
+        progress.refresh_from_db()
+        self.assertEqual(progress.note, "Muhim eslatma")
+
+        detail = self.client.get(reverse("lessons:detail", args=[course.slug, lesson.slug]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertContains(detail, "Muhim eslatma")
+        self.assertContains(detail, "Saqlangan")
+
+        dashboard = self.client.get(reverse("dashboard:home"))
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertContains(dashboard, "Saqlangan darslar")
+        self.assertEqual(
+            [row.lesson_id for row in dashboard.context["bookmarked_lessons"]],
+            [lesson.pk],
+        )
+
+        response = self.client.post(
+            reverse("lessons:toggle_bookmark", args=[course.slug, lesson.slug])
+        )
+        self.assertEqual(response.status_code, 302)
+        progress.refresh_from_db()
+        self.assertFalse(progress.is_bookmarked)
+        dashboard = self.client.get(reverse("dashboard:home"))
+        self.assertEqual(list(dashboard.context["bookmarked_lessons"]), [])
+
     def test_xp_transaction_is_idempotent(self):
         user = make_user(username="xp_user")
         rank1 = Rank.objects.create(slug="r1", name="Rank 1", min_xp=0, order=1)

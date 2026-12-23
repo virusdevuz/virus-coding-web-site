@@ -22,6 +22,8 @@ from .services import (
     get_or_create_progress,
     is_lesson_unlocked,
     mark_theory_complete,
+    save_lesson_note,
+    toggle_lesson_bookmark,
 )
 
 
@@ -107,6 +109,33 @@ def complete_theory(request, course_slug: str, lesson_slug: str):
         messages.success(request, _("Nazariya yakunlandi. Endi 5 savolli testni yeching."))
         return redirect("quizzes:take", course_slug=lesson.course.slug, lesson_slug=lesson.slug)
     messages.success(request, _("Nazariya yakunlandi."))
+    return redirect("lessons:detail", course_slug=lesson.course.slug, lesson_slug=lesson.slug)
+
+
+@login_required
+@require_POST
+def toggle_bookmark(request, course_slug: str, lesson_slug: str):
+    lesson = _get_lesson(course_slug, lesson_slug)
+    progress = toggle_lesson_bookmark(request.user.uuid, lesson)
+    from apps.dashboard.cache import invalidate_dashboard_cache
+
+    invalidate_dashboard_cache(request.user.uuid)
+    if progress.is_bookmarked:
+        messages.success(request, _("Dars saqlanganlarga qo‘shildi."))
+    else:
+        messages.info(request, _("Dars saqlanganlardan olib tashlandi."))
+    return redirect("lessons:detail", course_slug=lesson.course.slug, lesson_slug=lesson.slug)
+
+
+@login_required
+@require_POST
+def save_note(request, course_slug: str, lesson_slug: str):
+    lesson = _get_lesson(course_slug, lesson_slug)
+    save_lesson_note(request.user.uuid, lesson, request.POST.get("note", ""))
+    from apps.dashboard.cache import invalidate_dashboard_cache
+
+    invalidate_dashboard_cache(request.user.uuid)
+    messages.success(request, _("Eslatma saqlandi."))
     return redirect("lessons:detail", course_slug=lesson.course.slug, lesson_slug=lesson.slug)
 
 

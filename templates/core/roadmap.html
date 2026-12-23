@@ -37,6 +37,7 @@
                     <a href="{% url 'core:course_detail' course.slug %}" class="roadmap-course">
                         <span class="num">{{ forloop.counter }}</span>
                         <span style="min-width:0;"><strong>{{ course.title }}</strong><small>{{ course.get_category_display }} · {{ course.total_lessons }} {% trans "dars" %} · {{ course.duration_minutes|minutes }}</small></span>
+                        {% if course.is_completed_by_user %}<span class="badge green" style="font-size:.55rem;">{% icon "check" 11 %} {% trans "Yakunlangan" %}</span>{% elif course.is_started_by_user %}<span class="badge cyan" style="font-size:.55rem;">{% trans "Boshlangan" %}</span>{% endif %}
                         {% icon "arrow-up-right" 14 %}
                     </a>
                     {% endfor %}

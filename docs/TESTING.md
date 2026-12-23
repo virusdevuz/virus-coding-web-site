@@ -13,7 +13,7 @@ Connection pooling is disabled when the process command includes `test`. Cache a
 python manage.py test --keepdb -v 2
 ```
 
-Latest aggregate result: **160 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (55 + 42 + 51 + 12); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
+Latest aggregate result: **161 tests passed, 0 failures, 0 errors** against the isolated `test_virus_coding_main` / `test_virus_coding_auth` test databases (not production tables). Repeated environment restarts interrupted monolithic runs, so the suite was executed as four grouped runs (55 + 43 + 51 + 12); all 15 test modules were covered. `--keepdb` reuses test DBs for speed. Create both test databases once if the provider disallows automatic creation. Dropping test DBs after a run is safe.
 
 ```powershell
 python manage.py test tests.test_improvements tests.test_page_smoke tests.test_i18n tests.test_platform --keepdb -v 1
@@ -56,6 +56,7 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 - perfect quiz XP + idempotency
 - lesson completion requires theory + quiz + 3 tasks
 - course completion/certificate
+- lesson bookmarks and personal notes persist on lesson detail and dashboard
 - rank transition
 - XP idempotency
 
@@ -95,7 +96,8 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 - notification mark-read
 - English/Russian navigation & fallback
 - responsive/a11y CSS contract
-- fullstack curriculum: 10 courses with 3 beginner, 3 intermediate and 4 advanced; 5 lessons each; quiz/task payload builders; roadmap groups all levels
+- fullstack curriculum: 10 courses with 3 beginner, 3 intermediate and 4 advanced; 5 lessons each; quiz/task payload builders; roadmap groups all levels and shows completed/started progress for signed-in learners
+- certificate verification and Telegram/LinkedIn/WhatsApp share links
 - fullstack English/Russian translations: all 50 lessons localized, quiz answer alignment, coding task translations and idempotent translation seeding
 - chat permission rules, minor safety, XSS escaping, IDOR-ish private room access
 
@@ -128,7 +130,7 @@ Latest local result: **300/300 reference solutions passed all 900 test cases**, 
 `tests/test_translation_admin.py`
 
 - admin-only course translation list and editor render
-- Uzbek, Russian and English admin tabs list every course with source/missing/partial/complete status and show the admin-translated course name when available
+- Uzbek, Russian and English admin tabs list every course with source/missing/partial/complete status, show the admin-translated course name when available, and display per-language translation completeness summary badges
 - saves course, module, lesson and nested translations to `TranslationEntry` and legacy `CourseTranslation`/`LessonTranslation`, including Uzbek/Russian translations of English-authored courses
 - source-language editor is read-only and never saves duplicate source translations
 - teacher course create/edit requires and persists the chosen language; admin review/approval preserves it on the published course

@@ -21,6 +21,13 @@
                 <div class="flex-between"><span class="text-muted" style="font-size:.7rem;">{% trans "Verifikatsiya count" %}</span><span>{{ certificate.verification_count }}</span></div>
             </div>
             {% if certificate.revoked_at %}<div class="alert error mt-2" style="text-align:left;">{% icon "alert-triangle" 17 %}<div><strong>{% trans "Bekor qilingan" %}</strong><br>{{ certificate.revocation_reason }}</div></div>{% endif %}
+            {% if is_valid and share_url %}
+            <div class="btn-group mt-2" style="justify-content:center;flex-wrap:wrap;">
+                <a href="https://t.me/share/url?url={{ share_url|urlencode }}&amp;text={{ certificate.course_title|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">{% icon "send" 14 %} Telegram</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">{% icon "external-link" 14 %} LinkedIn</a>
+                <a href="https://wa.me/?text={{ share_url|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">{% icon "message-circle" 14 %} WhatsApp</a>
+            </div>
+            {% endif %}
         {% else %}
             <div class="empty-illustration" style="color:var(--danger);background:var(--danger-soft);">{% icon "x" 32 %}</div>
             <h1 style="font-size:1.8rem;">{% trans "Sertifikat topilmadi" %}</h1>

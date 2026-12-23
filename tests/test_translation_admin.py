@@ -117,8 +117,14 @@ class TranslationAdminTests(DualDBTestCase):
                 for course in all_courses:
                     expected = "source" if course.language_code == code else "missing"
                     self.assertEqual(states[course.pk], expected)
+                summaries = {item["code"]: item for item in response.context["language_summaries"]}
+                self.assertTrue(summaries[code]["selected"])
+                self.assertEqual(summaries[code]["source"], 1)
+                self.assertEqual(summaries[code]["missing"], 2)
+                self.assertEqual(summaries[code]["needs_translation"], 2)
                 self.assertContains(response, "Asl nusxa")
                 self.assertContains(response, "Tarjima qilinmagan")
+                self.assertContains(response, "tarjima kerak")
 
     def test_translation_list_search_preserves_selected_language(self):
         en_course = make_course(title="English authored course", language_code="en")

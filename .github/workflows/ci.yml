@@ -75,6 +75,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt -r requirements-dev.txt
+      - name: Python dependency consistency
+        run: python -m pip check
+      - name: Static JavaScript syntax check
+        run: |
+          node --check static/js/editor.js
+          node --check static/runner/workers/javascript.js
+          node --check static/runner/sandbox.js
       - name: Django checks and migration drift
         run: |
           python manage.py check

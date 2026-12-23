@@ -88,6 +88,8 @@ class UserProgress(TimeStampedUUIDModel):
     completed_at = models.DateTimeField(null=True, blank=True)
     last_accessed_at = models.DateTimeField(default=timezone.now)
     time_spent_seconds = models.PositiveIntegerField(default=0)
+    is_bookmarked = models.BooleanField(default=False, db_index=True)
+    note = models.TextField(blank=True, max_length=4000)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user_uuid", "lesson"], name="uniq_user_lesson_progress")]

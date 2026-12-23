@@ -41,6 +41,27 @@ def translation_courses(request):
     page = paginator.get_page(request.GET.get("page"))
     page_courses = list(page.object_list)
     annotate_course_translation_statuses(page_courses, selected_language)
+    from collections import Counter
+
+    all_courses = list(
+        Course.objects.only("id", "title", "subtitle", "description", "language_code")
+    )
+    language_summaries = []
+    for code in TARGET_LANGUAGES:
+        annotate_course_translation_statuses(all_courses, code)
+        counts = Counter(course.translation_state for course in all_courses)
+        language_summaries.append(
+            {
+                "code": code,
+                "label": LANGUAGE_LABELS[code],
+                "source": counts.get("source", 0),
+                "complete": counts.get("complete", 0),
+                "partial": counts.get("partial", 0),
+                "missing": counts.get("missing", 0),
+                "needs_translation": counts.get("partial", 0) + counts.get("missing", 0),
+                "selected": code == selected_language,
+            }
+        )
     context = _panel_context(request)
     context.update(
         {
@@ -50,6 +71,7 @@ def translation_courses(request):
             "languages": [(code, LANGUAGE_LABELS[code]) for code in TARGET_LANGUAGES],
             "selected_language": selected_language,
             "selected_language_label": LANGUAGE_LABELS[selected_language],
+            "language_summaries": language_summaries,
         }
     )
     return render(request, "control_panel/translation_courses.html", context)

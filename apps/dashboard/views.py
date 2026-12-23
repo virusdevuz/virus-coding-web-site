@@ -174,6 +174,11 @@ def dashboard_home(request):
     apply_translations(next_rank, ["name"], language_code)
     recommended = list(recommended)
     continue_learning = _continue_learning(user.uuid)
+    bookmarked_lessons = list(
+        UserProgress.objects.filter(user_uuid=user.uuid, is_bookmarked=True)
+        .select_related("lesson", "lesson__course")
+        .order_by("-updated_at")[:6]
+    )
     try:
         review_due = due_review_items(user.uuid).count()
     except Exception:  # noqa: BLE001
@@ -184,6 +189,9 @@ def dashboard_home(request):
     for card in continue_learning:
         apply_translations(card["course"], ["title", "subtitle", "description"], language_code)
         apply_translations(card["next_lesson"], ["title", "summary"], language_code)
+    for bookmarked in bookmarked_lessons:
+        apply_translations(bookmarked.lesson, ["title", "summary"], language_code)
+        apply_translations(bookmarked.lesson.course, ["title", "subtitle", "description"], language_code)
     apply_many([row.achievement for row in achievements], ["title", "description"], language_code)
     context = {
         "user_xp": user_xp,
@@ -200,6 +208,7 @@ def dashboard_home(request):
         "weekly_activity": weekly_activity,
         "weekly_activity_json": weekly_activity,
         "continue_learning": continue_learning,
+        "bookmarked_lessons": bookmarked_lessons,
         "recommended": recommended,
         "review_due": review_due,
         "daily_goal": getattr(getattr(user, "profile", None), "daily_goal_minutes", 30),

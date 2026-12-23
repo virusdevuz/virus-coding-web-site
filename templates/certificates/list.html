@@ -21,6 +21,10 @@
             <div class="btn-group">
                 <a href="{% url 'certificates:verify' certificate.certificate_id %}" class="btn btn-ghost btn-sm">{% icon "external-link" 14 %} {% trans "Tekshirish" %}</a>
                 {% if certificate.pdf_file and certificate.is_valid %}<a href="{% url 'certificates:download' certificate.certificate_id %}" class="btn btn-primary btn-sm">{% icon "download" 14 %} PDF</a>{% endif %}
+                {% if certificate.is_valid and certificate.share_url %}
+                <a href="https://t.me/share/url?url={{ certificate.share_url|urlencode }}&amp;text={{ certificate.course_title|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" aria-label="Telegram">{% icon "send" 14 %} Telegram</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ certificate.share_url|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" aria-label="LinkedIn">{% icon "external-link" 14 %} LinkedIn</a>
+                {% endif %}
             </div>
         </div>
         {% empty %}

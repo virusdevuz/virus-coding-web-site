@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 from django.utils.translation import gettext as _
@@ -23,6 +24,9 @@ def certificate_list(request):
     for certificate in certificates:
         if certificate.course:
             certificate.course_title = localize_course(certificate.course, request.LANGUAGE_CODE).title
+        certificate.share_url = request.build_absolute_uri(
+            reverse("certificates:verify", args=[certificate.certificate_id])
+        )
     return render(request, "certificates/list.html", {"certificates": certificates})
 
 
@@ -62,9 +66,18 @@ def verify(request, certificate_id):
     certificate = verify_certificate(certificate_id, request)
     if certificate and certificate.course:
         certificate.course_title = localize_course(certificate.course, request.LANGUAGE_CODE).title
+    share_url = (
+        request.build_absolute_uri(reverse("certificates:verify", args=[certificate.certificate_id]))
+        if certificate
+        else ""
+    )
     return render(
         request,
         "certificates/verify.html",
-        {"certificate": certificate, "is_valid": bool(certificate and certificate.is_valid)},
+        {
+            "certificate": certificate,
+            "is_valid": bool(certificate and certificate.is_valid),
+            "share_url": share_url,
+        },
         status=200 if certificate else 404,
     )

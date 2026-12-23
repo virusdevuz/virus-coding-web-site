@@ -208,6 +208,22 @@ def roadmaps(request, category: str):
         )
     apply_many(courses, ["title", "subtitle", "description"], request.LANGUAGE_CODE)
     mark_course_translation_status(courses, request.LANGUAGE_CODE)
+    completed_course_ids = set()
+    started_course_ids = set()
+    if request.user.is_authenticated:
+        from apps.lessons.models import Enrollment
+
+        for course_id, is_completed in Enrollment.objects.filter(
+            user_uuid=request.user.uuid,
+            course_id__in=[course.pk for course in courses],
+        ).values_list("course_id", "is_completed"):
+            if is_completed:
+                completed_course_ids.add(course_id)
+            else:
+                started_course_ids.add(course_id)
+    for course in courses:
+        course.is_completed_by_user = course.pk in completed_course_ids
+        course.is_started_by_user = course.pk in started_course_ids
     grouped = {
         "beginner": [c for c in courses if c.level == Course.Level.BEGINNER],
         "intermediate": [c for c in courses if c.level == Course.Level.INTERMEDIATE],

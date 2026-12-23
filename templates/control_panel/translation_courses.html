@@ -21,6 +21,15 @@
     <div>{% trans "Har bir til tabida barcha kurslar ko‘rinadi. Tanlangan tilga tarjimasi yo‘q yoki qisman tarjima qilingan kurslarni birma-bir tarjima qiling; bo‘sh maydonlar asl til matniga qaytadi." %}</div>
 </div>
 
+<div class="flex gap-1 mb-2" style="flex-wrap:wrap;" aria-label="{% trans 'Tarjima holati xulosasi' %}">
+    {% for item in language_summaries %}
+    <a href="{% url 'control_panel:translation_courses' %}?lang={{ item.code }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" class="badge {% if item.selected %}cyan{% elif item.needs_translation %}amber{% else %}green{% endif %}" style="text-decoration:none;">
+        {{ item.label }}:
+        {% if item.needs_translation %}{{ item.needs_translation }} {% trans "tarjima kerak" %}{% else %}{% trans "to‘liq" %}{% endif %}
+    </a>
+    {% endfor %}
+</div>
+
 <div class="panel-toolbar">
     <form method="get" class="search-inline">
         <input type="hidden" name="lang" value="{{ selected_language }}">

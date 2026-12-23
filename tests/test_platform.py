@@ -259,6 +259,13 @@ class CertificateAndAdminTests(DualDBTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, user.username)
         self.assertContains(response, course.title)
+        self.assertContains(response, "t.me/share/url")
+        self.assertContains(response, "linkedin.com/sharing")
+        self.client.force_login(user)
+        listing = self.client.get(reverse("certificates:list"))
+        self.assertEqual(listing.status_code, 200)
+        self.assertContains(listing, certificate.course_title)
+        self.assertContains(listing, "t.me/share/url")
         response = self.client.get(reverse("certificates:verify", args=[uuid.uuid4()]))
         self.assertEqual(response.status_code, 404)
         self.assertContains(response, "topilmadi", status_code=404)
@@ -497,12 +504,37 @@ class FullStackCurriculumTests(DualDBTestCase):
             )
             for level in ("beginner", "intermediate", "advanced")
         }
+        user = make_user(username="roadmap_progress_user")
+        Enrollment.objects.create(
+            user_uuid=user.uuid,
+            course=sample_courses["advanced"],
+            is_completed=True,
+            completed_at=timezone.now(),
+        )
+        Enrollment.objects.create(
+            user_uuid=user.uuid,
+            course=sample_courses["beginner"],
+            is_completed=False,
+        )
+        self.client.force_login(user)
         response = self.client.get(reverse("core:roadmap", args=["fullstack"]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Full Stack Roadmap")
+        self.assertContains(response, "Yakunlangan")
+        self.assertContains(response, "Boshlangan")
         for level, course in sample_courses.items():
             self.assertContains(response, course.title)
             self.assertIn(course, response.context["grouped"][level])
+            grouped_course = next(
+                item for item in response.context["grouped"][level] if item.pk == course.pk
+            )
+            if level == "advanced":
+                self.assertTrue(grouped_course.is_completed_by_user)
+            if level == "beginner":
+                self.assertTrue(grouped_course.is_started_by_user)
+            if level == "intermediate":
+                self.assertFalse(grouped_course.is_completed_by_user)
+                self.assertFalse(grouped_course.is_started_by_user)
 
 class TranslationAndResponsiveTests(DualDBTestCase):
     def test_default_is_uzbek_and_browser_language_is_suggested(self):
